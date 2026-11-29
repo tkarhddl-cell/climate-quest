@@ -1855,7 +1855,6 @@ function leaveCave(quiet) {
   if (S.caveRet) { S.x = S.caveRet[0]; S.y = S.caveRet[1]; }
   S.caveArmed = false; stopMoving();
   enterZone(zoneAt(S.x, S.y), true); renderHud();
-  if (!quiet) note('동굴 밖으로 나왔어요');
 }
 /* 동굴 안에서 매 순간: 천장에서 떨어지는 것들, 문제 비석, 나가는 곳 */
 function caveStep(dt) {
@@ -3744,6 +3743,8 @@ function draw(dt) {
 }
 
 /* ---------- 게임 진행 ---------- */
+const TOLD_KEY = 'climate-told'; let toldOnce = {}; try { toldOnce = JSON.parse(localStorage.getItem(TOLD_KEY) || '{}') || {}; } catch (e) { toldOnce = {}; }
+function once(k) { if (toldOnce[k]) return false; toldOnce[k] = 1; try { localStorage.setItem(TOLD_KEY, JSON.stringify(toldOnce)); } catch (e) { /* 무시 */ } return true; }
 /* 자잘한 알림: 화면 왼쪽에 작게 쌓였다가 사라진다(넷까지) */
 function note(text) { S.notes = S.notes || []; if (S.notes.some(n => n.text === text && n.life > 1)) return; S.notes.push({ text: text, life: 4.5 }); if (S.notes.length > 4) S.notes.shift(); }
 /* 알림 글: 길이에 맞춰 오래 보여 주고, 앞 글이 떠 있으면 줄을 세운다(셋까지) — 2026-11-30 선생님: 읽기도 전에 사라짐 */
@@ -3776,7 +3777,7 @@ function enterZone(key, quiet) {
   renderHud();
   if (!quiet) {
     const m = S.markers.filter(k => k.z === z && k.quiz)[0];
-    note('📍 ' + z.name + ' (' + z.place + ')'); const tip = tempTip(key); if (tip) toast(tip.replace(/^ · /, '')); /* 찾는 법 안내는 처음 시작할 때 한 번만 나온다 */
+    const tip = tempTip(key); /* 구역 이름은 작은 지도 옆에 늘 보이니 알림 없음 */ if (tip) toast(tip.replace(/^ · /, '')); /* 찾는 법 안내는 처음 시작할 때 한 번만 나온다 */
   }
   if (S.state === 'play') musicStart(key);
 }
@@ -3790,12 +3791,12 @@ function pick(it) {
   }
   if (it.k === 'hint' && S.hint >= bagMax()) { if (!it.told) { it.told = true; note(S.mod === 'bare' ? '「맨몸 탐험의 해」라서 돋보기를 들 수 없어요' : '돋보기는 ' + BAG_MAX + '개까지만 들 수 있어요. 쓰고 나서 다시 와요'); } return; }
   if (it.k === 'heart') {
-    if (S.hearts >= MAX_HEARTS) { if (!it.told) { it.told = true; note('하트가 가득해요. 필요할 때 다시 와서 주워요'); } return; }
-    S.hearts++; pop(it.x, it.y, '하트 +1', '#ff9aa8'); note('하트를 하나 회복했어요');
+    if (S.hearts >= MAX_HEARTS) { if (!it.told) { it.told = true; if (once('heartFull')) note('하트가 가득하면 못 주워요. 필요할 때 다시 와요'); } return; }
+    S.hearts++; pop(it.x, it.y, '하트 +1', '#ff9aa8');
   } else if (it.k === 'retry') {
     S.retry++; pop(it.x, it.y, '한 번 더 +1', '#8ff0ae'); toast('네잎클로버! 틀려도 하트 대신 클로버를 쓰고 다시 골라요');
   } else {
-    S.hint++; pop(it.x, it.y, '돋보기 +1', '#a8dcff'); note('돋보기! 퀴즈에서 쓰면 틀린 보기 하나를 지워 줘요');
+    S.hint++; pop(it.x, it.y, '돋보기 +1', '#a8dcff'); if (once('hint')) note('돋보기: 문제에서 쓰면 틀린 보기 하나를 지워 줘요');
   }
   it.got = true;
   chime(it.k === 'heart' ? [76, 81] : it.k === 'retry' ? [79, 84] : [74, 86]);
@@ -3825,7 +3826,7 @@ function update(dt) {
   if (S.chargeT > 0) { S.chargeT -= dt; R.animals.forEach(a => { if (!a.angry || a.mode === 'gone' || a.mode === 'dizzy' || S.chargeHit.indexOf(a) >= 0) return; if (a.boss && !S.onIsle) return; if (Math.hypot(a.x - S.x, a.y - S.y) < 60 + (a.boss ? a.cfg.body * 0.6 : 0)) { S.chargeHit.push(a); hitAnimal(a, S.dvx, S.dvy); if (a.hp > 0) hitAnimal(a, S.dvx, S.dvy); } }); } /* 엘크 돌진 */
   if (gearOf('shoes').run === S.zone && !IN_CAVE) spd *= 1.04 + 0.04 * (GRADE[S.zone] || 1); /* 그 기후 신발: 어려운 대왕 것일수록 빠름 */ /* 그 기후 신발 */
   if (mountIs('horse')) spd *= 1.06; /* 아기 바람 말 */
-  if (S.boostT > 0) { S.boostT -= dt; spd *= 1.2; if (S.boostT <= 0) note('바람이 잦아들었어요. 다시 보통 걸음이에요'); } /* 연속 정답 3번부터: 잠깐 빨리 걷기 */
+  if (S.boostT > 0) { S.boostT -= dt; spd *= 1.2; } /* 연속 정답 3번부터: 잠깐 빨리 걷기 */
   if (len > 0) { vx /= len; vy /= len; }
   if (S.dashCd > 0) S.dashCd -= dt;
   if (S.dashT > 0) { S.dashT -= dt; vx = S.dvx; vy = S.dvy; len = 1; spd = SPEED * 3.3; }
@@ -3884,7 +3885,7 @@ function update(dt) {
     if (a.mode === 'dizzy') { a.mv = false; a.t -= dt; if (a.t <= 0) { if (a.cave) caveClear(a); else defeat(a); } continue; }
     if (a.stun > 0) { a.stun -= dt; a.mv = false; a.tang = Math.atan2(dx, dy); continue; }
     if (a.mode === 'idle') {
-      if (a.chief) { if (d < 230 && !S.toldHip) { S.toldHip = true; toast('물웅덩이의 「하마 대장」이에요! 건드리지 않으면 가만히 있어요. 물리치면 가끔 탈것 「아기 하마」를 떨어뜨려요(탐험을 끝까지 마쳐야 내 것)'); } }
+      if (a.chief) { if (d < 230 && !S.toldHip) { S.toldHip = true; if (once('hippo')) toast('물웅덩이의 「하마 대장」이에요! 건드리지 않으면 가만히 있어요. 물리치면 가끔 탈것 「아기 하마」를 떨어뜨려요(탐험을 끝까지 마쳐야 내 것)'); } }
       else if (d < ANGRY_R && a.cool <= 0 && S.inv <= 0 && !(S.hideT > 0)) { a.mode = 'alert'; a.t = 0.85; a.mv = false; pop(a.x, a.y, '!', '#ff4a3d'); beep(880, 660, 0.18, 'square', 0.07); }
     } else if (a.mode === 'alert') {
       a.tang = Math.atan2(dx, dy); a.mv = false; a.t -= dt;
@@ -3914,7 +3915,7 @@ function update(dt) {
         puff(S.x, S.y, 0.8, '#ffffff', 10, 3, 0.2, 0.5, 2.5, 4);
         renderHud();
         if (S.hearts <= 0) { faintField(); return; }
-        if (!S.toldDodge) { S.toldDodge = true; toast('받혔어요! 빨간 띠가 보이면 옆으로 피하고, 헛돌진해 어지러워할 때 공격해요'); }
+        if (!S.toldDodge) { S.toldDodge = true; if (once('dodge')) toast('받혔어요! 빨간 띠가 보이면 옆으로 피하고, 헛돌진해 어지러워할 때 공격해요'); }
       } else if (a.t <= 0) { a.mode = 'dazed'; a.t = DAZE_T; a.mv = false; pop(a.x, a.y, '헛돌진!', '#ffe14d'); }
     } else if (a.mode === 'dazed') {
       a.t -= dt; a.mv = false;
@@ -4341,7 +4342,6 @@ function wxOn() { return S.wx && S.wx.ph === 'on' && !hatGuard(S.wx.z) ? WX_EVEN
 function wxEnd(quiet) {
   const E = S.wx ? WX_EVENT[S.wx.z] : null, was = S.wx && S.wx.ph === 'on';
   S.wx = null; S.wxNext = (55 + Math.random() * 35) * (S.mod === 'storm' ? 0.5 : 1); renderHud();
-  if (E && was && !quiet) note(E.name + josa(E.name, '이', '가') + ' 지나갔어요');
 }
 function wxStep(dt) {
   if (IN_CAVE || (BAR_OPEN && S.onIsle)) { if (S.wx) wxEnd(true); return; } /* 동굴과 대왕의 섬에서는 쉰다 */
@@ -4364,7 +4364,7 @@ function tempTip(key) {
   if (!r || !S.told) return '';
   const k = r > 0 ? 'hot' : 'cold';
   if (S.told[k]) return '';
-  S.told[k] = 1;
+  S.told[k] = 1; if (!once('temp-' + k)) return '';
   return r > 0 ? ' · 더운 곳! 체온이 오르면 물가에서 식혀요' : ' · 추운 곳! 체온이 내려가면 모닥불에서 녹여요';
 }
 /* 화난 동물을 모두 제자리로 돌려보낸다 */
@@ -4458,7 +4458,7 @@ function defeat(a) {
     toast(got ? '✨ 탈것 「' + nm + '」' + josa(nm, '이', '가') + ' 떨어졌어요! 빛나는 곳으로 가서 주워요' : had ? '하마 대장 퇴치! 「' + nm + '」' + josa(nm, '은', '는') + ' 이미 가지고 있어요' : first ? '하마 대장 퇴치! 이번에는 「' + nm + '」' + josa(nm, '이', '가') + ' 나오지 않았어요(가끔만 나와요)' : '하마 대장 퇴치! 「' + nm + '」' + josa(nm, '은', '는') + ' 한 판에 한 번만 노릴 수 있어요');
     return;
   }
-  if (!S.toldBeat) { S.toldBeat = true; note('퇴치! 떨어진 금화를 주워요. 물리친 맹수는 다시 나타나지 않아요'); }
+  if (!S.toldBeat) { S.toldBeat = true; if (once('beat')) note('퇴치! 떨어진 금화를 주워요. 물리친 맹수는 다시 나타나지 않아요'); }
 }
 function tryDash() {
   if (S.state !== 'play' || S.pend || S.dashCd > 0) return; /* (대시는 공격 버튼으로 바뀌어 지금은 쓰지 않는다) */
@@ -4776,7 +4776,7 @@ function evStep(dt) {
     const e = S.ev, d = Math.hypot(e.x - S.x, e.y - S.y);
     e.life -= dt;
     if (e.g) { e.g.children[0].position.y = 2.6 + Math.sin(S.clock * 3) * 0.25; }
-    if (e.life <= 0) { evClear(); note('이벤트가 사라졌어요. 다음엔 빨리 가 봐요'); return; }
+    if (e.life <= 0) { evClear(); return; }
     if (!e.armed) { if (d > 80) e.armed = true; return; }
     if (d < 40) { e.armed = false; chime([74, 79, 83]); openQuiz(e); }
     return;
@@ -4837,7 +4837,6 @@ function chestOpen(it) {
   coinDrop(it.x, it.y, (1 + Math.floor(Math.random() * 3)) * COIN_U * (S.mod === 'treasure' ? 1.5 : 1)); /* 10~30 (2026-11-30 밸런스: 너무 많이 떨어짐) */
   const loose = k => { const s = S.items.filter(x => x.drop === 'loose' && x.k === k && x.got)[0]; if (!s) return; const an = Math.random() * 6.283; let x = it.x + Math.cos(an) * 40, y = it.y + Math.sin(an) * 40; if (!walkable(x, y)) { x = it.x; y = it.y; } s.x = x; s.y = y; s.got = false; s.told = false; };
   if (S.hearts < MAX_HEARTS && (S.hearts <= 1 || Math.random() < 0.5)) loose('heart'); /* 하트가 모자라면 가끔(하나 남았으면 꼭) */
-  note('보물상자가 열렸어요! 쏟아진 코인을 주워요');
   modCheck();
 }
 /* ---------- 판의 바람: 판마다 하나씩 붙는 조건과 도전. 도전을 해내면 칭호(도감과 함께 서버에 'tt:키'로 저장) ----------
@@ -5066,7 +5065,7 @@ function closeQuiz() {
   S.q = null;
   if (q.m.ev) { /* 이벤트: 풀었든 틀렸든 끝, 나중에 다시 오기를 골랐으면 그 자리에 남는다 */
     S.state = 'play';
-    if (q.done) { evClear(); note(q.reward ? '보물상자가 나왔어요! 주워 가요' : '이벤트가 지나갔어요. 다음 이벤트를 기다려요'); saveRun(); }
+    if (q.done) { evClear(); saveRun(); }
     return;
   }
   if (q.fainted) {
@@ -5086,7 +5085,7 @@ function closeQuiz() {
   }
   if (!q.m.cave && doneCount() === ZONES.length && !S.barStarted) { S.state = 'play'; if (ISLE) startBar(); else winGame(); return; }
   S.state = 'play';
-  if (q.done) note(q.m.cave ? (S.cmarks.some(m => !m.solved) ? '동굴 문제 해결! 남은 비석 ' + S.cmarks.filter(m => !m.solved).length + '개' : '동굴의 비석을 모두 풀었어요!') : (q.reward ? '💎 보물상자' + (q.reward > 1 ? ' ' + q.reward + '개' : '') + '가 나왔어요! 주워 가요 · ' : '') + '남은 문제 ' + (ZONES.length - doneCount()) + '개 · 다른 구역도 찾아가 봐요');
+  if (q.done && q.m.cave) note(q.m.cave ? (S.cmarks.some(m => !m.solved) ? '동굴 문제 해결! 남은 비석 ' + S.cmarks.filter(m => !m.solved).length + '개' : '동굴의 비석을 모두 풀었어요!') : (q.reward ? '💎 보물상자' + (q.reward > 1 ? ' ' + q.reward + '개' : '') + '가 나왔어요! 주워 가요 · ' : '') + '남은 문제 ' + (ZONES.length - doneCount()) + '개 · 다른 구역도 찾아가 봐요');
 }
 
 /* ---------- 탐험가 등록과 기록 올리기 (기록 저장소로 보내고, 랭킹 페이지에서 본다) ----------
@@ -5568,7 +5567,7 @@ function skillKey() { return gearOf('mount').sk || null; }
 function foes(r) { return R.animals.filter(a => a.angry && a.mode !== 'gone' && a.mode !== 'dizzy' && (!a.boss || (S.onIsle && a.mode !== 'hide' && a.mode !== 'sleep')) && (!a.cave || IN_CAVE) && Math.hypot(a.x - S.x, a.y - S.y) - (a.boss ? a.cfg.body * 0.6 : 0) < r); }
 function trySkill() {
   const k = skillKey(); if (!k || S.state !== 'play' || S.pend || !R) return;
-  if (S.skCd > 0) { note(SKILLS[k][0] + ' ' + SKILLS[k][1] + ': ' + Math.ceil(S.skCd) + '초 뒤에 다시 쓸 수 있어요'); return; }
+  if (S.skCd > 0) { pop(S.x, S.y - 10, Math.ceil(S.skCd) + '초 뒤', '#cfe4ff'); return; }
   S.skCd = SKILLS[k][2]; const fx = Math.sin(S.ang), fy = Math.cos(S.ang);
   pop(S.x, S.y - 10, SKILLS[k][0] + ' ' + SKILLS[k][1] + '!', '#ffe14d'); beep(500, 1100, 0.25, 'triangle', 0.08);
   if (k === 'lion') { foes(260).forEach(a => { if (a.boss) { a.mode = 'dazed'; a.t = 1.5; a.mv = false; } else { a.stun = 3; a.mode = a.mode === 'lunge' || a.mode === 'wind' ? 'chase' : a.mode; } pop(a.x, a.y, '깨갱!', '#ffe14d'); }); R.shake = 0.3; puff(S.x, S.y, 1, '#ffb347', 20, 6, 0.3, 0.6, 1, 0); skFx('ring', { x: S.x, y: S.y, r: 260, col: '#ff9a3c', life: 0.6 }); }
@@ -5580,7 +5579,7 @@ function trySkill() {
   else if (k === 'golem') { const fs2 = foes(300).sort((a, b) => Math.hypot(a.x - S.x, a.y - S.y) - Math.hypot(b.x - S.x, b.y - S.y)), a = fs2[0]; if (a) { if (a.boss) { a.mode = 'dazed'; a.t = 2; a.mv = false; } else { a.stun = 4; a.mode = a.mode === 'lunge' || a.mode === 'wind' ? 'chase' : a.mode; } pop(a.x, a.y, '덩굴!', '#8ff0ae'); puff(a.x, a.y, 0.5, '#3f9a4d', 16, 2, 0.3, 0.8, 1.5, 1); skFx('ring', { x: a.x, y: a.y, r: 90, col: '#3fcf6a', life: 0.7 }); } else note('가까이에 묶을 적이 없어요'); }
   else if (k === 'ghost') { S.hideT = 5; R.animals.forEach(a => { if (a.angry && !a.boss && (a.mode === 'chase' || a.mode === 'alert')) { a.mode = 'back'; a.cool = 2; } }); puff(S.x, S.y, 1, '#dfe6ee', 20, 2.5, 0.4, 1, 1, 0); }
   else if (k === 'scorp') { let x = S.x, y = S.y; for (let d = 12; d <= 240; d += 12) { const nx = S.x + fx * d, ny = S.y + fy * d; if (!walkable(nx, ny)) break; x = nx; y = ny; } puff(S.x, S.y, 0.3, '#e8cf94', 16, 3, 0.3, 0.6, 2, 3); S.x = x; S.y = y; S.inv = Math.max(S.inv, 0.5); puff(S.x, S.y, 0.3, '#e8cf94', 16, 3, 0.3, 0.6, 2, 3); }
-  else if (k === 'condor') { S.eyeT = 10; note('🦅 하늘 눈: 작은 지도에 숨은 빛나는 곳이 보여요 (10초)'); }
+  else if (k === 'condor') { S.eyeT = 10; if (once('condor')) note('🦅 하늘 눈: 10초 동안 작은 지도에 숨은 빛나는 곳이 보여요'); }
   else if (k === 'hippo') { foes(210).forEach(a => { const dx = a.x - S.x, dy = a.y - S.y, d = Math.hypot(dx, dy) || 1; if (!a.boss) { const nx = a.x + dx / d * 150, ny = a.y + dy / d * 150; if (walkable(nx, ny)) { a.x = nx; a.y = ny; } a.stun = 1; } hitAnimal(a, dx / d, dy / d); }); R.shake = 0.4; puff(S.x, S.y, 0.4, '#9cc7f7', 20, 5, 0.3, 0.6, 1.5, 2); skFx('ring', { x: S.x, y: S.y, r: 210, col: '#9cc7f7', life: 0.5 }); }
   renderHud();
 }
@@ -5976,7 +5975,7 @@ function startGame(run, tut) {
   S.dashT = 0; S.dashCd = 0; S.atkCd = 0; S.atkT = 0; S.beat = 0; S.toldBeat = false; S.toldDodge = false; S.toldHip = false; S.hipRoll = false; S.minis = 0; MS = null; $('mini').hidden = true; S.pend = null; S.stepT = 0;
   S.temp = 50; S.tempGrace = 0; S.told = {}; S.warnH = false; S.warnC = false;
   if (R) R.animals.forEach(a => { a.dead = false; if (a.angry && !a.boss && !a.cave) { a.t = 0; } }); /* 새 판: 맹수 다시 */
-  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toastQ = []; S.notes = []; S.skfx = []; S.evOk = 0; S.tools = {}; S.coinsRun = 0; S.skCd = 0; S.sprintT = 0; S.hideT = 0; S.eyeT = 0; S.chargeT = 0; S.chargeHit = []; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
+  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toast = null; S.toastQ = []; S.notes = []; S.skfx = []; S.evOk = 0; S.tools = {}; S.coinsRun = 0; S.skCd = 0; S.sprintT = 0; S.hideT = 0; S.eyeT = 0; S.chargeT = 0; S.chargeHit = []; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
   BAR_RISE = 0; BAR_OPEN = false; S.barStarted = false; S.onIsle = false; S.bossBeat = false; S.winT = 0; S.toldBoss = false;
   S.wx = null; S.wxNext = 30 + Math.random() * 20;
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
@@ -6003,7 +6002,7 @@ function startGame(run, tut) {
   if (tut) { S.toast = null; tutThen = tut; R.animals.forEach(a => { if (a.angry) { a.mode = 'gone'; a.t = 1e9; a.g.visible = false; if (a.lane) a.lane.visible = false; } }); tutStart(); }
   setBarMesh();
   enterZone(zoneAt(S.x, S.y), true);
-  if (!tut) toast(run ? '이어서 탐험해요! 남은 문제 ' + (ZONES.length - doneCount()) + '개' : '이번 지도는 「' + MAP.name + '」! 밑동이 빛나는 나무·바위를 찾아요. 기후마다 빛나는 곳 셋 중 하나가 문제, 나머지는 단서예요(문제 모두 ' + ZONES.length + '개)');
+  if (!tut) { if (run) note('이어서 탐험해요! 남은 문제 ' + (ZONES.length - doneCount()) + '개'); else if (once('startTip')) toast('이번 지도는 「' + MAP.name + '」! 밑동이 빛나는 나무·바위를 찾아요. 기후마다 빛나는 곳 셋 중 하나가 문제, 나머지는 단서예요(문제 모두 ' + ZONES.length + '개)'); else note('🗺️ 이번 지도: 「' + MAP.name + '」'); }
   saveRun();
 }
 /* 점수: 정답 100 + 한 번에 맞히면 50(돋보기를 쓰면 없음) − 동물·체온으로 다칠 때마다 20 − 베이스캠프로 돌아갈 때마다 50
@@ -6274,7 +6273,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-112';
+const VERSION = '2026-11-30-113';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
