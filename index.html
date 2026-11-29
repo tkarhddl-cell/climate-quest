@@ -181,6 +181,20 @@ p { margin: 0; }
 /* 긴 창의 닫기: 위쪽 오른쪽에 늘 떠 있다 (2026-11-30 선생님: 맨 아래까지 내려가야 닫을 수 있음) */
 .xclose { position: sticky; top: 0; justify-self: end; z-index: 5; width: 40px; height: 40px; margin: -6px -6px -40px 0; border-radius: 50%; border: 2px solid var(--line); background: rgba(7, 19, 31, .92); color: #fff; font: 700 18px/1 sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
 .xclose:hover { border-color: var(--accent); }
+/* 아이템 칸 (상점과 같은 모양) + 누르면 뜨는 작은 창 */
+#lookGrid .look-row { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important; gap: 8px; }
+.shop-it.lock { opacity: .55; }
+.shop-it .ph.q { display: grid; place-items: center; font: 800 26px/1 var(--font-display, sans-serif); color: rgba(255, 255, 255, .35); border: 2px dashed rgba(255, 255, 255, .18); background: transparent; }
+.shop-it.legend { border-color: rgba(255, 224, 138, .5); }
+#itemPop.ipop-wrap { z-index: 60; background: rgba(4, 10, 20, .55); }
+.panel.ipop { width: min(320px, 100%); gap: 8px; padding: 16px; animation: ipop .22s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes ipop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.ipop-body { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.ipop-body .big { width: 112px; height: 112px; border-radius: 14px; background: #1d3550; object-fit: cover; display: grid; place-items: center; font: 800 40px/1 var(--font-display, sans-serif); color: rgba(255, 255, 255, .3); }
+.ipop-body h3 { margin: 0; font-size: 19px; }
+.ipop-body .sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+.ipop-body .ab2 { margin: 0; font-size: 14px; color: #ffe17a; font-weight: 700; }
+.ipop-body .btn { width: 100%; }
 .gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .gear-now b { color: var(--accent); font-size: 13px; margin-right: 2px; }
 .gear-now span { font-size: 12.5px; color: #ffd86a; background: rgba(255, 216, 106, .1); border: 1px solid rgba(255, 216, 106, .3); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
@@ -574,6 +588,7 @@ p { margin: 0; }
 .mine-tb td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
 .mine-tb tr.best td { color: #ffe08a; font-weight: 700; }
 .mine-tb tr.best td:first-child::after { content: " ★ 최고"; font-size: 12px; }
+.mine-more { width: 100%; border-radius: 0 0 10px 10px; border-width: 0; border-top: 1px solid var(--line); }
 .mine-scroll { max-height: 46vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
 .cvlist .it { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
 .cvlist .it b { color: var(--ok); }
@@ -946,6 +961,9 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <div id="shopTabs" class="shop-tabs" role="tablist"></div>
     <div class="shop-body"><div id="shopGrid" class="shop-grid"></div><div id="shopInfo" class="shop-info"></div></div>
   </section>
+</div>
+<div id="itemPop" class="overlay ipop-wrap" hidden>
+  <section class="panel ipop" role="dialog" aria-modal="true" aria-label="아이템"><button class="xclose" type="button" aria-label="닫기" data-pop="1">✕</button><div id="itemPopBody" class="ipop-body"></div></section>
 </div>
 <div id="meView" class="overlay" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="meName">
@@ -5579,19 +5597,12 @@ function stageTurn(d) { STAGE.ang += d; stageLater(); }
 function stageZoom(f) { STAGE.zoom = clamp(STAGE.zoom * f, 0.8, 3); stageLater(); }
 function lookBtn(i) {
   const l = LOOKS[i], have = lookHave(i), on = LOOK[l.slot] === i, b = document.createElement('button');
-  b.type = 'button'; b.className = 'look-it' + (on ? ' on' : '') + (have ? '' : ' lock') + (l.legend ? ' legend' : ''); b.disabled = !have; b.dataset.i = i;
-  let ic; if (have) { ic = document.createElement('img'); ic.className = 'pic'; ic.alt = ''; picLater(ic, i); } else { ic = document.createElement('span'); ic.className = 'pic q'; ic.textContent = '?'; }
+  b.type = 'button'; b.className = 'shop-it' + (have ? '' : ' lock') + (on ? ' sel' : '') + (l.legend ? ' legend' : ''); b.dataset.i = i;
+  let ic; if (have) { ic = document.createElement('img'); ic.alt = ''; picLater(ic, i); } else { ic = document.createElement('span'); ic.className = 'ph q'; ic.textContent = '?'; }
   const nm = document.createElement('b'); nm.textContent = l.name;
-  const price = shopPrice(i), buy = false, can = false; /* 사기는 처음 화면의 상점에서 (2026-11-30) */
-  const sm2 = document.createElement('small'); sm2.textContent = SLOT_NAME[l.slot] + (have ? (on ? ' · 입는 중' : '') : price > 0 ? ' · 🛒 상점' : l.legend ? ' · 숨은 보상' : ' · 대왕 드롭');
-  const ab = document.createElement('small'); ab.className = 'ab'; ab.textContent = gearText(i);
-  b.append(ic, nm, sm2); if (ab.textContent) b.append(ab);
-  if (GEAR[l.name]) b.title = gearText(i, true);
-  if (have) b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); });
-  if (buy) { b.classList.add('buy'); if (!can) b.classList.add('poor'); b.disabled = false; b.addEventListener('click', () => {
-    if (!can) { $('lookMsg').querySelector('.gear-now b').textContent = '🪙 ' + (price - coinBal()) + ' 코인이 더 있어야 해요'; return; }
-    if (!b.classList.contains('arm')) { [].forEach.call(document.querySelectorAll('.look-it.arm'), x => { x.classList.remove('arm'); x.querySelector('small').textContent = SLOT_NAME[LOOKS[+x.dataset.i].slot] + ' · 🪙 ' + shopPrice(+x.dataset.i); }); b.classList.add('arm'); sm2.textContent = '한 번 더 누르면 사요'; return; } /* 잘못 눌러 사지 않게 두 번 누르기 */
-    shopBuy(i); }); }
+  const st = document.createElement('span'); st.className = 'pr'; st.textContent = have ? (on ? '입는 중' : SLOT_NAME[l.slot]) : '아직 없음';
+  b.append(ic, nm, st);
+  b.addEventListener('click', () => itemPop(i));
   return b;
 }
 /* ---------- 🪙 코인과 상점 (2026-11-30 선생님: 아이템은 돈으로, 모아서 상점에서 사기. 무기·탈것은 대왕 드롭만) ----------
@@ -5766,6 +5777,21 @@ function shopInfo() {
     b.addEventListener('click', () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = '한 번 더 누르면 사요'; return; } if (shopBuy(i)) { renderShop(); const q = $('shopInfo').querySelector('.hint'); if (q) q.textContent = '샀어요! 바로 입었어요'; } }); }
   box.appendChild(b);
   const hint = document.createElement('p'); hint.className = 'hint'; hint.style.margin = '0'; hint.textContent = have ? (LOOK[l.slot] === i ? '지금 입고 있어요' : '가지고 있어요') : l.shop ? '상점에서만 살 수 있어요' : '대왕을 물리쳐도 나와요'; box.appendChild(hint);
+}
+/* 아이템을 누르면 뜨는 작은 창: 그림·이름·능력·얻는 법, 입기/벗기 */
+function itemPop(i) {
+  const l = LOOKS[i], have = lookHave(i), on = LOOK[l.slot] === i, p = shopPrice(i), box = $('itemPopBody'); box.innerHTML = '';
+  const big = have ? document.createElement('img') : document.createElement('span'); big.className = 'big' + (have ? '' : ' q'); if (have) { big.alt = ''; picLater(big, i); } else big.textContent = '?';
+  const h = document.createElement('h3'); h.textContent = l.name;
+  const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용' : l.legend ? '숨은 보상' : BOSS[l.from] ? stars(l.from) + ' ' + BOSS[l.from].name + ' 세트' : '');
+  const ab = document.createElement('p'); ab.className = 'ab2'; ab.textContent = gearText(i, true) || '능력 없음';
+  box.append(big, h, sub, ab);
+  const b = document.createElement('button'); b.type = 'button';
+  if (have) { b.className = 'btn primary'; b.textContent = on ? '벗기' : '입기'; b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); $('itemPop').hidden = true; }); }
+  else if (p > 0) { b.className = 'btn primary'; b.innerHTML = '🛒 상점에서 보기 · <i class="gold"></i> '; b.append(String(p)); b.addEventListener('click', () => { $('itemPop').hidden = true; $('meView').hidden = true; shopTab = 'all'; openShop(); shopSel = i; renderShop(); }); }
+  else { b.className = 'btn'; b.disabled = true; b.textContent = l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : '동굴 괴물이 가끔 떨어뜨려요') : '대왕을 물리치면 나와요'; }
+  box.appendChild(b);
+  $('itemPop').hidden = false; b.focus();
 }
 function renderLook() {
   const g = $('lookGrid'), top = g.scrollTop; g.innerHTML = '';
@@ -5944,6 +5970,7 @@ function mineLoad() {
   }).catch(() => { $('mineMsg').textContent = '기록 서버에 연결하지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'; });
 }
 function mineShow(o) {
+  mineShow.last = o;
   const runs = o.runs || [], st = $('mineStats');
   st.innerHTML = '';
   if (!runs.length) { $('mineMsg').textContent = '새 시즌(넓은 지도와 대왕)에 올라간 기록이 아직 없어요. 탐험을 끝까지 깨면 여기에 쌓여요.' + (o.old ? ' 지난 시즌 기록 ' + o.old + '판은 따로 보관되어 있어요.' : ''); return; }
@@ -5956,7 +5983,8 @@ function mineShow(o) {
   const tb = document.createElement('table'); tb.className = 'mine-tb';
   tb.innerHTML = '<thead><tr><th>날짜</th><th>점수</th><th>시간</th><th>틀림</th></tr></thead>';
   const body = document.createElement('tbody');
-  runs.forEach(r => {
+  const showAll = mineOpen.all, shown = showAll ? runs : runs.slice(0, 5).concat(runs.indexOf(best) >= 5 ? [best] : []); /* 기록이 길어져서 최근 5판만 (2026-11-30) */
+  shown.forEach(r => {
     const tr = document.createElement('tr'); if (r === best) tr.className = 'best';
     const d = new Date(r.when), when = r.when ? (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
     [when, r.score, fmtTime(r.sec), r.wrong].forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
@@ -5964,6 +5992,7 @@ function mineShow(o) {
   });
   tb.appendChild(body);
   const box = $('mineList'); box.innerHTML = ''; box.appendChild(tb); box.hidden = false;
+  if (runs.length > 5) { const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'btn small mine-more'; mb.textContent = showAll ? '최근 5판만 보기' : '전체 ' + runs.length + '판 보기'; mb.addEventListener('click', () => { mineOpen.all = !showAll; mineShow(mineShow.last); }); box.appendChild(mb); }
 }
 
 /* ---------- 기후 도감 (한 번에 맞힌 문제를 모은다, 기록 서버에 닉네임별로 저장) ----------
@@ -6340,7 +6369,8 @@ $('btnZoomOut').addEventListener('click', () => stageZoom(1 / 1.35));
   window.addEventListener('resize', () => { if (!$('meView').hidden) stageLater(); }); }
 $('btnRank').addEventListener('click', openRank);
 $('btnShop').addEventListener('click', openShop);
-document.querySelectorAll('.xclose').forEach(b => b.addEventListener('click', () => $(b.dataset.btn).click()));
+document.querySelectorAll('.xclose').forEach(b => b.addEventListener('click', () => { if (b.dataset.pop) $('itemPop').hidden = true; else $(b.dataset.btn).click(); }));
+$('itemPop').addEventListener('click', e => { if (e.target === $('itemPop')) $('itemPop').hidden = true; }); /* 바깥을 누르면 닫힘 */
 $('btnShopClose').addEventListener('click', () => { $('shopView').hidden = true; picRefresh(); renderLook(); goalList($('goalLine'), save.best > 0 ? nextGoals() : [], '다음 목표'); });
 $('miniCv').addEventListener('pointerdown', e => { if (S.state === 'mini' && MS && MS.G.ctl === 'press') { e.preventDefault(); miniKey('Space'); } }); /* 누르기 게임은 그림을 눌러도 된다 */
 $('lnkRank').addEventListener('click', e => { e.preventDefault(); openRank(); });
@@ -6419,7 +6449,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-119';
+const VERSION = '2026-11-30-120';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
