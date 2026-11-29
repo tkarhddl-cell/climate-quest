@@ -2197,7 +2197,7 @@ function buildWorld() {
   const props = [{ k: 'camp', x: CAMP[0], y: CAMP[1], v: 0, r: PROP_R.camp }];
   if (CAVE) props.push({ k: 'cave', x: CAVE.x, y: CAVE.y - 15, v: 0, r: 58 });
   Object.keys(QUIZ_SPOTS).forEach(k => QUIZ_SPOTS[k].forEach((p, i) => props.push({ k: HIDE[k][i], x: p[0], y: p[1], v: 0.5, r: PROP_R[HIDE[k][i]] })));
-  const tries = Math.round(1380 * W0 * H0 / 4180000 / MAP_K), /* 넓힌 만큼 다 채우면 휴대폰이 느려져 조금 성기게 */ triesI = ISLE ? Math.round(1380 * 4 * ISLE.rx * ISLE.ry / 4180000) : 0;
+  const tries = Math.round(1380 * W0 * H0 / 4180000 / (MAP_K * MAP_K)), /* 지도를 넓혀도 나무·바위 수는 예전 그대로(선생님: 지금도 빽빽함, 2026-11-30) */ triesI = ISLE ? Math.round(1380 * 4 * ISLE.rx * ISLE.ry / 4180000) : 0;
   for (let i = 0; i < tries + triesI; i++) {
     const isl = i >= tries, x = isl ? ISLE.x - ISLE.rx + rnd() * ISLE.rx * 2 : SEA_M - 80 + rnd() * (W0 + 160), y = isl ? ISLE.y - ISLE.ry + rnd() * ISLE.ry * 2 : SEA_M - 80 + rnd() * (H0 + 160), v = rnd(), pick = rnd(), dens = rnd();
     if (landD(x, y) < 55 || inIsle(x, y, 0.76)) continue; /* 섬 한가운데는 싸움터 */
@@ -5919,7 +5919,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-29-101';
+const VERSION = '2026-11-30-102';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
