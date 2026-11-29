@@ -1847,7 +1847,7 @@ function enterCave() {
   caveLights(true); musicStart('cave'); beep(200, 90, 0.6, 'sine', 0.08);
   const Z = CAVEZ[CAVE.type];
   renderHud();
-  toast(S.caveTold ? Z.name + '에 다시 들어왔어요' : Z.name + '을 찾았어요! 횃불로 비추며 문제 비석 하나를 찾고, 맨 안쪽의 「' + CAVE_BOSS[CAVE.type].name + '」' + josa(CAVE_BOSS[CAVE.type].name, '을', '를') + ' 물리쳐요');
+  if (once('caveIn')) toast(Z.name + '! 비석의 문제를 풀고, 맨 안쪽 「' + CAVE_BOSS[CAVE.type].name + '」' + josa(CAVE_BOSS[CAVE.type].name, '을', '를') + ' 물리쳐요'); else note('🕯️ ' + Z.name);
   S.caveTold = true;
 }
 function leaveCave(quiet) {
@@ -1914,7 +1914,7 @@ function pickDrop(d) {
 /* 대왕을 물리쳤을 때(또는 물리친 뒤 이어서 할 때): 세트 아이템을 떨어뜨린다. 다 모았으면 바로 탐험 성공 */
 function bossLoot(a, x, y) {
   const it = lookDrop(a.kind); S.lootBoss = [it, false, a.kind];
-  if (it >= 0) { dropLoot(x, y, it, true); toast('대왕이 ' + SLOT_NAME[LOOKS[it].slot] + ' 「' + LOOKS[it].name + '」' + josa(LOOKS[it].name, '을', '를') + ' 떨어뜨렸어요! 주우면 탐험 성공'); }
+  if (it >= 0) { dropLoot(x, y, it, true); toast('「' + LOOKS[it].name + '」 떨어짐! 주우면 탐험 성공'); }
   else { S.winT = 2.4; note('「' + BOSS[a.kind].name + '」 세트는 이미 다 모았어요!'); }
 }
 /* 준보스를 물리쳤을 때 */
@@ -1930,7 +1930,8 @@ function caveClear(a) {
     dropLoot(x, y, it, false);
   }
   pop(a.x, a.y, CAVE_BOSS[CAVE.type].name + ' 퇴치!', '#8ff0ae');
-  toast((got ? '✨ 전설 무기 「' + nm + '」' + josa(nm, '이', '가') + ' 떨어졌어요! 빛나는 곳으로 가서 주워요. ' : had ? '전설 무기 「' + nm + '」' + josa(nm, '은', '는') + ' 이미 가지고 있어요. ' : '이번에는 전설 무기가 나오지 않았어요(가끔만 나와요). ') + '방 가운데 빛으로 동굴을 나가요');
+  if (got) toast('✨ 「' + nm + '」' + josa(nm, '이', '가') + ' 떨어졌어요!'); else note(had ? '「' + nm + '」' + josa(nm, '은', '는') + ' 이미 있어요' : '이번엔 전설 무기가 없어요');
+  if (once('caveExit')) note('방 가운데 빛으로 동굴을 나가요');
   saveRun();
 }
 
@@ -3868,7 +3869,7 @@ function update(dt) {
   if ((BAR_OPEN || IN_CAVE) && S.haz && S.haz.length) { hazStep(dt); if (S.state !== 'play') return; }
   if (S.barStarted && BAR_RISE < 1) {
     BAR_RISE = Math.min(1, BAR_RISE + dt / 3.6); setBarMesh();
-    if (BAR_RISE >= 1) { BAR_OPEN = true; toast('길이 열렸어요! 육계사주로 이어진 섬(육계도)에 ' + ZK[ISLE.zone].name + '의 대왕 「' + bossName() + '」' + josa(bossName(), '이', '가') + ' 있어요 — 작은 지도의 ★'); saveRun(); }
+    if (BAR_RISE >= 1) { BAR_OPEN = true; toast('길이 열렸어요! 작은 지도의 ★로'); saveRun(); }
   }
   if (S.winT > 0) { S.winT -= dt; if (S.winT <= 0) { winGame(); return; } }
 
@@ -3885,7 +3886,7 @@ function update(dt) {
     if (a.mode === 'dizzy') { a.mv = false; a.t -= dt; if (a.t <= 0) { if (a.cave) caveClear(a); else defeat(a); } continue; }
     if (a.stun > 0) { a.stun -= dt; a.mv = false; a.tang = Math.atan2(dx, dy); continue; }
     if (a.mode === 'idle') {
-      if (a.chief) { if (d < 230 && !S.toldHip) { S.toldHip = true; if (once('hippo')) toast('물웅덩이의 「하마 대장」이에요! 건드리지 않으면 가만히 있어요. 물리치면 가끔 탈것 「아기 하마」를 떨어뜨려요(탐험을 끝까지 마쳐야 내 것)'); } }
+      if (a.chief) { if (d < 230 && !S.toldHip) { S.toldHip = true; if (once('hippo')) note('하마 대장: 건드리지 않으면 가만히 있어요'); } }
       else if (d < ANGRY_R && a.cool <= 0 && S.inv <= 0 && !(S.hideT > 0)) { a.mode = 'alert'; a.t = 0.85; a.mv = false; pop(a.x, a.y, '!', '#ff4a3d'); beep(880, 660, 0.18, 'square', 0.07); }
     } else if (a.mode === 'alert') {
       a.tang = Math.atan2(dx, dy); a.mv = false; a.t -= dt;
@@ -3941,21 +3942,21 @@ function update(dt) {
     if (near || rate === 0) { const k = (near ? 20 : 8) * dt; S.temp += clamp(50 - S.temp, -k, k); }
     else S.temp += rate * dt * (mountIs('turtle') ? 0.7 : 1); /* 아기 올리브 거북: 체온이 천천히 */
     if (near && Math.abs(S.temp - 50) > 1) { S.fxT = (S.fxT || 0) + dt; if (S.fxT > 0.1) { S.fxT = 0; puff(S.x, S.y, 1.2, near[0] === 'fire' ? '#ffb347' : '#8fdcff', 1, 0.9, 0.14, 0.6, 2, 0); } }
-    if (S.temp > 78 && !S.warnH) { S.warnH = true; toast('체온이 너무 올라요! 가까운 물가에서 식혀요'); }
+    if (S.temp > 78 && !S.warnH) { S.warnH = true; pop(S.x, S.y - 10, '🥵 물가로!', '#ff9a8a'); if (once('hotWarn')) toast('체온이 너무 올라요! 물가에서 식혀요'); }
     if (S.temp < 65) S.warnH = false;
-    if (S.temp < 22 && !S.warnC) { S.warnC = true; toast('체온이 너무 내려가요! 가까운 모닥불 곁에서 녹여요'); }
+    if (S.temp < 22 && !S.warnC) { S.warnC = true; pop(S.x, S.y - 10, '🥶 모닥불로!', '#9fe8ff'); if (once('coldWarn')) toast('체온이 너무 내려가요! 모닥불 곁에서 녹여요'); }
     if (S.temp > 35) S.warnC = false;
     if (S.temp >= 100 || S.temp <= 0) {
       const hot = S.temp >= 100;
       S.temp = 50; S.tempGrace = 2.5;
-      if (playerBlock()) { toast(hot ? '더위를 먹을 뻔했지만 옷 덕분에 버텼어요! 물가를 찾아요' : '얼 뻔했지만 옷 덕분에 버텼어요! 모닥불을 찾아요'); }
+      if (playerBlock()) { /* 옷이 막았다 (머리 위에 보임) */ }
       else {
       S.hearts--; S.hurt = (S.hurt || 0) + 1;
       const hh = $('hHearts'); hh.classList.remove('hit'); void hh.offsetWidth; hh.classList.add('hit');
       beep(260, 60, 0.35, 'sawtooth', 0.07);
       renderHud();
       if (S.hearts <= 0) { faintField(); return; }
-      toast(hot ? '더위를 먹었어요! 하트를 하나 잃었어요. 물가를 찾아요' : '몸이 얼었어요! 하트를 하나 잃었어요. 모닥불을 찾아요');
+      pop(S.x, S.y - 10, hot ? '🥵 하트 −1' : '🥶 하트 −1', '#ff9a8a');
       }
     }
   }
@@ -3972,7 +3973,7 @@ function update(dt) {
   if (IN_CAVE) { if (caveStep(dt)) return; }
   else if (CAVE && !tutOn) { /* 튜토리얼(연습) 중에는 동굴을 건드리지 않는다 */
     const d = Math.hypot(CAVE.x - S.x, CAVE.y + 80 - S.y);
-    if (!S.caveFound && d < 240) { S.caveFound = true; chime([60, 67, 72]); toast('바위 틈에 수상한 동굴 입구가 있어요! 검은 굴로 들어가 봐요'); }
+    if (!S.caveFound && d < 240) { S.caveFound = true; chime([60, 67, 72]); toast('🕳️ 수상한 동굴 입구!'); }
     if (!S.caveArmed) { if (d > 110) S.caveArmed = true; }
     else if (d < 36) { enterCave(); return; }
   }
@@ -4172,7 +4173,7 @@ function bossStep(a, dt, dx, dy, d) {
   if (a.mode === 'sleep' || a.mode === 'back') {
     a.mode = 'wake'; a.t = 1.3; a.mv = false; a.tang = Math.atan2(dx, dy);
     pop(a.x, a.y, '!!', '#ff4a3d'); beep(140, 70, 0.7, 'sawtooth', 0.1); beep(300, 120, 0.6, 'square', 0.06); R.shake = 0.4;
-    if (!S.toldBoss) { S.toldBoss = true; toast(iGa(C.name) + ' 깨어났어요! (' + stars(a.kind) + ') 빨간 원·띠를 피하고, 어지러워하거나 숨을 고를 때 때려요' + (GRADE[a.kind] === 3 ? ' · 어려운 대왕이라 좋은 아이템을 줘요' : '') + (bossSeer() ? ' · 📖 도감 카드를 완성해서 대왕의 공격이 미리 보여요!' : '')); }
+    if (!S.toldBoss) { S.toldBoss = true; toast(stars(a.kind) + ' ' + iGa(C.name) + ' 깨어났어요!'); if (once('bossTip')) note('빨간 원·띠를 피하고, 비틀거리거나 쉴 때 때려요'); if (bossSeer()) note('📖 카드 완성: 대왕의 공격이 미리 보여요'); }
     musicStart('boss');
     return false;
   }
@@ -4219,7 +4220,7 @@ function bossHit(a) {
     if (slot) { const an = Math.random() * 6.283; slot.x = ISLE.x + Math.cos(an) * ISLE.rx * 0.5; slot.y = ISLE.y + Math.sin(an) * ISLE.ry * 0.5; slot.got = false; slot.told = false; pop(slot.x, slot.y, '하트!', '#ff8a9c'); }
     a.dropped++;
   }
-  if (!a.ph2 && f <= 0.5) { a.ph2 = true; R.shake = 0.45; beep(120, 60, 0.8, 'sawtooth', 0.1); pop(a.x, a.y, '크아앙!', '#ff4a3d'); toast(iGa(a.cfg.name) + ' 화가 났어요! 공격이 빨라지고 많아져요'); if (a.hp > 0 && !TUT_WORLD) { bossQuiz(a); return; } }
+  if (!a.ph2 && f <= 0.5) { a.ph2 = true; R.shake = 0.45; beep(120, 60, 0.8, 'sawtooth', 0.1); pop(a.x, a.y, '크아앙! 화났다!', '#ff4a3d'); if (a.hp > 0 && !TUT_WORLD) { bossQuiz(a); return; } }
   if (a.mode === 'sleep' || a.mode === 'wake') a.mode = 'chase';
 }
 /* 대왕 공략 덱: 대왕이 화가 나는 순간(체력 절반) 싸움을 멈추고, 그 대왕이 사는 기후의 문제 3개를 하나씩 낸다(문제마다 8초).
@@ -4270,8 +4271,8 @@ function bossQuizPick(i) {
     $('bq').hidden = true; BQ = null;
     if (S.state !== 'bossq') return;
     S.state = 'play'; S.bqGood = c;
-    if (st > 0) { a.mode = 'dazed'; a.t = st; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); if (c === BQ_N) fanfare(); toast(c + '문제를 맞혀 대왕이 ' + st + '초 동안 비틀거려요! 지금 마구 때려요'); }
-    else { a.mode = 'chase'; a.cool = 0.8; toast('공략 실패! 대왕이 그대로 덤벼요. 피하면서 빈틈을 노려요'); }
+    if (st > 0) { a.mode = 'dazed'; a.t = st; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); if (c === BQ_N) fanfare(); toast(c + '/3 정답! 지금 때려요'); }
+    else { a.mode = 'chase'; a.cool = 0.8; note('공략 실패! 피하면서 빈틈을 노려요'); }
   }, good ? 900 : 1700);
 }
 /* 도감 보상: 대왕이 사는 기후의 카드를 완성했으면 대왕의 다음 공격을 미리 알려 준다 */
@@ -4290,7 +4291,7 @@ function bossDown(a) {
 function startBar() {
   S.barStarted = true; BAR_RISE = 0.001; BAR_OPEN = false; if (R.barMesh) R.barMesh.visible = true;
   chime([60, 64, 67, 72, 76]);
-  toast('열 문제를 모두 풀었어요! 파도가 실어 온 모래가 쌓여 섬과 육지를 잇는 육계사주가 드러나요');
+  toast('열 문제 완료! 바다에 모래길이 솟아요'); if (once('barTip')) note('모래가 쌓여 섬과 육지를 잇는 길 = 육계사주');
 }
 function setBarMesh() {
   if (!R || !R.barMesh) return;
@@ -4347,13 +4348,13 @@ function wxStep(dt) {
   if (IN_CAVE || (BAR_OPEN && S.onIsle)) { if (S.wx) wxEnd(true); return; } /* 동굴과 대왕의 섬에서는 쉰다 */
   if (!S.wx) {
     S.wxNext -= dt;
-    if (S.wxNext <= 0) { S.wx = { z: S.zone, ph: 'warn', t: 3 }; toast('⚠ ' + WX_EVENT[S.zone].warn); beep(520, 330, 0.3, 'triangle', 0.06); }
+    if (S.wxNext <= 0) { S.wx = { z: S.zone, ph: 'warn', t: 3 }; toast('⚠ 곧 ' + WX_EVENT[S.zone].name + '!', 2.5); beep(520, 330, 0.3, 'triangle', 0.06); }
     return;
   }
   if (S.zone !== S.wx.z) { wxEnd(true); return; } /* 그 기후를 벗어나면 끝 */
   S.wx.t -= dt;
   if (S.wx.t > 0) return;
-  if (S.wx.ph === 'warn') { S.wx.ph = 'on'; S.wx.t = 10; toast(hatGuard(S.wx.z) ? WX_EVENT[S.wx.z].name + josa(WX_EVENT[S.wx.z].name, '이', '가') + ' 몰아쳐도 「' + LOOKS[LOOK.hat].name + '」 덕분에 끄떡없어요!' : WX_EVENT[S.wx.z].on); renderHud(); }
+  if (S.wx.ph === 'warn') { S.wx.ph = 'on'; S.wx.t = 10; if (hatGuard(S.wx.z)) pop(S.x, S.y - 10, '👒 끄떡없어요', '#8ff0ae'); else if (once('wx-' + S.wx.z)) note(WX_EVENT[S.wx.z].on); renderHud(); }
   else wxEnd(false);
 }
 
@@ -4380,7 +4381,7 @@ function faintField() {
     S.x = CAVE.start[0]; S.y = CAVE.start[1]; S.exitArm = [false, false]; S.haz = []; S.dripT = 3; stopMoving(); S.dashT = 0;
     S.inv = 2; calmAnimals();
     renderHud(); sadSound();
-    toast('하트를 모두 잃었어요. 동굴 입구에서 다시 도전해요' + (S.caveDone ? '' : ' (동굴 괴물의 체력은 다시 찼어요)'));
+    toast('하트를 모두 잃었어요 · 동굴 입구에서 다시');
     return;
   }
   S.faint++;
@@ -4393,7 +4394,7 @@ function faintField() {
   S.inv = 2; calmAnimals();
   enterZone(zoneAt(S.x, S.y), true);
   renderHud(); sadSound();
-  toast(atBoss ? '하트를 모두 잃었어요. 육계사주 들머리에서 다시 도전해요 (대왕의 체력은 그대로예요)' : '하트를 모두 잃었어요. 베이스캠프에서 다시 출발해요 (푼 문제는 그대로예요)');
+  toast(atBoss ? '하트를 모두 잃었어요 · 섬 앞에서 다시 (대왕 체력은 그대로)' : '하트를 모두 잃었어요 · 베이스캠프에서 다시');
   saveRun();
 }
 
@@ -4455,7 +4456,7 @@ function defeat(a) {
     const it = LEGEND.hp, nm = LOOKS[it].name, had = lookHave(it), first = !S.hipRoll, got = first && !had && Math.random() < LEGEND_RATE;
     S.hipRoll = true; if (got) { S.loot.push(it); dropLoot(a.x, a.y, it, false); } /* 떨어뜨린다. 내 것이 되는 것은 탐험을 끝냈을 때 */
     saveRun();
-    toast(got ? '✨ 탈것 「' + nm + '」' + josa(nm, '이', '가') + ' 떨어졌어요! 빛나는 곳으로 가서 주워요' : had ? '하마 대장 퇴치! 「' + nm + '」' + josa(nm, '은', '는') + ' 이미 가지고 있어요' : first ? '하마 대장 퇴치! 이번에는 「' + nm + '」' + josa(nm, '이', '가') + ' 나오지 않았어요(가끔만 나와요)' : '하마 대장 퇴치! 「' + nm + '」' + josa(nm, '은', '는') + ' 한 판에 한 번만 노릴 수 있어요');
+    if (got) toast('✨ 「' + nm + '」' + josa(nm, '이', '가') + ' 떨어졌어요!');
     return;
   }
   if (!S.toldBeat) { S.toldBeat = true; if (once('beat')) note('퇴치! 떨어진 금화를 주워요. 물리친 맹수는 다시 나타나지 않아요'); }
@@ -4732,10 +4733,9 @@ function giveClue(m, mini) {
   chime([67, 74, 79]); puff(m.x, m.y, 0.4, '#9fe8ff', 14, 3.2, 0.3, 0.7, 2.5, 3); puff(m.x, m.y, 0.4, '#ffffff', 8, 2.2, 0.2, 0.6, 3.5, 3);
   got.push(1); S.clueN = (S.clueN || 0) + 1;
   const solved = S.markers.some(k => k.z === z && k.quiz && k.solved), first = got.length === 1;
-  pop(m.x, m.y, '🔎 단서!', '#9fe8ff');
   let box = 0;
   if (S.mod === 'detective') box = rewardDrop(m, 1);
-  note((mini ? '통과! ' : '') + '🔎 ' + src + '에서 단서를 찾았어요 (' + Math.min(2, got.length) + '/2)' + (solved ? ' · 이 기후 문제는 이미 풀었어요' : got.length >= 2 ? ' · ' + z.short + ' 문제의 틀린 보기 하나를 지워 둘게요' : ' · 하나 더 찾으면 틀린 보기 하나를 지워 줘요') + (box ? ' · 💎 보물상자도!' : ''));
+  pop(m.x, m.y - 20, '🔎 ' + Math.min(2, got.length) + '/2', '#9fe8ff'); if (once('clueTip')) note('단서 둘을 다 찾으면 그 기후 문제의 틀린 보기 하나가 지워져요'); else if (got.length === 2 && !solved) note('🔎 ' + z.short + ' 단서 2/2 · 보기 하나 지움');
   modCheck();
 }
 
@@ -4770,7 +4770,7 @@ const EVENTS = [
 const EV_MAX = 3, EV_LIFE = 60;
 function evTimer() { return ((S.mod === 'event' ? 45 : 90) + Math.random() * 60) * (mountIs('imugi') ? 0.6 : 1); }
 function evStep(dt) {
-  if (!S.modTold && S.time > 3.5) { S.modTold = true; const M = MODS[S.mod]; if (M && !S.modGot) toast('이번 판의 바람 ' + M.ic + ' 「' + M.name + '」 ' + M.eff + ' · 도전: ' + M.goal + ' → 칭호 「' + M.title + '」', 7); }
+  if (!S.modTold && S.time > 3.5) { S.modTold = true; const M = MODS[S.mod]; if (M && !S.modGot) { toast(M.ic + ' ' + M.name + ' · 도전: ' + M.goal, 5); note(M.eff); } }
   if (tutOn || IN_CAVE || S.onIsle || S.barStarted) return;
   if (S.ev) {
     const e = S.ev, d = Math.hypot(e.x - S.x, e.y - S.y);
@@ -4796,7 +4796,7 @@ function evStep(dt) {
   S.ev = { ev: E, z: z, qi: pool[Math.floor(Math.random() * pool.length)], x: p[0], y: p[1], r: 20, life: mountIs('imugi') ? 90 : EV_LIFE, armed: true, wrong: 0, hinted: false, opened: true, quiz: true };
   S.evN = (S.evN || 0) + 1;
   evMesh(S.ev);
-  chime([79, 74, 79]); toast('❗ 근처에서 무슨 일이! ' + E.ic + ' ' + E.name + ' — 파란 빛기둥으로 1분 안에 가 봐요', 4);
+  chime([79, 74, 79]); toast('❗ ' + E.ic + ' ' + E.name + ' — 파란 빛기둥으로!', 3.5); if (once('evTip')) note('이벤트는 1분 안에 가야 해요 · 틀려도 하트는 그대로');
 }
 function evMesh(e) {
   if (!R) return;
@@ -4876,7 +4876,7 @@ function modCheck(atWin) {
   if (!ok) { renderHud(); return false; }
   S.modGot = 1;
   const isNew = dexAdd(titleKey(S.mod)); S.newTitle = isNew ? S.mod : '';
-  if (!atWin) { fanfare(); toast('🏅 「' + M.name + '」 도전 성공! ' + (isNew ? '새 칭호 「' + M.title + '」' + josa(M.title, '을', '를') + ' 얻었어요' : '칭호 「' + M.title + '」' + josa(M.title, '은', '는') + ' 이미 있어요'), 4.5); }
+  if (!atWin) { fanfare(); toast('🏅 도전 성공!' + (isNew ? ' 칭호 「' + M.title + '」' : ''), 3.5); }
   renderHud(); renderTitles(); saveRun();
   return true;
 }
@@ -5073,14 +5073,14 @@ function closeQuiz() {
     if (IN_CAVE) { /* 동굴 문제를 틀려 쓰러져도 동굴 입구(들어온 자리)에서 다시 */
       S.x = CAVE.start[0]; S.y = CAVE.start[1]; S.exitArm = [false, false]; S.haz = []; S.dripT = 3; S.inv = 2; stopMoving(); calmAnimals();
       S.state = 'play'; renderHud();
-      toast('하트를 모두 잃었어요. 동굴 입구에서 다시 도전해요');
+      toast('하트를 모두 잃었어요 · 동굴 입구에서 다시');
       return;
     }
     S.x = CAMP[0] - 70; S.y = CAMP[1] + 40;
     S.items.forEach(it => { if (it.k === 'heart' && it.drop === undefined) { it.got = false; it.told = false; } });
     S.state = 'play';
     enterZone(zoneAt(S.x, S.y), true);
-    toast('베이스캠프에서 다시 출발! 지도에 하트가 다시 놓였어요');
+    toast('하트를 모두 잃었어요 · 베이스캠프에서 다시');
     return;
   }
   if (!q.m.cave && doneCount() === ZONES.length && !S.barStarted) { S.state = 'play'; if (ISLE) startBar(); else winGame(); return; }
@@ -6273,7 +6273,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-113';
+const VERSION = '2026-11-30-114';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
