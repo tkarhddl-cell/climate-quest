@@ -168,7 +168,8 @@ p { margin: 0; }
 .shop-it.own { opacity: .75; }
 .shop-it.own .pr { color: #8ff0ae; }
 .shop-it.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.shop-it.ex { border-color: rgba(183, 156, 255, .7); }
+.shop-it.ex { border-color: rgba(77, 255, 176, .55); background: linear-gradient(160deg, rgba(77, 255, 176, .13), rgba(183, 124, 255, .16)); }
+.shop-it.ex.thunder { border-color: rgba(255, 225, 77, .6); background: linear-gradient(160deg, rgba(255, 225, 77, .14), rgba(90, 100, 128, .25)); }
 .shop-info { display: grid; align-content: start; gap: 8px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); overflow: auto; min-height: 0; }
 .shop-info .big { width: 120px; height: 120px; border-radius: 14px; background: #1d3550; justify-self: center; object-fit: cover; }
 .shop-info h3 { margin: 0; font-size: 19px; text-align: center; }
@@ -1805,7 +1806,8 @@ const LOOKS = [
   ['hat', '얼음 왕관', 'e'], ['outfit', '얼음 갑옷', 'e'], ['shoes', '얼음 신발', 'e'], ['mount', '아기 빙하 거인', 'e'],
   ['hat', '안데스 털모자', 'h'], ['weapon', '깃털 창', 'h'], ['shoes', '깃털 신발', 'h'], ['mount', '아기 콘도르', 'h'],
   ['mount', '아기 하마', 'hp', 'legend'], /* 53번: 하마 대장이 가끔만 준다 */
-  ['outfit', '탐험대 제복', 'sh1', 'shop'], ['outfit', '별빛 망토', 'sh2', 'shop'], ['shoes', '구름 운동화', 'sh3', 'shop'], ['shoes', '황금 장화', 'sh4', 'shop'] /* 54~57번: 상점에서 코인으로만 (2026-11-30) */
+  ['outfit', '번개 갑옷', 'sh1', 'shop'], ['outfit', '오로라 망토', 'sh2', 'shop'], ['shoes', '오로라 운동화', 'sh3', 'shop'], ['shoes', '번개 장화', 'sh4', 'shop'], /* 54~57번: 상점에서 코인으로만 */
+  ['hat', '번개 투구', 'sh5', 'shop'], ['hat', '오로라 왕관', 'sh6', 'shop'], ['weapon', '번개 창', 'sh5', 'shop'], ['weapon', '오로라 지팡이', 'sh6', 'shop'], ['mount', '아기 천둥 구름', 'sh5', 'shop'], ['mount', '아기 오로라 고래', 'sh6', 'shop'] /* 58~63번 (2026-11-30 선생님: 상점 전용은 멋져야 사고 싶다, 무기·탈것도 팔아 세트를 다 살 수 있게 — 기후 게임이니 천둥 번개·오로라) */
 ].map(a => ({ slot: a[0], name: a[1], from: a[2], legend: a[3] === 'legend', legacy: a[3] === 'legacy', shop: a[3] === 'shop', icon: a[3] === 'legend' ? '✨' : SLOT_ICON[a[0]] }));
 /* 옷 색 [겉옷, 목도리, 바지, 배낭]과 신발 색 — 그 기후의 대왕을 닮았다 */
 const FIT0 = ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], SHOE0 = '#8a5530';
@@ -1815,15 +1817,16 @@ const THEME = {
   cs: { fit: ['#f6f4ee', '#2b6cb0', '#6f9a5a', '#86b06c'], shoe: '#2b6cb0' }, cb: { fit: ['#dfe6ee', '#8a98aa', '#55667a', '#eef2f6'], shoe: '#aab6c4' },
   cm: { fit: ['#3d6f8a', '#ffe14d', '#2a4a5c', '#5a94b0'], shoe: '#ffe14d' }, d: { fit: ['#6b4a2e', '#f6fbff', '#1b5340', '#8a6a4a'], shoe: '#f6fbff' },
   e: { fit: ['#bfe6fa', '#3fb8ff', '#5a8aa8', '#8fd0ee'], shoe: '#8fd0ee' }, h: { fit: ['#22222a', '#f2f2f2', '#3a3a44', '#d88a7a'], shoe: '#e0c070' },
-  sh1: { fit: ['#2f5d8a', '#ffd86a', '#1f3a56', '#c98a3a'], shoe: '#6b4423' }, sh2: { fit: ['#2a2457', '#b79cff', '#1a163a', '#ffd86a'], shoe: '#b79cff' }, /* 상점 전용 */
-  sh3: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#f4f8ff' }, sh4: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#f2c14e' }
+  sh1: { fit: ['#3a4460', '#ffe14d', '#232a3d', '#5a6480'], shoe: '#3a4460' }, sh2: { fit: ['#16203f', '#4dffb0', '#0f1830', '#3fe0d0'], shoe: '#4dffb0' }, /* 상점 전용: sh1·4·5 천둥 번개, sh2·3·6 오로라 */
+  sh3: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#eafff6' }, sh4: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#3a4460' },
+  sh5: { fit: ['#3a4460', '#ffe14d', '#232a3d', '#5a6480'], shoe: '#3a4460' }, sh6: { fit: ['#16203f', '#4dffb0', '#0f1830', '#3fe0d0'], shoe: '#4dffb0' }
 };
 /* 탈것: 그 기후 대왕의 아기 모습 [크기, 앉는 높이] — 모습만 바뀌고 빠르기는 그대로 */
-const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
+const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32], sh5: [0.6, 2.1, 0], sh6: [0.6, 2.28, 0.15] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
 /* 등에 얹는 안장 담요 [높이, 너비, 길이] (탈것 모형의 눈금) */
 const SADDLE = { af: [3.6, 2.3, 1.5], e: [3.5, 2.3, 1.4], aw: [3.34, 1.95, 1.5], bs: [3.7, 1.5, 1.4], d: [4.76, 1.8, 1.5], bw: [1.8, 1.7, 1.0] };
 const LEGEND = { lc: 10, lv: 12, hp: 53 }, LEGEND_RATE = 0.3; /* 동굴 전설 무기가 나올 확률 */
-const SLASH_COL = { 10: '#7fe3ff', 12: '#ff7a1a' };
+const SLASH_COL = { 10: '#7fe3ff', 12: '#ff7a1a', 60: '#ffe14d', 61: '#4dffb0' };
 const LOOK_KEY = 'climate-looks';
 let LOOK_ANY = false; /* 랭킹에서 남의 모습을 그리는 동안만 참 */
 let LOOK = { hat: -1, outfit: -1, weapon: -1, shoes: -1, mount: -1 };
@@ -2823,7 +2826,7 @@ function init3d() {
   { const ft = add(new T.ConeGeometry(0.07, 0.5, 6), soft('#35b3a8'), 0.5, 0.3, 0.16, 1, 1, 0.4, hat); ft.rotation.z = -0.55; const f2 = add(new T.ConeGeometry(0.045, 0.34, 6), soft('#ffffff'), 0.56, 0.22, 0.2, 1, 1, 0.4, hat); f2.rotation.z = -0.8; } /* 깃털 */
   add(sph, GOLD, 0.44, 0.09, 0.38, 0.045, 0.045, 0.03, hat);
   /* --- 꾸미기 아이템의 생김새: 모자는 머리에, 무기는 오른팔에, 옷의 장식은 몸에, 신발 장식은 두 다리에. (옷·신발의 색은 applyLook 이 바꾼다) --- */
-  const lookItems = {};
+  const lookItems = {}, lookFx = []; /* lookFx: 반짝이고 움직이는 장식 (render3d 가 매 장면 부름) */
   {
     const gl = hex => new T.MeshBasicMaterial({ color: hex });
     const mk = (par, geo, m, x, y, z, sx, sy, sz, rx, ry, rz) => { const o = new T.Mesh(geo, typeof m === 'string' ? soft(m) : m); o.position.set(x, y, z); o.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = true; par.add(o); return o; };
@@ -2932,6 +2935,57 @@ function init3d() {
     mk(g, dodG, ICE, 0, 0.8, 0.2, 0.32, 0.34, 0.2); mk(g, oct, gl('#3fb8ff'), 0, 0.82, 0.39, 0.06, 0.08, 0.03);
     [-1, 1].forEach(sd => { mk(g, dodG, ICE, sd * 0.44, 1.0, 0, 0.17); mk(g, oct, ICE, sd * 0.5, 1.16, 0, 0.08, 0.2, 0.08, 0, 0, -sd * 0.5); mk(g, oct, ICE, sd * 0.36, 1.14, -0.08, 0.06, 0.15, 0.06, 0, 0, -sd * 0.2); });
     around(9, (c, s) => mk(g, oct, ICE, c * 0.49, 0.38, s * 0.43, 0.075, 0.17, 0.075));
+    /* ---- 상점 전용 두 세트 (2026-11-30): ⚡ 천둥 번개 · 🌌 오로라 — 빛나고 움직이게 ---- */
+    {
+      const em = (hex, k) => new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: k, roughness: 0.4, flatShading: true });
+      const addM = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      const mkA = function () { const o = mk.apply(null, arguments); o.castShadow = false; return o; };
+      const STEEL = new T.MeshStandardMaterial({ color: '#4a5470', metalness: 0.6, roughness: 0.35, flatShading: true }), SILVER = new T.MeshStandardMaterial({ color: '#dfe8f5', metalness: 0.7, roughness: 0.25 });
+      const Y = em('#ffe14d', 1.4), CY = em('#7fe3ff', 1.6), AUR = ['#4dffb0', '#3fe0d0', '#7ab8ff', '#b77cff', '#ff7ad9'];
+      /* 번개 모양: 꺾인 막대 셋 + 아래 뾰족 끝 */
+      const bolt = (par, x, y, z, s, m, rz, ry) => { const b = new T.Group(); b.position.set(x, y, z); b.rotation.set(0, ry || 0, rz || 0); b.scale.setScalar(s); par.add(b);
+        [[0, 0.22, 0.45], [0.03, 0, -0.6], [0, -0.22, 0.45]].forEach(p => mk(b, box, m, p[0], p[1], 0, 0.08, 0.3, 0.04, 0, 0, p[2])); mk(b, cone4, m, -0.05, -0.43, 0, 0.07, 0.2, 0.035, 0, 0, Math.PI); return b; };
+      lookFx.push(tt => { const fz = Math.sin(tt * 7.3) + Math.sin(tt * 11.1) > 1.2; Y.emissiveIntensity = fz ? 2.8 : 1.3; CY.emissiveIntensity = fz ? 2.6 : 1.4; }); /* 번갯불 번쩍 */
+      /* 58 번개 투구: 쇠 투구, 머리 위 번개 볏, 양옆 번개 날개, 둘레에 먹구름 */
+      h = HT(58, 0.32); mk(h, domeG, STEEL, 0, 0, 0, 0.64, 0.52, 0.63); flatRing(h, Y, 0.04, 0.64, 0.45); mk(h, oct, CY, 0, 0.14, 0.6, 0.08, 0.11, 0.05);
+      bolt(h, 0, 0.78, -0.05, 1.25, Y, 0.15, Math.PI / 2);
+      [-1, 1].forEach(sd => { bolt(h, sd * 0.66, 0.28, -0.08, 0.8, Y, -sd * 0.75, 0); mk(h, box, STEEL, sd * 0.58, -0.24, 0.12, 0.07, 0.3, 0.3); });
+      around(7, (c, s) => { if (s > 0.6) return; mk(h, sph, '#8a94b0', c * 0.62, -0.02, s * 0.62, 0.14, 0.1, 0.14); });
+      /* 59 오로라 왕관: 은빛 테에 흔들리는 오로라 불꽃, 얼음 수정 */
+      h = HT(59, 0.3); flatRing(h, SILVER, 0.06, 0.6, 0.55); flatRing(h, em('#4dffb0', 1.2), 0.0, 0.61, 0.18);
+      { const fl = []; for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, fr = Math.sin(a) > 0.3, base = 0.55 + (fr ? 0.3 : 0) + (k % 2) * 0.15;
+          const o = mkA(h, cone4, addM(AUR[k % 5], 0.8), Math.cos(a) * 0.58, 0.1 + base / 2, Math.sin(a) * 0.58, 0.08, base, 0.05, Math.sin(a) * 0.25, -a, -Math.cos(a) * 0.25); o.userData.b = base; fl.push(o);
+          if (k % 2) mk(h, oct, em('#eaffff', 0.7), Math.cos(a) * 0.62, 0.14, Math.sin(a) * 0.62, 0.05, 0.15, 0.05, 0, -a, 0); }
+        lookFx.push(tt => fl.forEach((o, k) => { const s = 1 + 0.28 * Math.sin(tt * 3 + k * 0.9); o.scale.y = o.userData.b * s; o.position.y = 0.1 + o.userData.b * s / 2; })); }
+      mk(h, oct, em('#4dffb0', 1.8), 0, 0.08, 0.64, 0.1, 0.15, 0.05);
+      /* 60 번개 창: 쇠 자루, 번쩍이는 번개 날, 파란 불꽃 */
+      w = WP(60, 1.2); pole(w, STEEL, -0.3, 0.98, 0.045); flatRing(w, Y, 0.1, 0.07, 1); flatRing(w, Y, 0.55, 0.07, 1); flatRing(w, STEEL, 0.98, 0.09, 1.3);
+      mk(w, cone, CY, 0, 1.2, 0, 0.06, 0.45, 0.06); bolt(w, 0, 1.45, 0, 1.35, Y, 0, 0);
+      { const sp = [[0.2, 1.3], [-0.2, 1.55], [0.15, 1.75], [-0.17, 1.1]].map(p => mkA(w, oct, addM('#bff3ff', 0.9), p[0], p[1], 0, 0.05, 0.09, 0.05)); lookFx.push(tt => sp.forEach((o, k) => { o.visible = Math.sin(tt * 17 + k * 2.1) > 0.2; })); }
+      /* 61 오로라 지팡이: 은빛 자루, 얼음 수정, 둘레를 도는 오로라 고리 */
+      w = WP(61, 1.2); pole(w, SILVER, -0.3, 1.02, 0.04); flatRing(w, '#16203f', 0.3, 0.06, 1.2); flatRing(w, '#16203f', 0.85, 0.06, 1.2);
+      [-1, 0, 1].forEach(k => mk(w, cone, SILVER, k * 0.1, 1.1, k ? 0 : 0.08, 0.03, 0.22, 0.03, 0, 0, -k * 0.5));
+      mk(w, oct, em('#eaffff', 1.3), 0, 1.3, 0, 0.13, 0.25, 0.13);
+      { const og = new T.Group(); og.position.set(0, 1.3, 0); w.add(og); const rs = AUR.slice(0, 3).map((c, k) => mkA(og, tor, addM(c, 0.85), 0, 0, 0, 0.3 + k * 0.05, 0.3 + k * 0.05, 0.7, Math.PI / 2 + (k - 1) * 0.7, 0, k * 0.5));
+        lookFx.push(tt => { og.rotation.y = tt * 1.6; rs.forEach((r, k) => { r.rotation.z = tt * (0.8 + k * 0.4); }); }); }
+      /* 54 번개 갑옷: 쇠 가슴판에 번개 무늬, 먹구름 어깨, 등에 큰 번개 */
+      g = G3(54, inner); mk(g, dodG, STEEL, 0, 0.8, 0.2, 0.32, 0.34, 0.2); bolt(g, 0, 0.82, 0.41, 0.55, Y, 0);
+      [-1, 1].forEach(sd => { mk(g, sph, STEEL, sd * 0.44, 1.0, 0, 0.2, 0.15, 0.2); mk(g, sph, '#8a94b0', sd * 0.5, 1.12, -0.04, 0.13); mk(g, sph, '#6a7490', sd * 0.4, 1.14, 0.06, 0.1); bolt(g, sd * 0.55, 1.28, 0, 0.45, Y, -sd * 0.5); });
+      mk(g, tor, Y, 0, 0.5, 0, 0.44, 0.4, 0.45, Math.PI / 2); mk(g, box, new T.MeshStandardMaterial({ color: '#2a3046', roughness: 0.7, side: T.DoubleSide }), 0, 0.6, -0.45, 0.78, 1.05, 0.04, 0.12); mk(g, box, Y, 0, 0.08, -0.51, 0.78, 0.05, 0.05, 0.12); /* 먹구름 망토 */
+      bolt(g, 0, 0.7, -0.52, 1.1, Y, 0.25); [-0.25, 0.25].forEach(x => mk(g, sph, '#8a94b0', x, 1.08, -0.42, 0.14, 0.1, 0.1));
+      /* 55 오로라 망토: 밤하늘 망토에 출렁이는 오로라 줄기와 별, 흰 털 깃 */
+      g = G3(55, inner);
+      mk(g, box, new T.MeshStandardMaterial({ color: '#16203f', roughness: 0.7, side: T.DoubleSide }), 0, 0.6, -0.45, 0.8, 1.05, 0.04, 0.12);
+      { const st = AUR.concat(['#4dffb0']).map((c, k) => { const o = mkA(g, box, addM(c, 0.7), -0.3 + k * 0.12, 0.72, -0.5, 0.07, 0.55, 0.01, 0.12); o.userData.k = k; return o; });
+        lookFx.push(tt => st.forEach(o => { const s = 1 + 0.3 * Math.sin(tt * 2.6 + o.userData.k * 0.8); o.scale.y = 0.55 * s; o.position.y = 0.72 + 0.12 * Math.sin(tt * 2 + o.userData.k); })); }
+      [[-0.28, 0.3], [0.25, 0.4], [-0.05, 0.22], [0.3, 0.95], [-0.32, 1.0], [0.08, 1.02], [0.18, 0.18]].forEach(p => mk(g, sph, gl('#ffffff'), p[0], p[1], -0.5 + (0.6 - p[1]) * 0.12, 0.025));
+      mk(g, box, SILVER, 0, 0.08, -0.51, 0.8, 0.05, 0.05, 0.12); mk(g, tor, '#f6fbff', 0, 1.04, 0, 0.34, 0.34, 1.8, Math.PI / 2); mk(g, oct, em('#4dffb0', 1.8), 0, 0.98, 0.36, 0.07, 0.1, 0.04);
+      /* 신발: 56 오로라 운동화 (빛나는 띠와 오로라 꼬리), 57 번개 장화 (번개 고리와 옆 번개) */
+      [legL, legR].forEach((lg, li) => { const out = li === 0 ? 1 : -1;
+        let q = G3(56, lg); mk(q, tor, em('#4dffb0', 1.2), 0, -0.25, 0.02, 0.15, 0.15, 0.8, Math.PI / 2); mk(q, box, em('#b77cff', 1.3), out * 0.15, -0.38, 0.05, 0.02, 0.05, 0.3);
+        mkA(q, cone, addM('#4dffb0', 0.55), out * 0.12, -0.33, -0.26, 0.05, 0.38, 0.05, -Math.PI / 2); mk(q, oct, em('#ffffff', 1.2), out * 0.16, -0.3, 0.14, 0.03, 0.05, 0.05);
+        q = G3(57, lg); mk(q, tor, Y, 0, -0.25, 0.02, 0.15, 0.15, 0.9, Math.PI / 2); bolt(q, out * 0.16, -0.36, 0.02, 0.33, Y, 0, out * Math.PI / 2); mk(q, box, STEEL, 0, -0.47, 0.08, 0.16, 0.05, 0.3); });
+    }
     /* ---- 신발 장식: 두 다리에 (색은 applyLook 이 바꾼다) ---- */
     [15, 19, 23, 27, 31, 35, 39, 43, 47, 51].forEach(i => { const z = LOOKS[i].from, acc = THEME[z].fit[1];
       [legL, legR].forEach((lg, li) => { const q = G3(i, lg), out = li === 0 ? 1 : -1; /* 바깥쪽 */
@@ -3259,6 +3313,36 @@ function init3d() {
       const tail = pivot(I, 0, 3.1, -2.0); part(tail, 'ico', LF, 0, 0.2, -0.5, 0.45, 0.2, 0.8); part(tail, 'ico', MO, 0, 0.45, -1.1, 0.3, 0.15, 0.55);
       return { g, legs, anim(a, t) { H.rotation.x = a.mv ? Math.sin(t * 5) * 0.06 : 0; tail.rotation.y = Math.sin(t * 2.5) * 0.3; } };
     },
+    sh5() { /* 아기 천둥 구름 (상점 전용): 먹구름 몸에 동그란 눈, 아래로 번개가 번쩍 */
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.4, 0), yM = new T.MeshStandardMaterial({ color: '#ffe14d', emissive: '#ffe14d', emissiveIntensity: 1.6 });
+      [[0, 0.1, 0, 1.5], [1.15, -0.05, 0.55, 1.0], [-1.15, -0.05, 0.5, 1.05], [0.95, 0, -1.0, 1.0], [-0.95, 0.05, -1.0, 1.0], [0, 0.25, -1.55, 0.9], [0, -0.05, 1.5, 0.95], [0.6, 0.5, 0.7, 0.7], [-0.6, 0.45, -0.4, 0.75]].forEach((p, k) => part(B, 'sph', k % 3 ? '#6a7490' : '#7e88a6', p[0], p[1], p[2], p[3], p[3] * 0.72, p[3]));
+      part(B, 'sph', '#454e68', 0, -0.45, 0, 1.9, 0.5, 2.3);
+      [-1, 1].forEach(s => { part(B, 'sph', glow('#ffffff'), s * 0.38, 0.05, 2.3, 0.16, 0.19, 0.08); part(B, 'sph', '#1a1a2a', s * 0.38, 0.02, 2.37, 0.09, 0.11, 0.05); part(B, 'sph', glow('#ffffff'), s * 0.34, 0.08, 2.42, 0.03); });
+      const bolts = [[-0.8, 0.6], [0.75, -0.3], [0, -1.2], [0.2, 1.0]].map(p => { const b = pivot(B, p[0], -0.85, p[1]); [[0, -0.3, 0.45], [0.06, -0.65, -0.6], [0, -1.0, 0.45]].forEach(q => part(b, 'box', yM, q[0], q[1], 0, 0.13, 0.42, 0.07, 0, 0, q[2])); part(b, 'cone', yM, -0.05, -1.33, 0, 0.11, 0.32, 0.11, Math.PI); return b; });
+      const cyA = new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
+      part(B, 'sph', new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false }), 0, -0.75, 0, 1.7, 0.35, 2.1).castShadow = false; /* 아래가 푸르게 빛남 */
+      const SP = pivot(B, 0, 0, 0), sps = []; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, o = part(SP, 'ico', cyA, Math.cos(a) * 2.3, Math.sin(k * 1.7) * 0.5, Math.sin(a) * 2.6, 0.12, 0.3, 0.12, 0, 0, k); o.castShadow = false; sps.push(o); } /* 둘레를 도는 전기 불꽃 */
+      const fl = part(B, 'sph', new T.MeshBasicMaterial({ color: '#fff3a0', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }), 0, 0, 0, 1.95, 1.3, 2.45); fl.castShadow = false;
+      return { g, legs: [], anim(a, t) { B.position.y = 2.4 + Math.sin(t * 2.2) * 0.07; const fz = Math.sin(t * 7.3) + Math.sin(t * 11.1) > 1.2; bolts.forEach((b, k) => { b.visible = fz ? k % 2 === 0 : Math.sin(t * 5 + k * 2) > 0.75; }); fl.material.opacity = fz ? 0.3 : 0; yM.emissiveIntensity = fz ? 2.8 : 1.4; SP.rotation.y = t * 1.2; sps.forEach((o, k) => { o.visible = Math.sin(t * 13 + k * 1.9) > -0.3; }); } };
+    },
+    sh6() { /* 아기 오로라 고래 (상점 전용): 밤하늘 무늬 북극 고래, 옆으로 출렁이는 오로라 */
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.7, 0), NV = new T.MeshStandardMaterial({ color: '#1b2a55', roughness: 0.45 }), AUR = ['#4dffb0', '#3fe0d0', '#7ab8ff', '#b77cff', '#ff7ad9'];
+      const addM = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      const teal = new T.MeshStandardMaterial({ color: '#3fe0d0', emissive: '#3fe0d0', emissiveIntensity: 0.9, roughness: 0.4 });
+      part(B, 'sph', NV, 0, 0, 0, 1.4, 1.15, 2.5); part(B, 'sph', '#cfe6f5', 0, -0.4, 0.35, 1.12, 0.7, 2.05);
+      [-1, 1].forEach(s => { part(B, 'sph', '#0b1020', s * 1.08, 0.02, 1.5, 0.12); part(B, 'sph', glow('#ffffff'), s * 1.12, 0.07, 1.56, 0.04); });
+      const fins = [-1, 1].map(s => { const p = pivot(B, s * 1.15, -0.45, 0.7); part(p, 'box', teal, s * 0.6, 0, 0, 1.2, 0.1, 0.55, 0, 0, -s * 0.35); return p; });
+      const TL = pivot(B, 0, 0.05, -2.3); part(TL, 'cone', NV, 0, 0, -0.55, 0.55, 1.3, 0.42, -Math.PI / 2); [-1, 1].forEach(s => part(TL, 'box', teal, s * 0.65, 0, -1.25, 1.3, 0.1, 0.6, 0, s * 0.45, 0));
+      for (let k = 0; k < 24; k++) { const th = 0.3 + ((k * 0.618) % 1) * 1.0, ph = k * 2.4, x = 1.4 * Math.sin(th) * Math.cos(ph), y = 1.15 * Math.cos(th), z = 2.5 * Math.sin(th) * Math.sin(ph); part(B, 'sph', glow(k % 4 ? '#ffffff' : '#bff3ff'), x * 1.01, y * 1.01, z * 1.01, 0.045 + 0.025 * (k % 3)).castShadow = false; }
+      const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; { const c2 = cv.getContext('2d'), gr = c2.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,122,217,0)'); gr.addColorStop(0.35, 'rgba(183,124,255,0.6)'); gr.addColorStop(0.75, 'rgba(63,224,208,0.85)'); gr.addColorStop(1, 'rgba(77,255,176,1)'); c2.fillStyle = gr; c2.fillRect(0, 0, 4, 64); }
+      const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace;
+      const curt = [0, 1].map(j => { const m = new T.Mesh(new T.PlaneGeometry(1, 1, 28, 1), new T.MeshBasicMaterial({ map: tx, transparent: true, opacity: j ? 0.6 : 0.95, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); m.userData.j = j; B.add(m); return m; });
+      const bend = tt => curt.forEach(m => { const p = m.geometry.attributes.position, j = m.userData.j; for (let i = 0; i < p.count; i++) { const u = (i % 29) / 28, hh = (1.0 + Math.sin(u * Math.PI) * 1.8) * (1 + 0.15 * Math.sin(tt * 2 + u * 6 + j)); p.setXYZ(i, Math.sin(u * 5 + tt * 1.4 + j * 1.3) * 0.5 * (0.4 + u) + (j ? 0.15 : 0), i < 29 ? 0.9 + hh : 0.9, -0.4 - u * 2.6 - j * 0.15); } p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
+      bend(0); /* 등 뒤로 솟는 오로라 커튼 */
+      const sp = [0, 1, 2].map(k => { const o = part(B, 'cone', addM('#bff3ff', 0.7), (k - 1) * 0.15, 1.45, 1.75, 0.07, 0.5, 0.07, 0, 0, (k - 1) * 0.4); o.castShadow = false; return o; });
+      return { g, legs: [], anim(a, t) { B.position.y = 2.7 + Math.sin(t * 1.8) * 0.08; TL.rotation.x = Math.sin(t * 2.2) * 0.25; fins[0].rotation.z = Math.sin(t * 2.2) * 0.25; fins[1].rotation.z = -fins[0].rotation.z;
+        bend(t); sp.forEach((o, k) => { o.scale.y = 0.5 * (0.7 + 0.5 * Math.abs(Math.sin(t * 2.5 + k))); }); } };
+    },
     e() { /* 빙하 거인(탈것형): 등에 수정이 솟은 얼음 짐승 */
       const g = new T.Group(), I = pivot(g, 0, 0, 0), im = new T.MeshStandardMaterial({ color: '#bfe6fa', roughness: 0.25, metalness: 0.1, flatShading: true }), im2 = new T.MeshStandardMaterial({ color: '#8fd0ee', roughness: 0.3, flatShading: true });
       const legs = [[-0.85, 1.2], [0.85, 1.2], [-0.85, -1.2], [0.85, -1.2]].map(p => { const l = pivot(I, p[0], 1.75, p[1]); part(l, 'box', im2, 0, -0.85, 0, 0.8, 1.75, 0.8); part(l, 'dod', im, 0, -1.55, 0.1, 0.6, 0.35, 0.7); return l; });
@@ -3451,7 +3535,7 @@ function init3d() {
   const postScene = new T.Scene(), fxQuad = new T.Mesh(new T.PlaneGeometry(2, 2), fxM); fxQuad.frustumCulled = false; postScene.add(fxQuad);
   const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  R = { hemi: hemi, torch: torch, caveGroup: caveGroup, caveGlow: caveGlow, caveExit: caveExit, steles: steles, look: { def: { hat: hat, stick: [stickA, stickB] }, items: lookItems, mat: { coat: COAT, scarf: RED, pants: NAVY, skirt: SKIRT, pack: PACK, boot: BOOT }, mounts: {}, mount: null, gen: { f: genF, m: genM } }, BMAKE: Object.assign({ hp() { const m = MAKE_A.hippo(); m.anim = () => {}; return m; } }, BMAKE, MMAKE), /* 탈것은 여기서 꺼낸다 (골렘 둘은 탈것형) */ barMesh: barMesh, hzC: hzC, hzL: hzL, hzT: hzT, T: T, slash: slash, fxM: fxM, rt: rt, postScene: postScene, postCam: postCam, uTime: uTime, waterM: waterM, inner: inner, head: head, eyes: eyes, mv: 0, animals: animals, fx: fxPool, fxI: 0, shake: 0, cx: 0, cz: 0, q: Math.min(window.devicePixelRatio || 1, 1.5), slowSum: 0, slowN: 0, renderer: renderer, scene: scene, cam: cam, sun: sun, water: water, markers: markers, items: items,
+  R = { hemi: hemi, torch: torch, caveGroup: caveGroup, caveGlow: caveGlow, caveExit: caveExit, steles: steles, look: { def: { hat: hat, stick: [stickA, stickB] }, items: lookItems, fx: lookFx, mat: { coat: COAT, scarf: RED, pants: NAVY, skirt: SKIRT, pack: PACK, boot: BOOT }, mounts: {}, mount: null, gen: { f: genF, m: genM } }, BMAKE: Object.assign({ hp() { const m = MAKE_A.hippo(); m.anim = () => {}; return m; } }, BMAKE, MMAKE), /* 탈것은 여기서 꺼낸다 (골렘 둘은 탈것형) */ barMesh: barMesh, hzC: hzC, hzL: hzL, hzT: hzT, T: T, slash: slash, fxM: fxM, rt: rt, postScene: postScene, postCam: postCam, uTime: uTime, waterM: waterM, inner: inner, head: head, eyes: eyes, mv: 0, animals: animals, fx: fxPool, fxI: 0, shake: 0, cx: 0, cz: 0, q: Math.min(window.devicePixelRatio || 1, 1.5), slowSum: 0, slowN: 0, renderer: renderer, scene: scene, cam: cam, sun: sun, water: water, markers: markers, items: items,
     pl: pl, here: here, legL: legL, legR: legR, armL: armL, armR: armR, wx: wx, wm: wm, wp: wp, WN: WN,
     sky: new T.Color(SKY.cs), skyT: new T.Color(SKY.cs), camY: 0, ang: 0, v: new T.Vector3(), mode: null };
   applyLook();
@@ -3670,7 +3754,7 @@ function render3d(dt) {
   R.water.position.y = -0.8;
   R.torch.position.set(px, ph + 6.5, pz + 2.5);
   if (CAVE && R.steles.length) { S.cmarks.forEach((m, i) => { const o = R.steles[i]; if (o) { o.q.visible = !m.solved; o.flag.visible = m.solved; } }); R.caveExit.visible = !!S.caveDone; }
-  { const L = R.look.items; if (L[3][0].visible) L[3][0].rotation.y = t * 2.2; if (L[9][0].visible) { const f = S.moving ? Math.sin(t * 9) * 0.3 : 0; L[9][0].userData.flap[0].rotation.z = f; L[9][0].userData.flap[1].rotation.z = -f; }
+  { const L = R.look.items; R.look.fx.forEach(f => f(t)); if (L[3][0].visible) L[3][0].rotation.y = t * 2.2; if (L[9][0].visible) { const f = S.moving ? Math.sin(t * 9) * 0.3 : 0; L[9][0].userData.flap[0].rotation.z = f; L[9][0].userData.flap[1].rotation.z = -f; }
     /* 탈것: 다리를 벌리고 앉고, 탈것이 걷는다 */
     const M = R.look.mount;
     if (M && S.state !== 'win') { ridePose(true); /* 탈 때 다리 자세 */ if (!(S.atkT > 0)) { R.armR.rotation.z = -0.62; R.armL.rotation.z = 0.5; } /* 무기 든 팔을 바깥으로 */ RIDE.mv = S.moving; M.anim(RIDE, t); const sw3 = S.moving ? Math.sin(t * 11) * 0.5 : 0; M.legs.forEach((l, k) => { l.rotation.x = k % 3 === 0 ? sw3 : -sw3; }); }
@@ -5564,7 +5648,7 @@ function itemShot(i, px) {
   try {
     applyLook();
     R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; });
-    shotPose();
+    shotPose(); if (l.shop && l.slot === 'outfit') R.pl.rotation.y = 2.5; /* 상점 전용 옷은 등의 망토가 멋이라 뒤쪽에서 */
     const p = R.pl.position, iso = l.slot === 'hat' || l.slot === 'weapon' || l.slot === 'mount';
     let c, size;
     if (iso) {
@@ -5621,7 +5705,10 @@ function lookBtn(i) {
 const COIN_U = 10, COIN_K = 50, COIN_P = ['ka', 'kb', 'kc', 'kd', 'ke'], COINPEND_KEY = 'climate-coinpend';
 let coinPend = 0; try { coinPend = Math.max(0, parseInt(localStorage.getItem(COINPEND_KEY) || '0', 10) || 0); } catch (e) { coinPend = 0; }
 const SHOP_P = { hat: 400, shoes: 400 }; /* 2026-11-30 물가 다시 매김 (학생 공개 전이라 바꿈) */
-const SHOP_ONLY = { '탐험대 제복': 1500, '구름 운동화': 2000, '별빛 망토': 3000, '황금 장화': 3500 };
+const SHOP_ONLY = { /* ⚡ 천둥 번개 세트 (모두 8000) */ '번개 투구': 1000, '번개 장화': 1000, '번개 갑옷': 1500, '번개 창': 2000, '아기 천둥 구름': 2500,
+  /* 🌌 오로라 세트 (모두 12000) */ '오로라 왕관': 1500, '오로라 운동화': 1500, '오로라 망토': 2500, '오로라 지팡이': 3000, '아기 오로라 고래': 3500 };
+function shopSetIx(l) { return /^sh[145]$/.test(l.from) ? 0 : 1; }
+function shopSetName(l) { return shopSetIx(l) ? '🌌 오로라 세트' : '⚡ 천둥 번개 세트'; }
 function shopPrice(i) {
   const l = LOOKS[i]; if (!l || l.legend || l.legacy) return 0;
   if (l.shop) return SHOP_ONLY[l.name] || 0;
@@ -5672,14 +5759,16 @@ const GEAR = {
   '안개 신발': { run: 'cb' }, '빗물 장화': { run: 'cm' }, '눈 장화': { run: 'd' }, '얼음 신발': { run: 'e' }, '깃털 신발': { run: 'h' },
   '아기 덩굴 골렘': { sk: 'golem' }, '아기 들불 사자': { sk: 'lion' }, '아기 모래 전갈': { sk: 'scorp' }, '아기 바람 말': { sk: 'horse' }, '아기 올리브 거북': { sk: 'turtle' },
   '아기 안개 유령': { sk: 'ghost' }, '아기 장마 이무기': { sk: 'imugi' }, '아기 가문비 엘크': { sk: 'elk' }, '아기 빙하 거인': { sk: 'giant' }, '아기 콘도르': { sk: 'condor' }, '아기 하마': { sk: 'hippo' },
-  '탐험대 제복': { def: 0.12 }, '별빛 망토': { def: 0.18 }, '구름 운동화': { allrun: 1.08 }, '황금 장화': { allrun: 1.12 }
+  /* 상점 전용 */ '번개 투구': { wx: 'all' }, '오로라 왕관': { wx: 'all', cave: 1 }, '번개 갑옷': { def: 0.16 }, '오로라 망토': { def: 0.2 }, '번개 장화': { allrun: 1.1 }, '오로라 운동화': { allrun: 1.14 },
+  '번개 창': { atk: 1.45 }, '오로라 지팡이': { atk: 1.55 }, '아기 천둥 구름': { sk: 'storm' }, '아기 오로라 고래': { sk: 'aurora' }
 };
 /* 탈것 스킬: 누르면 쓰고(스킬 단추·E 키), 다시 차오를 때까지 기다린다 (2026-11-30 선생님: 가만히 붙는 능력은 갖고 싶지 않음 → 쓰는 스킬로) */
 const SKILLS = {
   lion: ['🦁', '포효', 30, '둘레 동물을 3초 기절시켜요'], horse: ['🐎', '질주', 26, '5초 동안 아주 빨리 달려요'], turtle: ['🐢', '등껍질', 32, '3초 동안 다치지 않아요'],
   elk: ['🦌', '돌진', 20, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🐉', '물줄기', 20, '앞쪽을 길게 공격해요'], giant: ['🧊', '얼음 땅', 32, '둘레의 적이 4초 동안 느려져요'],
   golem: ['🌿', '덩굴 묶기', 26, '가까운 적 하나를 4초 묶어요'], ghost: ['👻', '안개 숨기', 35, '5초 동안 동물이 나를 못 봐요'], scorp: ['🦂', '땅속 이동', 15, '보는 방향으로 순간이동해요'],
-  condor: ['🦅', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['🦛', '몸통 박치기', 22, '둘레의 적을 크게 밀쳐 내요']
+  condor: ['🦅', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['🦛', '몸통 박치기', 22, '둘레의 적을 크게 밀쳐 내요'],
+  storm: ['⚡', '벼락', 24, '둘레의 적 모두에게 벼락이 떨어져요'], aurora: ['🌌', '오로라 장막', 34, '5초 동안 다치지 않고 빨리 달려요']
 };
 function gearOf(slot) { const i = LOOK[slot]; return i >= 0 && lookHave(i) ? GEAR[LOOKS[i].name] || {} : {}; }
 function gearAtk(a) { let m = gearOf('weapon').atk || 1; if (a.boss && LOOK.weapon >= 0 && LOOKS[LOOK.weapon].from === a.kind) m *= 1.15; return m; }
@@ -5702,6 +5791,8 @@ function trySkill() {
   else if (k === 'scorp') { let x = S.x, y = S.y; for (let d = 12; d <= 240; d += 12) { const nx = S.x + fx * d, ny = S.y + fy * d; if (!walkable(nx, ny)) break; x = nx; y = ny; } puff(S.x, S.y, 0.3, '#e8cf94', 16, 3, 0.3, 0.6, 2, 3); S.x = x; S.y = y; S.inv = Math.max(S.inv, 0.5); puff(S.x, S.y, 0.3, '#e8cf94', 16, 3, 0.3, 0.6, 2, 3); }
   else if (k === 'condor') { S.eyeT = 10; if (once('condor')) note('🦅 하늘 눈: 10초 동안 작은 지도에 숨은 빛나는 곳이 보여요'); }
   else if (k === 'hippo') { foes(210).forEach(a => { const dx = a.x - S.x, dy = a.y - S.y, d = Math.hypot(dx, dy) || 1; if (!a.boss) { const nx = a.x + dx / d * 150, ny = a.y + dy / d * 150; if (walkable(nx, ny)) { a.x = nx; a.y = ny; } a.stun = 1; } hitAnimal(a, dx / d, dy / d); }); R.shake = 0.4; puff(S.x, S.y, 0.4, '#9cc7f7', 20, 5, 0.3, 0.6, 1.5, 2); skFx('ring', { x: S.x, y: S.y, r: 210, col: '#9cc7f7', life: 0.5 }); }
+  else if (k === 'storm') { const fs3 = foes(260); fs3.forEach(a => { const dx = a.x - S.x, dy = a.y - S.y, d = Math.hypot(dx, dy) || 1; hitAnimal(a, dx / d, dy / d); if (!a.boss) a.stun = Math.max(a.stun || 0, 1.5); pop(a.x, a.y, '찌릿!', '#ffe14d'); puff(a.x, a.y, 2, '#ffe14d', 16, 4, 0.25, 0.5, 2, 3); skFx('ring', { x: a.x, y: a.y, r: 80, col: '#ffe14d', life: 0.4 }); }); skFx('ring', { x: S.x, y: S.y, r: 260, col: '#ffe14d', life: 0.5 }); R.shake = 0.35; }
+  else if (k === 'aurora') { S.inv = Math.max(S.inv, 5); S.sprintT = 5; skFx('ball', { col: '#4dffb0', life: 5 }); puff(S.x, S.y, 1, '#4dffb0', 20, 2.5, 0.4, 1, 1, 0); }
   renderHud();
 }
 /* 스킬 효과 그림 (잠깐 보였다 사라진다) */
@@ -5726,13 +5817,14 @@ function skFxStep(dt) {
 }
 function skBtn() { const d = dashBtn(); return [d[0] - d[2] * 2.1, d[1] + d[2] * 0.35, d[2] * 0.72]; } /* 공격 단추 왼쪽 */
 
-function hatGuard(z) { return gearOf('hat').wx === z; }
+function hatGuard(z) { const w = gearOf('hat').wx; return w === z || w === 'all'; }
 function invT(t) { return mountIs('ghost') ? t * 2 : t; }
 /* 옷: 다칠 때 확률로 막는다 (막으면 참) */
 function playerBlock() { const d = gearOf('outfit').def || 0; if (!d || Math.random() >= d) return false; S.inv = invT(1.2); pop(S.x, S.y, '🛡 옷이 막았다!', '#9fe8ff'); beep(900, 600, 0.2, 'triangle', 0.07); puff(S.x, S.y, 0.9, '#cfe8ff', 10, 2.6, 0.18, 0.45, 2.2, 4); return true; }
 function gearText(i, long) {
   const l = LOOKS[i], g = GEAR[l.name] || {};
   if (g.atk) return '공격 ×' + g.atk + (long && l.from && BOSS[l.from] ? ' (' + BOSS[l.from].name + '에게 더 세게)' : '');
+  if (g.wx === 'all') return '모든 날씨 사건 막기' + (g.cave ? ' · 동굴 낙석도' : '');
   if (g.wx) return WX_EVENT[g.wx].name + ' 막기';
   if (g.cave) return '동굴 낙석·불똥 막기';
   if (g.def) return '방어 ' + Math.round(g.def * 100) + '%';
@@ -5751,7 +5843,7 @@ const SHOP_TABS = [['all', '전체'], ['hat', '모자'], ['outfit', '옷'], ['sh
 let shopTab = 'all', shopSel = -1;
 function shopIds() {
   return LOOKS.map((l, i) => i).filter(i => shopPrice(i) > 0 && (shopTab === 'all' || (shopTab === 'ex' ? LOOKS[i].shop : LOOKS[i].slot === shopTab && !LOOKS[i].shop)))
-    .sort((a, b) => (LOOKS[b].shop ? 1 : 0) - (LOOKS[a].shop ? 1 : 0) || (GRADE[LOOKS[a].from] || 4) - (GRADE[LOOKS[b].from] || 4) || SLOTS.indexOf(LOOKS[a].slot) - SLOTS.indexOf(LOOKS[b].slot));
+    .sort((a, b) => (LOOKS[b].shop ? 1 : 0) - (LOOKS[a].shop ? 1 : 0) || (LOOKS[a].shop && LOOKS[b].shop ? shopSetIx(LOOKS[a]) - shopSetIx(LOOKS[b]) || SHOP_ONLY[LOOKS[a].name] - SHOP_ONLY[LOOKS[b].name] : 0) || (GRADE[LOOKS[a].from] || 4) - (GRADE[LOOKS[b].from] || 4) || SLOTS.indexOf(LOOKS[a].slot) - SLOTS.indexOf(LOOKS[b].slot));
 }
 function openShop() { $('shopView').hidden = false; shopSel = -1; renderShop(); $('btnShopClose').focus(); }
 function renderShop() {
@@ -5761,7 +5853,7 @@ function renderShop() {
   const g = $('shopGrid'), top = g.scrollTop; g.innerHTML = '';
   const ids = shopIds(); if (shopSel < 0 || ids.indexOf(shopSel) < 0) shopSel = ids[0];
   ids.forEach(i => { const l = LOOKS[i], have = lookHave(i), b = document.createElement('button'); b.type = 'button';
-    b.className = 'shop-it' + (have ? ' own' : '') + (i === shopSel ? ' sel' : '') + (l.shop ? ' ex' : '');
+    b.className = 'shop-it' + (have ? ' own' : '') + (i === shopSel ? ' sel' : '') + (l.shop ? ' ex' + (shopSetIx(l) ? '' : ' thunder') : '');
     const im = document.createElement('img'); im.alt = ''; picLater(im, i);
     const nm = document.createElement('b'); nm.textContent = l.name;
     const pr = document.createElement('span'); pr.className = 'pr'; if (have) pr.textContent = '가짐'; else { pr.innerHTML = '<i class="gold"></i>'; pr.append(String(shopPrice(i))); }
@@ -5777,7 +5869,7 @@ function shopInfo() {
   const l = LOOKS[i], have = lookHave(i), p = shopPrice(i), bal = coinBal();
   const im = document.createElement('img'); im.className = 'big'; im.alt = ''; picLater(im, i);
   const h = document.createElement('h3'); h.textContent = l.name;
-  const sub = document.createElement('p'); sub.className = 'sub'; sub.style.margin = '0'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용' : stars(l.from) + ' ' + BOSS[l.from].name + ' 세트');
+  const sub = document.createElement('p'); sub.className = 'sub'; sub.style.margin = '0'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용 · ' + shopSetName(l) : stars(l.from) + ' ' + BOSS[l.from].name + ' 세트');
   const ab = document.createElement('p'); ab.className = 'ab2'; ab.style.margin = '0'; ab.textContent = gearText(i, true) || '능력 없음';
   box.append(im, h, sub, ab);
   const b = document.createElement('button'); b.type = 'button';
@@ -5793,7 +5885,7 @@ function itemPop(i) {
   const l = LOOKS[i], have = lookHave(i), on = LOOK[l.slot] === i, p = shopPrice(i), box = $('itemPopBody'); box.innerHTML = '';
   const big = have ? document.createElement('img') : document.createElement('span'); big.className = 'big' + (have ? '' : ' q'); if (have) { big.alt = ''; picLater(big, i); } else big.textContent = '?';
   const h = document.createElement('h3'); h.textContent = l.name;
-  const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용' : l.legend ? '숨은 보상' : BOSS[l.from] ? stars(l.from) + ' ' + BOSS[l.from].name + ' 세트' : '');
+  const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용 · ' + shopSetName(l) : l.legend ? '숨은 보상' : BOSS[l.from] ? stars(l.from) + ' ' + BOSS[l.from].name + ' 세트' : '');
   const ab = document.createElement('p'); ab.className = 'ab2'; ab.textContent = gearText(i, true) || '능력 없음';
   box.append(big, h, sub, ab);
   const b = document.createElement('button'); b.type = 'button';
@@ -6459,7 +6551,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-122';
+const VERSION = '2026-11-30-123';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
