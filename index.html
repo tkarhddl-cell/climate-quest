@@ -6,11 +6,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="기후 탐험대">
+<meta name="apple-mobile-web-app-title" content="대왕의 섬">
 <meta name="theme-color" content="#0c1a2b">
 <link rel="manifest" href="manifest.json?v=3">
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
-<title>기후 탐험대: 지도 탐험</title>
+<title>열 개의 기후: 대왕의 섬</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -570,7 +570,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
 <body>
 <div class="wrap">
   <header>
-    <h1><img class="h1-ico" src="icon-192.png?v=3" alt="" onerror="this.remove()"><span style="white-space:nowrap">기후 탐험대:</span> <span style="white-space:nowrap">지도 탐험</span></h1>
+    <h1><img class="h1-ico" src="icon-192.png?v=3" alt="" onerror="this.remove()"><span style="white-space:nowrap">열 개의 기후:</span> <span style="white-space:nowrap">대왕의 섬</span></h1>
     <p class="sub">기후 지도를 돌아다니며 숨은 퀴즈 열 개를 모두 찾아 푸는 탐험 게임</p>
     <div class="maker" aria-label="제작 지오민물: 포항고 김민재, 경주여고 김세영, 매전중 이석호, 강북고 김경동, 포은고 강준영">
       <span class="mk-by">MADE BY</span>
@@ -1929,9 +1929,31 @@ function audio() {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { ac = null; return null; }
   }
-  if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { /* 무시 */ } }
+  if (ac.state !== 'running') { try { ac.resume(); } catch (e) { /* 무시 */ } }
   return ac;
 }
+/* 휴대폰 소리 깨우기: 휴대폰은 화면을 누르는 그 순간에만 소리를 켜 준다.
+   그래서 누를 때마다 소리판을 깨우고(잠깐 다른 앱·화면 끄기 뒤에도 다시 살아나게),
+   아이폰은 무음(벨소리 끔) 스위치를 켜 두면 게임 소리를 막으므로 '음악 재생'으로 알려 둔다. */
+let muteFix = null;
+function audioUnlock() {
+  if (!S.sound) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 무시 */ }
+  const a = audio(); if (!a) return;
+  try { const b = a.createBufferSource(); b.buffer = a.createBuffer(1, 1, 22050); b.connect(a.destination); b.start(0); } catch (e) { /* 무시 */ }
+  if (!navigator.audioSession && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
+    /* 옛 아이폰: 소리 없는 짧은 음을 되풀이해 틀어 두면 무음 스위치와 상관없이 소리가 난다 */
+    if (!muteFix) {
+      const n = 4000, buf = new Uint8Array(44 + n), v = new DataView(buf.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) buf[o + i] = s.charCodeAt(i); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      buf.fill(128, 44);
+      muteFix = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))); muteFix.loop = true; muteFix.setAttribute('playsinline', '');
+    }
+    if (muteFix.paused) { const p = muteFix.play(); if (p && p.catch) p.catch(() => { /* 무시 */ }); }
+  }
+}
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, audioUnlock, true));
 function tone(bus, t, midi, dur, type, vol, att) {
   const o = ac.createOscillator(), g = ac.createGain(), a = att || 0.01;
   o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
@@ -5397,7 +5419,7 @@ function joyEnd(e) { if (e.pointerId === joy.id) { joy.on = false; joy.id = null
 stageBox.addEventListener('pointerup', joyEnd);
 stageBox.addEventListener('pointercancel', joyEnd);
 stageBox.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stopMoving(); musicStop(); } else if (S.state === 'play' || S.state === 'quiz') musicStart(S.zone); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopMoving(); musicStop(); if (muteFix) muteFix.pause(); } else if (S.state === 'play' || S.state === 'quiz') musicStart(S.zone); });
 window.addEventListener('resize', fit);
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(stageBox);
 
@@ -5472,7 +5494,7 @@ $('btnGo').addEventListener('click', () => { closeQuiz(); saveRun(); });
 $('btnSound').addEventListener('click', () => {
   S.sound = !S.sound;
   $('btnSound').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐';
-  if (S.sound) { if (S.state === 'play') musicStart(S.zone); } else musicStop();
+  if (S.sound) { audioUnlock(); if (S.state === 'play') musicStart(S.zone); } else { musicStop(); if (muteFix) muteFix.pause(); }
 });
 const rootEl = document.documentElement;
 if (!rootEl.requestFullscreen) $('btnFull').hidden = true;
@@ -5528,7 +5550,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-27-98';
+const VERSION = '2026-11-28-99';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
@@ -5653,7 +5675,7 @@ function tutLootPic() {
 }
 function tutGo(n) {
   tutAt = n; tutHold = 0; tutPause = false; tutRect = null; $('tut').hidden = true;
-  if (n === 0) tutCard('기후 탐험대에 온 걸 환영해요!', '<p>세계의 <b>기후 열 곳</b>이 한 대륙에 모여 있어요. 기후마다 <b>문제가 하나씩</b> 숨어 있고, 바다 건너 섬에는 이 땅의 <b>대왕</b>이 버티고 있어요.</p>'
+  if (n === 0) tutCard('「열 개의 기후: 대왕의 섬」에 온 걸 환영해요!', '<p>세계의 <b>기후 열 곳</b>이 한 대륙에 모여 있어요. 기후마다 <b>문제가 하나씩</b> 숨어 있고, 바다 건너 섬에는 이 땅의 <b>대왕</b>이 버티고 있어요.</p>'
     + '<div class="tut-goal"><span><b>✨</b>빛나는 곳에서<br>문제 열 개 풀기</span><i>▶</i><span><b>🏝️</b>바다에<br>모래길이 열림</span><i>▶</i><span><b>👑</b>섬의 대왕<br>물리치기</span></div>'
     + '<p>여기는 <b>연습장</b>이에요. 1분만 직접 해 보며 배워요. 점수나 기록과는 상관없어요.</p>', '해 볼게요!');
   else if (n === 1) { tutMove = 0; tutPx = S.x; tutPy = S.y; tutSay('움직여 보세요', COARSE ? '화면 아무 데나 누른 채, 가고 싶은 쪽으로 끌어요. 손가락을 떼면 멈춰요.' : '방향키 ↑ ↓ ← → (또는 W A S D)를 눌러 걸어 봐요.'); }
@@ -5762,7 +5784,7 @@ function iosGate() {
     step('<b>"공유"</b>를 눌러요 <small style="color:var(--muted)">(공유 단추가 바로 보이면 그걸 눌러요)</small>', 'share');
     step('목록을 아래로 내려 <b>"홈 화면에 추가"</b>를 눌러요', 'plus');
     step('오른쪽 위의 <b>"추가"</b>를 눌러요');
-    step('홈 화면에 생긴 <b>"기후 탐험대"</b> 아이콘으로 열어요', 'home');
+    step('홈 화면에 생긴 <b>"대왕의 섬"</b> 아이콘으로 열어요', 'home');
     $('iosNote').textContent = '닉네임은 홈 화면 아이콘으로 연 뒤에 정해요. 이 화면(사파리)에서는 시작할 수 없어요.';
   } else {
     $('iosTitle').textContent = '사파리로 열어 주세요';
