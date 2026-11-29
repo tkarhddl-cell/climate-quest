@@ -141,6 +141,14 @@ p { margin: 0; }
 .shard-bar small { color: var(--muted); }
 .shard-bar.full { border-color: #ffd86a; background: rgba(255, 216, 106, .12); }
 .look-it small.ab { color: #ffd86a; font-size: 11px; line-height: 1.25; }
+.goal-box { grid-column: 1 / -1; display: grid; gap: 4px; justify-items: start; text-align: left; width: 100%; margin: 0; padding: 8px 12px; border-radius: 8px; background: rgba(255, 216, 106, .08); border: 1px solid rgba(255, 216, 106, .3); }
+.goal-box h4, .run-box h4 { margin: 0; font-size: 13.5px; color: #ffd86a; }
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.goals li { display: grid; grid-template-columns: 1.6em 1fr; align-items: baseline; }
+.goals .gi { text-align: center; }
+.gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.gear-now b { color: var(--accent); font-size: 13px; margin-right: 2px; }
+.gear-now span { font-size: 12.5px; color: #ffd86a; background: rgba(255, 216, 106, .1); border: 1px solid rgba(255, 216, 106, .3); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 /* 휴대폰처럼 좁은 칸에서도 아이템 칸이 서로 겹치지 않게: 그림은 칸 너비에 맞추고, 한 줄에 들어가는 만큼만 (2026-11-30) */
 .look-row { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; }
 .look-it { min-width: 0; overflow: hidden; }
@@ -268,10 +276,10 @@ p { margin: 0; }
 .me-stage { position: relative; border-radius: 12px; overflow: hidden; background: #1d3550; }
 .me-stage canvas { display: block; width: 100%; aspect-ratio: 1 / 1.08; touch-action: none; cursor: grab; }
 .me-stage canvas:active { cursor: grabbing; }
-.me-turn { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
-.me-turn .btn { min-width: 46px; padding: 6px 10px; font-size: 17px; }
-.me-turn span { font-size: 13px; color: var(--muted); }
-@media (max-width: 460px) { .me-turn span { display: none; } }
+/* 돌리기·크게 단추: 그림 아래쪽 양 끝에 작게 얹는다 (2026-11-30 휴대폰에서 두 줄로 흩어져 보기 싫다고 하심) */
+.me-turn { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.me-turn .grp { display: flex; gap: 6px; pointer-events: auto; }
+.me-turn .btn { width: 38px; height: 38px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; font-size: 17px; line-height: 1; background: rgba(7, 19, 31, .55); border-color: rgba(255, 255, 255, .25); }
 /* 사냥 보상을 주웠을 때 가운데에 뜨는 알림 */
 .got { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 6; display: grid; justify-items: center; gap: 6px; padding: 16px 26px 18px; border-radius: 18px; text-align: center; pointer-events: none; width: max-content; max-width: 92%; word-break: keep-all;
   background: radial-gradient(ellipse at 50% 30%, rgba(80, 52, 6, .92), rgba(14, 22, 36, .92)); border: 2px solid #ffd86a; box-shadow: 0 0 0 4px rgba(255, 216, 106, .18), 0 10px 40px rgba(0, 0, 0, .55); animation: gotIn .35s ease-out; }
@@ -693,7 +701,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <button id="btnStart" class="btn primary" type="button">탐험 시작</button>
     <button id="btnRank" class="btn" type="button">🏆 랭킹</button>
     <p id="bestLine" class="best-line"></p>
-    <p id="goalLine" class="best-line" style="font-size:13px;white-space:pre-line" hidden></p>
+    <div id="goalLine" class="goal-box" hidden></div>
     </div>
     </div>
   </section>
@@ -860,14 +868,11 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <div class="me-left">
       <div class="me-col">
         <h3>내 모습</h3>
-        <div class="me-stage"><canvas id="meStage" role="img" aria-label="내 탐험가 모습 (끌어서 돌려 볼 수 있어요)"></canvas></div>
+        <div class="me-stage"><canvas id="meStage" role="img" aria-label="내 탐험가 모습 (끌어서 돌려 볼 수 있어요)"></canvas>
         <div class="me-turn">
-          <button id="btnTurnL" class="btn" type="button" aria-label="왼쪽으로 돌리기">↺</button>
-          <button id="btnZoomOut" class="btn" type="button" aria-label="작게 보기">－</button>
-          <span>끌어서 돌려 보기</span>
-          <button id="btnZoomIn" class="btn" type="button" aria-label="크게 보기">＋</button>
-          <button id="btnTurnR" class="btn" type="button" aria-label="오른쪽으로 돌리기">↻</button>
-        </div>
+          <span class="grp"><button id="btnTurnL" class="btn" type="button" aria-label="왼쪽으로 돌리기">↺</button><button id="btnTurnR" class="btn" type="button" aria-label="오른쪽으로 돌리기">↻</button></span>
+          <span class="grp"><button id="btnZoomOut" class="btn" type="button" aria-label="작게 보기">－</button><button id="btnZoomIn" class="btn" type="button" aria-label="크게 보기">＋</button></span>
+        </div></div>
       </div>
       <div class="me-col">
         <h3>기록</h3>
@@ -4781,17 +4786,27 @@ function renderTitles() {
   $('ttSum').textContent = '얻은 칭호 ' + n + '/' + MOD_KEYS.length;
 }
 /* 다음 판에 노려 볼 것: 거의 다 모은 도감 카드, 거의 다 모은 대왕 세트, 아직 없는 칭호, 내 최고 기록 */
+/* 다음 판에 노려 볼 것: [아이콘, 짧은 글] (2026-11-30 선생님: 줄바꿈이 보기 싫음 → 짧게, 왼쪽 정렬 목록으로) */
 function nextGoals() {
   const out = [];
+  { const n = shardLeft(); if (n >= SHARD_N) out.push(['🧩', '꾸미기 조각 ' + n + '개 · 아이템 고르기']); }
   const zs = ZONES.map(z => [z, dexCount(z), z.quizzes.length]).filter(a => a[1] < a[2]).sort((a, b) => (a[2] - a[1]) - (b[2] - b[1]));
-  if (zs[0]) out.push('📖 ' + zs[0][0].name + ' 카드 ' + zs[0][1] + '/' + zs[0][2] + ' — ' + (zs[0][2] - zs[0][1]) + '문제만 더 모으면 완성' + (BOSS[zs[0][0].key] ? '(그 기후 대왕의 공격이 미리 보여요)' : ''));
+  if (zs[0]) out.push(['📖', zs[0][0].short + ' 카드 ' + zs[0][1] + '/' + zs[0][2]]);
   const sets = Object.keys(BOSS).map(k => [k, setOf(k).filter(lookHave).length]).filter(a => a[1] > 0 && a[1] < 5).sort((a, b) => b[1] - a[1]);
-  if (sets[0]) out.push('👑 「' + BOSS[sets[0][0]].name + '」 세트 ' + sets[0][1] + '/5 — 그 대왕이 나오는 판에서 하나 더');
+  if (sets[0]) out.push(['👑', BOSS[sets[0][0]].name + ' 세트 ' + sets[0][1] + '/5']);
   const tt = MOD_KEYS.filter(k => !titleHave(k));
-  if (tt.length) { const k = tt[Math.floor(Math.random() * tt.length)]; out.push('🏅 칭호 「' + MODS[k].title + '」 — 판의 바람이 「' + MODS[k].ic + ' ' + MODS[k].name + '」일 때: ' + MODS[k].goal); }
-  { const n = shardLeft(); if (n >= SHARD_N) out.unshift('🧩 꾸미기 조각 ' + n + '개! 내 탐험가 → 아이템에서 갖고 싶은 것을 골라요'); else if (n > 0) out.push('🧩 꾸미기 조각 ' + n + '/' + SHARD_N + ' — 다 모으면 갖고 싶은 대왕 세트 아이템을 직접 골라요'); }
-  if (save.best > 0) out.push('🏆 내 최고 기록 ' + save.best + '점 — 한 번에 맞히기와 시간 점수가 열쇠');
+  if (tt.length) { const k = tt[Math.floor(Math.random() * tt.length)]; out.push(['🏅', '칭호 「' + MODS[k].title + '」']); }
+  { const n = shardLeft(); if (n > 0 && n < SHARD_N) out.push(['🧩', '꾸미기 조각 ' + n + '/' + SHARD_N]); }
+  if (save.best > 0) out.push(['🏆', '최고 기록 ' + save.best + '점 넘기']);
   return out.slice(0, 3);
+}
+/* 목표 목록을 그린다 */
+function goalList(el, goals, head) {
+  el.innerHTML = ''; el.hidden = !goals.length; if (!goals.length) return;
+  const h = document.createElement('h4'); h.textContent = head; el.appendChild(h);
+  const ul = document.createElement('ul'); ul.className = 'goals';
+  goals.forEach(g => { const li = document.createElement('li'), i = document.createElement('span'), s = document.createElement('span'); i.className = 'gi'; i.textContent = g[0]; s.textContent = g[1]; li.append(i, s); ul.appendChild(li); });
+  el.appendChild(ul);
 }
 function openQuiz(m) {
   S.state = 'quiz'; stopMoving();
@@ -5424,7 +5439,7 @@ function gearText(i, long) {
 }
 function gearSummary() {
   const out = [];
-  SLOTS.forEach(sl => { const i = LOOK[sl]; if (i < 0 || !lookHave(i)) return; const g = GEAR[LOOKS[i].name]; if (!g) return; out.push(SLOT_ICON[sl] + ' ' + (g.sp ? MOUNT_SP[g.sp] : gearText(i, true))); });
+  SLOTS.forEach(sl => { const i = LOOK[sl]; if (i < 0 || !lookHave(i)) return; const g = GEAR[LOOKS[i].name]; if (!g) return; out.push([SLOT_ICON[sl] + ' ' + gearText(i), g.sp ? MOUNT_SP[g.sp] : gearText(i, true)]); }); /* [짧은 글, 자세한 글] */
   return out;
 }
 function renderLook() {
@@ -5433,13 +5448,18 @@ function renderLook() {
     d.innerHTML = '<b></b><span class="sb"><i></i></span><small></small>';
     d.querySelector('b').textContent = '🧩 꾸미기 조각 ' + n + ' / ' + SHARD_N;
     d.querySelector('i').style.width = Math.min(100, n / SHARD_N * 100) + '%';
-    d.querySelector('small').textContent = n >= SHARD_N ? '아래에서 아직 없는 아이템(🧩 표시)을 누르면 조각 ' + SHARD_N + '개로 바로 얻어요' : '보물상자에서 가끔 나와요. ' + SHARD_N + '개를 모으면 갖고 싶은 대왕 세트 아이템을 직접 골라요';
+    d.querySelector('small').textContent = n >= SHARD_N ? '🧩 표시 아이템을 두 번 누르면 얻어요' : '보물상자에서 가끔 · ' + SHARD_N + '개면 아이템 하나 고르기';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
   ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(ZK[z].name + ' · ' + BOSS[z].name + ' 세트 ' + n + '/5' + (n === 5 ? ' ★ 완성' : ''), ids, n === 5); });
   sec('✨ 숨은 보상 — 동굴 괴물과 사바나의 하마 대장이 가끔만 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
   g.scrollTop = top;
-  { const gs = gearSummary(); $('lookMsg').textContent = '섬의 대왕을 물리칠 때마다 그 대왕 세트에서 아직 없는 것이 하나씩 나와요. 누르면 입고 다시 누르면 벗어요. 아이템마다 능력이 있어요(무기 = 공격력, 모자 = 그 기후 날씨 사건 막기, 옷 = 방어, 신발 = 그 기후 땅에서 빨리 걷기, 탈것 = 특수 능력).' + (gs.length ? '\n지금 입은 것의 능력: ' + gs.join(' · ') : ''); $('lookMsg').style.whiteSpace = 'pre-line'; }
+  { /* 설명은 짧게: 지금 입은 것의 능력만 칩으로 (2026-11-30 선생님: 구구절절함) */
+    const el = $('lookMsg'); el.innerHTML = ''; el.style.whiteSpace = '';
+    const gs = gearSummary(), box = document.createElement('div'); box.className = 'gear-now';
+    const h = document.createElement('b'); h.textContent = gs.length ? '지금 능력' : '입은 아이템이 없어요 · 누르면 입어요'; box.appendChild(h);
+    gs.forEach(s => { const c = document.createElement('span'); c.textContent = s[0]; c.title = s[1]; box.appendChild(c); });
+    el.appendChild(box); }
   lookShot();
 }
 function openLook() { openMe('look'); }
@@ -5838,12 +5858,10 @@ function winGame() {
       .forEach(a => { const s = document.createElement('span'); s.textContent = a[0] + ' ' + a[1]; ch.appendChild(s); });
     box.appendChild(ch);
     if (M) { const p = document.createElement('p'); p.style.margin = '0';
-      if (S.modGot) { p.className = S.newTitle ? 'tt-new' : ''; p.textContent = M.ic + ' 판의 바람 「' + M.name + '」 도전 성공! ' + (S.newTitle ? '🏅 새 칭호 「' + M.title + '」' + josa(M.title, '을', '를') + ' 얻었어요' : '(칭호 「' + M.title + '」' + josa(M.title, '은', '는') + ' 이미 있어요)'); if (S.newTitle) fanfare(); }
-      else p.textContent = M.ic + ' 판의 바람 「' + M.name + '」 도전 실패 — ' + M.goal + (M.prog ? ' (' + M.prog()[0] + '/' + M.prog()[1] + ')' : '') + '. 다음에 이 바람이 오면 다시!';
+      if (S.modGot) { p.className = S.newTitle ? 'tt-new' : ''; p.textContent = M.ic + ' ' + M.name + ' 도전 성공!' + (S.newTitle ? ' 🏅 새 칭호 「' + M.title + '」' : ''); if (S.newTitle) fanfare(); }
+      else p.textContent = M.ic + ' ' + M.name + ' 도전 실패' + (M.prog ? ' (' + M.prog()[0] + '/' + M.prog()[1] + ')' : '');
       box.appendChild(p); }
-    const nx = $('winNext'), goals = nextGoals(); nx.innerHTML = ''; nx.hidden = !goals.length;
-    const h2 = document.createElement('h4'); h2.textContent = '다음 판에 노려 볼 것'; nx.appendChild(h2);
-    goals.forEach(g => { const p = document.createElement('p'); p.style.margin = '0'; p.textContent = g; nx.appendChild(p); }); }
+    goalList($('winNext'), nextGoals(), '다음 판에 노려 볼 것'); }
   recReset({ score: total, sec: Math.round(S.time), wrong: S.wrong, duds: S.duds || 0, faint: S.faint });
   setAccent('#7bdff2');
   show('win');
@@ -5855,7 +5873,7 @@ function toMenu() {
   setAccent('#7bdff2');
   $('bestLine').textContent = save.best ? '내 최고 점수 ' + save.best + '점' : '';
   renderDex(); renderTitles(); dexSync();
-  { const g = save.best > 0 ? nextGoals().slice(0, 2) : []; $('goalLine').hidden = !g.length; $('goalLine').textContent = g.length ? '다음 목표\n' + g.join('\n') : ''; }
+  goalList($('goalLine'), save.best > 0 ? nextGoals() : [], '다음 목표');
   refreshMenu();
   showWho(false); loadSchools();
   show('menu');
@@ -6069,7 +6087,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-105';
+const VERSION = '2026-11-30-106';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
