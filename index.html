@@ -1981,6 +1981,7 @@ function rotCheck() {
   $('rotate').hidden = !rotOn; if (rotOn) stopMoving();
 }
 let VW = 800, VH = 450; /* 겹침 화면의 눈금 — 창 모양에 맞춰 fit() 에서 바뀐다 */
+let SAFE_L = 0, SAFE_R = 0; /* 아이폰 카메라·둥근 모서리 자리 (겹침 화면 눈금) */
 const SPEED = 170; /* 2026-11-30 선생님: 기본 걸음이 너무 빠름 → 200에서 170 */
 const FD = '"Do Hyeon","Noto Sans KR",sans-serif';
 const FB = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
@@ -3675,12 +3676,20 @@ function draw(dt) {
   const mx = VW - MINI_W - 12, my = VH - MINI_H - 12;
   ctx.fillStyle = 'rgba(7,16,30,.72)'; rr(mx - 6, my - 6, MINI_W + 12, MINI_H + 12, 8);
   ctx.drawImage(miniCv, mx, my);
-  if (S.state === 'play' || S.state === 'quiz') { /* 지금 위치 · 문제 풀었는지 */
+  if (S.state === 'play' || S.state === 'quiz') { /* 작은 지도 위 탭: 지금 기후와 그 기후 문제를 풀었는지 (2026-11-30 다시 디자인) */
     const zz = ZK[S.zone], cave = IN_CAVE && CAVE, sol = !cave && zz && S.markers.some(m => m.z === zz && m.quiz && m.solved);
-    const txt = cave ? '📍 ' + CAVEZ[CAVE.type].name : zz ? '📍 ' + zz.name : '', st = cave ? '' : sol ? '✅ 문제 풀었음' : '❓ 문제 아직';
-    if (txt) { ctx.save(); ctx.font = '700 14px ' + FB; const w1 = ctx.measureText(txt).width; ctx.font = '600 13px ' + FB; const w2 = st ? ctx.measureText(st).width : 0, W = Math.max(w1, w2) + 22, H = st ? 44 : 26, x = mx - 14 - W, y = VH - 12 - H;
-      ctx.fillStyle = 'rgba(7,16,30,.72)'; rr(x, y, W, H, 10); ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = '700 14px ' + FB; ctx.fillText(txt, x + 11, y + 18);
-      if (st) { ctx.font = '600 13px ' + FB; ctx.fillStyle = sol ? '#8ff0ae' : '#ffd86a'; ctx.fillText(st, x + 11, y + 37); } ctx.restore(); }
+    const name = cave ? CAVEZ[CAVE.type].name : zz ? zz.short : '', col = cave ? '#b8a78f' : zz ? zz.color : '#7bdff2';
+    if (name) { ctx.save();
+      let badge = '', bc = '';
+      if (!cave) { badge = sol ? '해결' : '미해결'; bc = sol ? '#4ad98a' : '#ffc53d'; }
+      ctx.font = '700 11.5px ' + FB; const bw = badge ? ctx.measureText(badge).width + 14 : 0;
+      ctx.font = '700 13px ' + FB; const nmW = ctx.measureText(name).width;
+      const th = 24, tw = Math.max(MINI_W + 12, 23 + nmW + 8 + bw + 6), tx = mx - 6 + (MINI_W + 12) - tw, ty = my - 6 - th + 2; /* 글자만큼 왼쪽으로 늘어남 */
+      ctx.fillStyle = 'rgba(7,16,30,.82)'; ctx.beginPath(); ctx.moveTo(tx, ty + th); ctx.lineTo(tx, ty + 8); ctx.arcTo(tx, ty, tx + 8, ty, 8); ctx.lineTo(tx + tw - 8, ty); ctx.arcTo(tx + tw, ty, tx + tw, ty + 8, 8); ctx.lineTo(tx + tw, ty + th); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx + 13, ty + 12, 5, 0, 7); ctx.fill();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.fillText(name, tx + 23, ty + 17);
+      if (badge) { const bx = tx + tw - bw - 5, by = ty + 4; ctx.fillStyle = bc; rr(bx, by, bw, 16, 8); ctx.fillStyle = '#07131f'; ctx.font = '700 11.5px ' + FB; ctx.fillText(badge, bx + 7, by + 12); }
+      ctx.restore(); }
   }
   const kx = MINI_W / (MB.x1 - MB.x0), ky = MINI_H / (MB.y1 - MB.y0), X = x => mx + (x - MB.x0) * kx, Y = y => my + (y - MB.y0) * ky;
   S.markers.forEach(m => {
@@ -3721,12 +3730,17 @@ function draw(dt) {
     const d = Math.hypot(joy.dx, joy.dy), k = d > JOY_R ? JOY_R / d : 1;
     ctx.fillStyle = 'rgba(255,255,255,.75)'; ell(joy.ox + joy.dx * k, joy.oy + joy.dy * k, 24, 24);
   }
-  if (S.notes && S.notes.length) {
+  if (S.notes && S.notes.length) { /* 왼쪽 작은 알림: 아이폰 카메라 자리 안쪽, 글자는 줄이지 않고 길면 두 줄 (2026-11-30) */
     ctx.save(); ctx.font = '600 14px ' + FB; ctx.textAlign = 'left';
-    const x0 = 10, y0 = VH > VW ? 250 : Math.round(VH * 0.34), maxW = Math.min(VW * 0.42, 330);
-    S.notes.forEach((n, i) => { const a = Math.min(1, n.life * 1.5), w = Math.min(maxW, ctx.measureText(n.text).width + 20), k = Math.min(1, (maxW - 4) / (ctx.measureText(n.text).width + 20));
-      ctx.globalAlpha = a; ctx.fillStyle = 'rgba(7,16,30,.6)'; rr(x0, y0 + i * 28, w, 24, 12);
-      ctx.fillStyle = '#eaf2f9'; ctx.save(); ctx.translate(x0 + 10, y0 + i * 28 + 17); ctx.scale(k, 1); ctx.fillText(n.text, 0, 0); ctx.restore(); });
+    const x0 = 10 + SAFE_L, maxW = Math.min(VW * 0.4, 320), lh = 19;
+    let y = VH > VW ? 250 : Math.round(VH * 0.32);
+    S.notes.forEach(n => {
+      const lines = []; let cur = ''; n.text.split(' ').forEach(w => { const tt = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(tt).width > maxW - 22) { lines.push(cur); cur = w; } else cur = tt; }); if (cur) lines.push(cur);
+      while (lines.length > 2) lines[1] += ' ' + lines.pop();
+      const w = Math.min(maxW, Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 22), h = 8 + lh * lines.length;
+      ctx.globalAlpha = Math.min(1, n.life * 1.5); ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(x0, y, w, h, 11);
+      ctx.fillStyle = '#eaf2f9'; lines.forEach((l, i) => ctx.fillText(l, x0 + 11, y + 18 + i * lh));
+      y += h + 5; });
     ctx.restore();
   }
   if (S.toast && S.toast.life > 0) {
@@ -4400,7 +4414,7 @@ function faintField() {
 
 /* ---------- 손맛: 대시, 먼지·빛 가루, 효과음 ---------- */
 const DUST = { af: '#cfe8c4', aw: '#eadfae', bw: '#f7e9c6', bs: '#e0e6ba', cb: '#cfeacb', cs: '#dbf0cb', cm: '#d9f2c8', d: '#ffffff', e: '#ffffff', h: '#d8d2c2' };
-function dashBtn() { return COARSE ? [VW - 70, VH - MINI_H - 84, 48] : [VW - 58, VH - MINI_H - 72, 36]; } /* 화면 오른쪽 아래 공격 버튼 자리 */
+function dashBtn() { return COARSE ? [VW - 70, VH - MINI_H - 104, 48] : [VW - 58, VH - MINI_H - 90, 36]; } /* 화면 오른쪽 아래 공격 버튼 자리 */
 const ATK_CD = 0.55;
 /* 공격: 앞쪽 가까이에 있는 화난 동물을 막대로 친다. 가까운 화난 동물이 있으면 그쪽으로 돌아선다 */
 function tryAttack() {
@@ -5936,6 +5950,7 @@ function fit() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), asp = r.width / r.height;
   /* 겹침 화면 눈금: 가로로 넓으면 높이 450, 세로로 길면 너비 500 을 기준으로 한다 */
   if (asp >= 1) { VH = 450; VW = 450 * asp; } else { VW = 500; VH = 500 / asp; }
+  { const si = safeIn(); SAFE_L = si[3] * VW / r.width; SAFE_R = si[1] * VW / r.width; }
   /* 3D 그림의 해상도: 화면이 아주 촘촘한 기기(맥북·휴대폰)에서 버벅이지 않게 상한을 두고, 느리면 frame() 에서 더 낮춘다 */
   const q = Math.min(R.q, 1700 / r.width);
   R.renderer.setPixelRatio(q);
@@ -6273,7 +6288,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-114';
+const VERSION = '2026-11-30-115';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
