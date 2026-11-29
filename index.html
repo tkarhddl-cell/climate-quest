@@ -190,6 +190,14 @@ p { margin: 0; }
 @media (max-height: 520px) { .story, .clues { font-size: 12.5px; } .story { padding: 0 8px; } }
 /* 문제 창 (2026-11-30 세 번째 디자인: 선생님 "여전히 별로" → 퀴즈 게임처럼 — 머리 줄, 큰 문제, 색 타일 보기 셋, 결과, 접는 기후 카드) */
 #quiz .panel.quizp { width: min(860px, 100%); gap: 10px; padding: 14px 16px; border-width: 3px; }
+.findpop { position: fixed; left: 50%; top: 46%; z-index: 40; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.findpop .fi { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; font-size: 62px; background: radial-gradient(circle at 50% 40%, rgba(255, 240, 180, .95), rgba(255, 200, 80, .55) 55%, rgba(255, 200, 80, 0) 72%); filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .45)); }
+.findpop b { font-family: var(--font-display); font-weight: 400; font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(7, 19, 31, .9), 0 0 12px rgba(7, 19, 31, .8); white-space: nowrap; }
+.findpop small { font-size: 13px; color: #ffe17a; text-shadow: 0 1px 3px rgba(7, 19, 31, .9); }
+.findpop:not([hidden]) .fi { animation: findpop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.findpop:not([hidden]) b, .findpop:not([hidden]) small { animation: findtxt .45s .12s ease-out both; }
+@keyframes findpop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes findtxt { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .qhead { display: flex; align-items: center; gap: 12px; }
 .qicon { flex: 0 0 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: rgba(255, 255, 255, .08); border: 2px solid var(--accent); }
 .qicon:empty { display: none; }
@@ -948,6 +956,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
   </section>
 </div>
 
+<div id="findPop" class="findpop" hidden aria-live="polite"><span class="fi"></span><b></b><small></small></div>
 <div id="quiz" class="overlay" hidden>
   <section class="panel quizp" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
     <div class="qhead">
@@ -4030,7 +4039,9 @@ function update(dt) {
         /* 빛이 터지고 반 박자 뒤에 문제가 나온다 */
         puff(m.x, m.y, 0.4, '#ffe27a', 16, 3.4, 0.28, 0.8, 3.5, 4); puff(m.x, m.y, 0.4, '#ffffff', 8, 2.2, 0.2, 0.6, 4.5, 4);
         chime([72, 76, 79]);
-        S.pend = { m: m, t: 0.55 }; stopMoving(); return;
+        const Fz = !m.cave && FIND[m.z.key]; S.pend = { m: m, t: Fz ? 1.15 : 0.55 }; stopMoving();
+        if (Fz) { const p = $('findPop'); p.querySelector('.fi').textContent = Fz[0]; p.querySelector('b').textContent = Fz[1] + ' 발견!'; p.querySelector('small').textContent = m.z.name; p.hidden = true; void p.offsetWidth; p.hidden = false; chime([72, 79, 84]); }
+        return;
       }
       openQuiz(m); return;
     }
@@ -4975,9 +4986,10 @@ function openQuiz(m) {
   if (qz.graph) opts.forEach((o, i) => { o.t = (i + 1) + '번 그래프'; o.cap = o.g.place + ' · ' + o.name; });
   S.q = { m: m, qz: qz, opts: opts, done: false, fainted: false };
   const F = !m.cave && (m.ev ? [m.ev.ic, m.ev.name, m.ev.lead] : FIND[z.key]);
-  $('quizTag').textContent = (m.ev ? '이벤트 · 한 번만 고를 수 있어요 · 틀려도 하트는 그대로 · ' : '') + z.zone + ' · ' + (F ? z.name + ' · ' : '') + z.place;
-  $('quizIcon').textContent = F ? F[0] : '❓'; $('quizTitle').textContent = F ? F[1] : z.name + ' 퀴즈';
-  $('quizLead').hidden = !F; $('quizLead').textContent = F ? F[2] : '';
+  $('findPop').hidden = true;
+  $('quizTag').textContent = z.zone + ' · ' + z.place;
+  $('quizIcon').textContent = F ? F[0] : '❓'; $('quizTitle').textContent = m.cave ? z.name + ' 비석' : z.name; /* 발견물 이름은 연출에서 보여 줬으니 제목은 기후 이름 */
+  $('quizLead').hidden = true; /* 이야기 글은 빼고 발견 연출로 (2026-11-30) */
   const useClue = !m.cave && !m.ev && clueCount(z) >= 2; /* 단서 둘을 모두 찾아야 (밸런스) */
   if (useClue) { const w = opts.filter(o => !o.ok); if (w.length > 1) { const o = w[Math.floor(Math.random() * w.length)]; o.off = true; o.clue = true; } }
   { const cl = $('quizClues'); cl.hidden = !!(m.cave || m.ev); cl.textContent = useClue ? '🔎 단서 2/2 · 보기 하나를 지웠어요' : '🔎 단서 ' + clueCount(z) + '/2'; cl.title = '이 기후의 다른 빛나는 곳 둘에서 단서를 모두 찾으면 틀린 보기 하나가 지워져요'; cl.classList.toggle('on', useClue); }
@@ -6320,7 +6332,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-116';
+const VERSION = '2026-11-30-117';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
