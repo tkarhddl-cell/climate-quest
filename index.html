@@ -149,6 +149,35 @@ p { margin: 0; }
 .goals li { display: grid; grid-template-columns: 1.6em 1fr; align-items: baseline; }
 .goals .gi { text-align: center; }
 .gold { display: inline-block; width: 15px; height: 15px; border-radius: 50%; vertical-align: -2px; background: radial-gradient(circle at 35% 32%, #fff6c2 0 18%, #f5c542 45%, #b8860b 100%); box-shadow: inset 0 0 0 2px #d9a520, 0 0 4px rgba(255, 210, 80, .5); } /* 금화 표시 */
+/* 상점 (2026-11-30 선생님: 따로 — 처음 화면 단추, 아이템 그림이 다다닥, 누르면 값·설명·사기) */
+#shopView .panel.shop { width: min(980px, 100%); max-height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; padding: 14px 16px; overflow: hidden; }
+.shop-top { display: flex; align-items: center; gap: 12px; }
+.shop-top h2 { margin: 0; font-size: 22px; flex: 1; }
+.coinbal { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 216, 106, .12); border: 1px solid rgba(255, 216, 106, .4); font-weight: 800; color: #ffe17a; font-size: 16px; }
+.shop-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.shop-tabs button { font: inherit; font-size: 13.5px; font-weight: 700; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer; }
+.shop-tabs button.on { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.shop-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr); gap: 12px; min-height: 0; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; align-content: start; overflow: auto; padding: 2px 4px 6px 2px; min-height: 0; }
+.shop-it { position: relative; display: grid; justify-items: center; gap: 3px; padding: 8px 4px 7px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.shop-it img, .shop-it .ph { width: 64px; height: 64px; border-radius: 10px; background: #1d3550; object-fit: cover; display: block; }
+.shop-it b { font-size: 12px; line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-it .pr { font-size: 12px; font-weight: 800; color: #ffe17a; display: inline-flex; align-items: center; gap: 3px; }
+.shop-it .pr .gold { width: 12px; height: 12px; }
+.shop-it .st { position: absolute; top: 4px; left: 6px; font-size: 10px; color: #ffd86a; letter-spacing: -1px; }
+.shop-it.own { opacity: .75; }
+.shop-it.own .pr { color: #8ff0ae; }
+.shop-it.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.shop-it.ex { border-color: rgba(183, 156, 255, .7); }
+.shop-info { display: grid; align-content: start; gap: 8px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); overflow: auto; min-height: 0; }
+.shop-info .big { width: 120px; height: 120px; border-radius: 14px; background: #1d3550; justify-self: center; object-fit: cover; }
+.shop-info h3 { margin: 0; font-size: 19px; text-align: center; }
+.shop-info .sub { font-size: 12.5px; color: var(--muted); text-align: center; }
+.shop-info .ab2 { font-size: 14px; color: #ffe17a; text-align: center; font-weight: 700; }
+.shop-info .btn { width: 100%; }
+.shop-info .hint { font-size: 12.5px; color: var(--muted); text-align: center; }
+@media (max-width: 640px) { .shop-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } .shop-info .big { width: 72px; height: 72px; } }
+@media (max-height: 520px) { #shopView .panel.shop { gap: 6px; padding: 10px 14px; } .shop-info .big { width: 84px; height: 84px; } .shop-it img, .shop-it .ph { width: 54px; height: 54px; } .shop-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } }
 .gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .gear-now b { color: var(--accent); font-size: 13px; margin-right: 2px; }
 .gear-now span { font-size: 12.5px; color: #ffd86a; background: rgba(255, 216, 106, .1); border: 1px solid rgba(255, 216, 106, .3); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
@@ -508,7 +537,7 @@ p { margin: 0; }
 .home-act .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 9px 0 #1f86a8, 0 20px 32px rgba(8, 40, 60, .5); }
 .home-act .btn.primary:active { transform: translateY(5px); box-shadow: 0 2px 0 #1f86a8, 0 6px 12px rgba(8, 40, 60, .4); }
 .home-act .btn.primary small { font-family: var(--font-body, inherit); font-size: 14px; font-weight: 700; letter-spacing: 0; opacity: .75; }
-#btnContinue[hidden] ~ #btnRank { grid-column: 1 / -1; }
+#btnContinue:not([hidden]) ~ #btnStart { grid-column: 1 / -1; } /* 이어서 하기가 있으면 새로 시작은 한 줄, 랭킹·상점은 반씩 */
 /* 내 캐릭터: 상자 없이 크게, 가장자리가 은은하게 사라지는 조명 속에 */
 .home .me-card { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; padding: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: transform .12s ease; }
 .home .me-card:hover { transform: translateY(-3px); border: 0; }
@@ -752,6 +781,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <button id="btnContinue" class="btn primary" type="button" hidden>이어서 하기</button>
     <button id="btnStart" class="btn primary" type="button">탐험 시작</button>
     <button id="btnRank" class="btn" type="button">🏆 랭킹</button>
+    <button id="btnShop" class="btn" type="button">🛒 상점</button>
     <p id="bestLine" class="best-line"></p>
     <div id="goalLine" class="goal-box" hidden></div>
     </div>
@@ -905,6 +935,13 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
   </section>
 </div>
 
+<div id="shopView" class="overlay" hidden>
+  <section class="panel shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="shop-top"><h2 id="shopTitle">🛒 상점</h2><span class="coinbal"><i class="gold" aria-hidden="true"></i> <b id="shopCoin">0</b></span><button id="btnShopClose" class="btn small" type="button">닫기</button></div>
+    <div id="shopTabs" class="shop-tabs" role="tablist"></div>
+    <div class="shop-body"><div id="shopGrid" class="shop-grid"></div><div id="shopInfo" class="shop-info"></div></div>
+  </section>
+</div>
 <div id="meView" class="overlay" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="meName">
     <div class="me-top">
@@ -2777,7 +2814,7 @@ function init3d() {
     const FMC = {}, fm = hex => FMC[hex] || (FMC[hex] = new T.MeshStandardMaterial({ color: hex, flatShading: true, roughness: 0.8 }));
     const ICE = new T.MeshStandardMaterial({ color: '#c9ecfb', roughness: 0.2, metalness: 0.1, flatShading: true }), GOLD2 = new T.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.35, metalness: 0.5 });
     const HT = (i, y) => { const g0 = G3(i, head), h = new T.Group(); h.position.set(0, y === undefined ? 0.3 : y, -0.03); h.rotation.x = -0.2; g0.add(h); return h; };
-    const WP = (i, sc) => { const g0 = G3(i, armR), w = new T.Group(); w.position.set(-0.04, -0.37, 0.07); w.rotation.x = 0.22; w.rotation.z = 0.42; /* 얼굴을 가리지 않게 바깥으로 기울여 든다 */ w.scale.setScalar(sc || 1); g0.add(w); return w; };
+    const WP = (i, sc) => { const g0 = G3(i, armR), w = new T.Group(); w.position.set(-0.11, -0.37, 0.09); w.rotation.x = 0.22; w.rotation.z = 0.62; /* 얼굴·몸을 뚫지 않게 바깥으로 더 기울여 든다 (2026-11-30) */ w.scale.setScalar(sc || 1); g0.add(w); return w; };
     const pole = (w, hex, y0, y1, r) => mk(w, cyl, hex, 0, (y0 + y1) / 2, 0, r || 0.045, y1 - y0, r || 0.045);
     const flatRing = (h, m, y, r, thick) => mk(h, tor, m, 0, y, 0, r, r, thick || 1, Math.PI / 2);
     let h, w;
@@ -3603,7 +3640,7 @@ function render3d(dt) {
   { const L = R.look.items; if (L[3][0].visible) L[3][0].rotation.y = t * 2.2; if (L[9][0].visible) { const f = S.moving ? Math.sin(t * 9) * 0.3 : 0; L[9][0].userData.flap[0].rotation.z = f; L[9][0].userData.flap[1].rotation.z = -f; }
     /* 탈것: 다리를 벌리고 앉고, 탈것이 걷는다 */
     const M = R.look.mount;
-    if (M && S.state !== 'win') { R.legL.rotation.x = R.legR.rotation.x = -1.25; R.legL.rotation.z = 0.5; R.legR.rotation.z = -0.5; RIDE.mv = S.moving; M.anim(RIDE, t); const sw3 = S.moving ? Math.sin(t * 11) * 0.5 : 0; M.legs.forEach((l, k) => { l.rotation.x = k % 3 === 0 ? sw3 : -sw3; }); }
+    if (M && S.state !== 'win') { R.legL.rotation.x = R.legR.rotation.x = -0.75; R.legL.rotation.z = 1.0; R.legR.rotation.z = -1.0; /* 다리를 옆으로 벌려 탈것 양옆에 신발이 보이게 (2026-11-30) */ if (!(S.atkT > 0)) { R.armR.rotation.z = -0.62; R.armL.rotation.z = 0.5; } /* 무기 든 팔을 바깥으로 */ RIDE.mv = S.moving; M.anim(RIDE, t); const sw3 = S.moving ? Math.sin(t * 11) * 0.5 : 0; M.legs.forEach((l, k) => { l.rotation.x = k % 3 === 0 ? sw3 : -sw3; }); }
     else { R.legL.rotation.z = 0; R.legR.rotation.z = 0; } }
   R.uTime.value = t; R.waterM.uniforms.fogC.value.copy(R.sky);
   /* 날씨 */
@@ -5539,8 +5576,8 @@ function lookBtn(i) {
   b.type = 'button'; b.className = 'look-it' + (on ? ' on' : '') + (have ? '' : ' lock') + (l.legend ? ' legend' : ''); b.disabled = !have; b.dataset.i = i;
   let ic; if (have) { ic = document.createElement('img'); ic.className = 'pic'; ic.alt = ''; picLater(ic, i); } else { ic = document.createElement('span'); ic.className = 'pic q'; ic.textContent = '?'; }
   const nm = document.createElement('b'); nm.textContent = l.name;
-  const price = shopPrice(i), buy = !have && price > 0, can = buy && coinBal() >= price; /* 상점에서 사는 것: 대왕 세트의 모자·옷·신발 + 상점 전용 */
-  const sm2 = document.createElement('small'); sm2.textContent = SLOT_NAME[l.slot] + (have ? (on ? ' · 입는 중' : '') : buy ? ' · 🪙 ' + price : l.legend ? ' · 숨은 보상' : ' · 대왕 드롭');
+  const price = shopPrice(i), buy = false, can = false; /* 사기는 처음 화면의 상점에서 (2026-11-30) */
+  const sm2 = document.createElement('small'); sm2.textContent = SLOT_NAME[l.slot] + (have ? (on ? ' · 입는 중' : '') : price > 0 ? ' · 🛒 상점' : l.legend ? ' · 숨은 보상' : ' · 대왕 드롭');
   const ab = document.createElement('small'); ab.className = 'ab'; ab.textContent = gearText(i);
   b.append(ic, nm, sm2); if (ab.textContent) b.append(ab);
   if (GEAR[l.name]) b.title = gearText(i, true);
@@ -5578,7 +5615,6 @@ function coinGain(v) { v = Math.round(v / COIN_U) * COIN_U; coinPend += v; while
 function shopBuy(i) {
   const p = shopPrice(i); if (!p || lookHave(i) || coinBal() < p) return false;
   dexAdd('bp:' + i); LOOK[LOOKS[i].slot] = i; lookGain(i); lookSave(); applyLook(); renderLook(); renderDex(); renderHud(); fanfare();
-  const el = $('lookMsg').querySelector('.gear-now b'); if (el) el.textContent = '🛒 「' + LOOKS[i].name + '」' + josa(LOOKS[i].name, '을', '를') + ' 샀어요! 바로 입었어요';
   return true;
 }
 /* 코인을 땅에 흩뿌린다 (주워야 내 것) */
@@ -5683,12 +5719,54 @@ function gearSummary() {
   SLOTS.forEach(sl => { const i = LOOK[sl]; if (i < 0 || !lookHave(i)) return; const g = GEAR[LOOKS[i].name]; if (!g) return; out.push([SLOT_ICON[sl] + ' ' + gearText(i), gearText(i, true)]); }); /* [짧은 글, 자세한 글] */
   return out;
 }
+/* ---------- 상점 ---------- */
+const SHOP_TABS = [['all', '전체'], ['hat', '모자'], ['outfit', '옷'], ['shoes', '신발'], ['ex', '상점 전용']];
+let shopTab = 'all', shopSel = -1;
+function shopIds() {
+  return LOOKS.map((l, i) => i).filter(i => shopPrice(i) > 0 && (shopTab === 'all' || (shopTab === 'ex' ? LOOKS[i].shop : LOOKS[i].slot === shopTab && !LOOKS[i].shop)))
+    .sort((a, b) => (LOOKS[b].shop ? 1 : 0) - (LOOKS[a].shop ? 1 : 0) || (GRADE[LOOKS[a].from] || 4) - (GRADE[LOOKS[b].from] || 4) || SLOTS.indexOf(LOOKS[a].slot) - SLOTS.indexOf(LOOKS[b].slot));
+}
+function openShop() { $('shopView').hidden = false; shopSel = -1; renderShop(); $('btnShopClose').focus(); }
+function renderShop() {
+  $('shopCoin').textContent = coinBal();
+  const tb = $('shopTabs'); tb.innerHTML = '';
+  SHOP_TABS.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a[1]; b.className = shopTab === a[0] ? 'on' : ''; b.addEventListener('click', () => { shopTab = a[0]; renderShop(); }); tb.appendChild(b); });
+  const g = $('shopGrid'), top = g.scrollTop; g.innerHTML = '';
+  const ids = shopIds(); if (shopSel < 0 || ids.indexOf(shopSel) < 0) shopSel = ids[0];
+  ids.forEach(i => { const l = LOOKS[i], have = lookHave(i), b = document.createElement('button'); b.type = 'button';
+    b.className = 'shop-it' + (have ? ' own' : '') + (i === shopSel ? ' sel' : '') + (l.shop ? ' ex' : '');
+    const im = document.createElement('img'); im.alt = ''; picLater(im, i);
+    const nm = document.createElement('b'); nm.textContent = l.name;
+    const pr = document.createElement('span'); pr.className = 'pr'; if (have) pr.textContent = '가짐'; else { pr.innerHTML = '<i class="gold"></i>'; pr.append(String(shopPrice(i))); }
+    b.append(im, nm, pr);
+    if (GRADE[l.from]) { const st = document.createElement('span'); st.className = 'st'; st.textContent = stars(l.from); b.appendChild(st); }
+    b.addEventListener('click', () => { shopSel = i; renderShop(); });
+    g.appendChild(b); });
+  g.scrollTop = top;
+  shopInfo();
+}
+function shopInfo() {
+  const box = $('shopInfo'); box.innerHTML = ''; const i = shopSel; if (i === undefined || i < 0) return;
+  const l = LOOKS[i], have = lookHave(i), p = shopPrice(i), bal = coinBal();
+  const im = document.createElement('img'); im.className = 'big'; im.alt = ''; picLater(im, i);
+  const h = document.createElement('h3'); h.textContent = l.name;
+  const sub = document.createElement('p'); sub.className = 'sub'; sub.style.margin = '0'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용' : stars(l.from) + ' ' + BOSS[l.from].name + ' 세트');
+  const ab = document.createElement('p'); ab.className = 'ab2'; ab.style.margin = '0'; ab.textContent = gearText(i, true) || '능력 없음';
+  box.append(im, h, sub, ab);
+  const b = document.createElement('button'); b.type = 'button';
+  if (have) { const on = LOOK[l.slot] === i; b.className = 'btn'; b.textContent = on ? '벗기' : '입기'; b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderShop(); }); }
+  else if (bal < p) { b.className = 'btn'; b.disabled = true; b.innerHTML = '<i class="gold"></i> '; b.append(p + ' · ' + (p - bal) + ' 모자라요'); }
+  else { b.className = 'btn primary'; b.innerHTML = '<i class="gold"></i> '; b.append(p + '에 사기');
+    b.addEventListener('click', () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = '한 번 더 누르면 사요'; return; } if (shopBuy(i)) { renderShop(); const q = $('shopInfo').querySelector('.hint'); if (q) q.textContent = '샀어요! 바로 입었어요'; } }); }
+  box.appendChild(b);
+  const hint = document.createElement('p'); hint.className = 'hint'; hint.style.margin = '0'; hint.textContent = have ? (LOOK[l.slot] === i ? '지금 입고 있어요' : '가지고 있어요') : l.shop ? '상점에서만 살 수 있어요' : '대왕을 물리쳐도 나와요'; box.appendChild(hint);
+}
 function renderLook() {
   const g = $('lookGrid'), top = g.scrollTop; g.innerHTML = '';
   { const d = document.createElement('div'); d.className = 'shard-bar coin-bar';
     d.innerHTML = '<b></b><small></small>';
     d.querySelector('b').textContent = '🪙 코인 ' + coinBal();
-    d.querySelector('small').textContent = '모자·옷·신발은 코인으로 사요 · 무기·탈것은 대왕을 물리쳐야 나와요';
+    d.querySelector('small').textContent = '모자·옷·신발은 처음 화면의 🛒 상점에서 · 무기·탈것은 대왕을 물리쳐야 나와요';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
   ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(stars(z) + ' ' + BOSS[z].name + ' 세트 ' + n + '/5 · ' + ZK[z].short + (n === 5 ? ' ★ 완성' : ''), ids, n === 5); });
@@ -6255,6 +6333,8 @@ $('btnZoomOut').addEventListener('click', () => stageZoom(1 / 1.35));
   cv.addEventListener('wheel', e => { e.preventDefault(); stageZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
   window.addEventListener('resize', () => { if (!$('meView').hidden) stageLater(); }); }
 $('btnRank').addEventListener('click', openRank);
+$('btnShop').addEventListener('click', openShop);
+$('btnShopClose').addEventListener('click', () => { $('shopView').hidden = true; picRefresh(); renderLook(); goalList($('goalLine'), save.best > 0 ? nextGoals() : [], '다음 목표'); });
 $('miniCv').addEventListener('pointerdown', e => { if (S.state === 'mini' && MS && MS.G.ctl === 'press') { e.preventDefault(); miniKey('Space'); } }); /* 누르기 게임은 그림을 눌러도 된다 */
 $('lnkRank').addEventListener('click', e => { e.preventDefault(); openRank(); });
 $('btnRankClose').addEventListener('click', () => { $('rankView').hidden = true; rankQueue = []; });
@@ -6332,7 +6412,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-117';
+const VERSION = '2026-11-30-118';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
