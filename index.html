@@ -155,6 +155,7 @@ p { margin: 0; }
 .look-it .pic, .me-col .look-it .pic { width: 100%; max-width: 76px; height: auto; aspect-ratio: 1; }
 .look-it b, .look-it small { max-width: 100%; }
 .look-it.lock small.ab { color: rgba(255, 216, 106, .55); }
+.look-it.lock.buy { opacity: 1; } .look-it.lock.buy.poor { opacity: .7; } .look-it.lock.buy .pic.q { border-color: rgba(255, 216, 106, .5); color: #ffd86a; }
 .look-it.buy.arm { border-color: #ffd86a; box-shadow: 0 0 0 3px rgba(255, 216, 106, .55); }
 .look-it.buy { opacity: 1; border-color: #b79cff; box-shadow: 0 0 0 2px rgba(183, 156, 255, .35); cursor: pointer; }
 .run-box { display: grid; gap: 4px; font-size: 14px; background: var(--panel-2); border-radius: 8px; padding: 8px 12px; }
@@ -646,7 +647,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
   <div id="play" class="play" hidden>
     <div class="hud">
       <span id="hHearts" class="hearts" aria-label="하트"></span>
-      <span>한 번 더 <b id="hRetry">0</b></span>
+      <span id="hCoinBox">🪙 <b id="hCoin">0</b></span>
       <span>돋보기 <b id="hHint">0</b></span>
       <span>푼 문제 <b id="hDone">0/10</b></span>
       <span id="hMod" class="zone" hidden></span>
@@ -744,21 +745,21 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>움직이기</b><span>컴퓨터는 방향키(또는 W A S D), 휴대폰은 화면을 누른 채 가고 싶은 쪽으로 끌어요. 휴대폰은 가로로 돌려서 하면 편해요.</span></li>
       <li><b>빛나는 곳</b><span>밑동이 노랗게 빛나는 나무·바위에 닿으면 숨은 것이 드러나요. 기후마다 빛나는 곳이 셋: 하나는 문제, 둘은 단서예요. 단서를 먼저 찾으면 그 기후 문제의 틀린 보기 하나가 미리 지워져 있어요(둘째 단서는 보물상자). 틀리면 하트를 하나 잃지만 몇 번이든 다시 풀 수 있고, 한 번에 맞히면 보물상자가 나와요.</span></li>
       <li><b>하트</b><span>문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 떨어지면 베이스캠프에서 다시 출발해요(푼 문제는 그대로). 화난 동물을 물리치면 나오는 하트를 주우면 하나 회복해요.</span></li>
-      <li><b>한 번 더 · 돋보기</b><span>둘 다 화난 동물을 물리치면 나와요. 한 번 더(네잎클로버)가 있으면 틀렸을 때 하트 대신 클로버가 사라져요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
+      <li><b>🪙 코인 · 상점</b><span>보물상자·맹수·대왕에게서 코인이 떨어져요. 주워야 내 것이에요. "내 탐험가 → 아이템"에서 모자·옷·신발과 상점 전용 아이템을 사요. 무기·탈것은 대왕을 물리쳐야 나와요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
       <li><b>체온</b><span>더운 기후에서는 체온이 오르고 추운 기후에서는 내려가요. 끝까지 가면 하트를 잃어요. 더우면 물가에서, 추우면 모닥불 곁에서 되돌려요.</span></li>
       <li><b>공격</b><span>스페이스를 누르거나 화면 오른쪽 아래 "공격" 단추를 누르면 탐험 막대를 휘둘러요.</span></li>
-      <li><b>화난 동물</b><span>머리 위에 빨간 표시가 있는 동물은 조심해요. 빨간 고리 안에 들어가면 쫓아오고, 몸을 부르르 떨며 빨간 띠를 보이면 그 방향으로 돌진하니 옆으로 피해요. 헛돌진해서 어지러워할 때 때리면 두 칸이 깎여요. 멀리 달아나면 포기하고 돌아가요. 물리치면 하트·네잎클로버·돋보기 중 하나를 떨어뜨리고, 1분 뒤 다시 나타나요.</span></li>
+      <li><b>화난 동물</b><span>머리 위에 빨간 표시가 있는 동물은 조심해요. 빨간 고리 안에 들어가면 쫓아오고, 몸을 부르르 떨며 빨간 띠를 보이면 그 방향으로 돌진하니 옆으로 피해요. 헛돌진해서 어지러워할 때 때리면 두 칸이 깎여요. 멀리 달아나면 포기하고 돌아가요. 물리치면 코인을, 가끔 하트·돋보기도 떨어뜨리고, 1분 뒤 다시 나타나요.</span></li>
       <li><b>날씨</b><span>기후마다 가끔 그 기후다운 날씨가 몰려와요(스콜, 모래폭풍, 장맛비, 눈보라 등). 미리 알려 주니, 그 기후를 벗어나거나 물가·모닥불 곁에서 버텨요.</span></li>
       <li><b>미니 게임</b><span>단서 자리 가운데 몇 곳에서는 그 기후다운 짧은 미니 게임이 나와요(모래폭풍 빠져나가기, 이글루 쌓기 등). 통과하면 단서를 줘요. 실패해도 벌점은 없어요.</span></li>
       <li><b>섬의 대왕</b><span>열 문제를 다 풀면 바다에 모래길(육계사주)이 열려요. 섬에는 그 기후의 대왕이 있어요. 빨간 원과 띠를 피하고, 어지러워하거나 숨을 고를 때 때려요. 쓰러지면 모래길 들머리에서 다시 도전하고, 대왕의 체력은 그대로예요.</span></li>
       <li><b>숨은 동굴</b><span>판에 따라 바위 틈에 동굴 입구가 숨어 있어요(없는 판도 있어요). 횃불로 비추며 비석 문제 하나를 풀고, 맨 안쪽 괴물을 물리치면 가끔 전설 무기를 떨어뜨려요. 동굴 안에서 쓰러지면 동굴 입구에서 다시 시작해요. 점수와는 상관없어요.</span></li>
       <li><b>하마 대장</b><span>사바나의 물웅덩이 곁에 커다란 하마 대장이 있어요. 건드리지 않으면 가만히 있어요. 물리치면 가끔 탈것 "아기 하마"를 떨어뜨려요(한 판에 한 번). 점수와는 상관없어요.</span></li>
-      <li><b>꾸미기</b><span>섬의 대왕을 물리치면 그 대왕 세트(모자·옷·무기·신발·탈것)에서 아직 없는 것이 하나씩 떨어져요(주워요). 대왕 열 가지, 모두 50종에 숨은 보상 셋이 더 있어요. "내 탐험가"에서 입혀요.</span></li>
+      <li><b>꾸미기</b><span>섬의 대왕을 물리치면 그 대왕 세트(모자·옷·무기·신발·탈것)에서 아직 없는 것이 하나씩 떨어져요(주워요). 무기·탈것은 이렇게만 얻고, 모자·옷·신발은 상점에서 코인으로도 살 수 있어요. "내 탐험가"에서 입혀요.</span></li>
       <li><b>아이템은 끝까지</b><span>탐험 중에 주운 아이템은 탐험에 성공해야 내 것이 돼요. 중간에 "새로 시작"을 누르면 주운 것은 사라져요("이어서 하기"에서는 남아 있어요).</span></li>
       <li><b>도감</b><span>한 번에(돋보기 없이) 맞힌 문제가 기후 카드에 모여요. 기후마다 문제를 모두 모으면 카드가 완성돼요(아래 기후 도감).</span></li>
       <li><b>작은 지도</b><span>오른쪽 아래에 있어요. 땅의 색이 기후 구역이고, 내 자리(주황), 푼 문제(초록), 대왕의 섬(★)만 보여요. 아직 찾지 못한 문제, 물가·모닥불, 동물은 표시되지 않아요.</span></li>
-      <li><b>보물상자·이벤트</b><span>문제를 한 번에 맞히면 보물상자가 나와요. 하트가 모자라면 하트가, 넉넉하면 대왕 전투 도구(🛡️ 방패·💥 강타·⏳ 모래시계, 대왕과 싸울 때 저절로 쓰여요)가 잘 나오고, 가끔 🧩 꾸미기 조각이 덤으로 나와요. 조각 10개면 갖고 싶은 대왕 세트 아이템을 골라 얻어요. 돋보기·네잎클로버는 3개까지만 들 수 있어요. 걷다 보면 가끔 파란 빛기둥(이벤트)이 서요. 1분 안에 가면 짧은 사건과 문제가 나오고, 틀려도 하트는 그대로예요.</span></li>
-      <li><b>아이템 능력</b><span>입은 아이템마다 힘이 있어요. 무기는 공격력(무기마다 달라요, 그 기후 대왕에게는 더 세게), 모자는 그 기후의 날씨 사건 막기(사막 터번 = 모래폭풍), 옷은 다칠 때 막아 주는 방어, 신발은 그 기후 땅에서 빨리 걷기, 탈것은 특수 능력(하트 회복, 공격 범위, 작은 지도에 숨은 곳 보기 등)이에요. 지도와 대왕에 맞춰 골라 입어 봐요.</span></li>
+      <li><b>보물상자·이벤트</b><span>문제를 한 번에 맞히면 보물상자가 나와요. 열면 코인이 쏟아지고, 하트가 모자라면 하트도 나와요. 돋보기는 3개까지만 들 수 있어요. 걷다 보면 가끔 파란 빛기둥(이벤트)이 서요. 1분 안에 가면 짧은 사건과 문제가 나오고, 틀려도 하트는 그대로예요.</span></li>
+      <li><b>아이템 능력</b><span>입은 아이템마다 힘이 있어요. 무기는 공격력(무기마다 달라요, 그 기후 대왕에게는 더 세게), 모자는 그 기후의 날씨 사건 막기(사막 터번 = 모래폭풍), 옷은 다칠 때 막아 주는 방어, 신발은 그 기후 땅에서 빨리 걷기, 탈것은 누르면 쓰는 스킬(공격 단추 왼쪽, 키보드 E: 포효·질주·물줄기·순간이동 등)이에요. 지도와 대왕에 맞춰 골라 입어 봐요.</span></li>
       <li><b>판의 바람과 칭호</b><span>판마다 "판의 바람"이 하나 불어 조건이 바뀌어요(날씨가 거세지거나 보물이 많아지는 식). 위쪽 칸에 도전이 보이고, 해내면 칭호를 얻어요. 한 번에 연달아 맞히면 바람을 타고 빨리 걸어요.</span></li>
       <li><b>점수와 랭킹</b><span>문제를 잘 맞히고 빨리 깰수록 점수가 높아요. 자세한 내역은 탐험이 끝나면 보여 줘요. 랭킹에는 가장 좋은 기록 하나가 올라가고, 학교 대항전은 학교마다 가장 잘한 다섯 명의 점수를 더해요.</span></li>
       <li><b>휴대폰</b><span>안드로이드는 "탐험 시작"을 누르면 저절로 전체 화면이 돼요. 아이폰은 사파리에서 "홈 화면에 추가"를 한 뒤, 홈 화면에 생긴 아이콘으로 열어야 해요(열면 방법을 알려 줘요).</span></li>
@@ -1412,7 +1413,7 @@ const MAPS = [
     mt: [0.4, 0.8, 0.1, 0.12], /* 남쪽 대륙 서쪽의 해안 산맥(안데스처럼 열대 고산) */
     camp: [0.52, 0.42] }
 ];
-const MAP_K = 1.2; /* 대륙 크기 배율 (2026-11-29 1.2배로 넓힘: 기후마다 빛나는 곳 셋·이벤트가 들어갈 자리) */
+const MAP_K = 1.45; /* 대륙 크기 배율 (2026-11-29 1.2배 → 2026-11-30 선생님 "맵 더 키우자, 오브젝트는 늘리지 말고" 1.45배) */
 const CELL = 20, SEA_M = 1550; /* 격자 한 칸, 대륙 둘레 바다 여백(보스 섬이 들어갈 자리) */
 /* 보스 섬과 육계사주: ISLE 는 섬, ISL 은 섬 칸 표시, LDO 는 육계사주가 드러난 뒤의 바닷가 거리, BARP 는 육계사주 가운데 줄 */
 let ISLE = null, ISL = null, LDO = null, BAR_OPEN = false, BAR_RISE = 0, BARP = null, BARB = null;
@@ -1607,8 +1608,8 @@ function barH(x, y) {
 
 /* 맵마다 숨는 자리·물가·모닥불·동물·논·꽃밭을 기후에 맞게 놓는다 (판마다 새 씨앗 — 이어서 하기는 같은 씨앗으로 같은 자리) */
 const ZONE_ANIMALS = {
-  af: ['jaguar', 'jaguar', 'parrot', 'parrot'], aw: ['hippo', 'giraffe', 'zebra', 'elephant'], bw: ['camel', 'fennec'], bs: ['horse', 'horse2'],
-  cb: ['cow'], cs: ['goat'], cm: ['buffalo'], d: ['bear', 'bear', 'elk', 'elk'], e: ['polar', 'penguin'], h: ['alpaca']
+  af: ['jaguar', 'jaguar', 'parrot', 'parrot'], aw: ['hippo', 'hyena', 'hyena', 'giraffe', 'zebra', 'elephant'], bw: ['jackal', 'jackal', 'camel', 'camel', 'fennec'], bs: ['wolf', 'wolf', 'horse', 'horse2'],
+  cb: ['boar', 'cow', 'cow'], cs: ['boar', 'boar', 'goat', 'goat'], cm: ['tiger', 'buffalo'], d: ['bear', 'bear', 'wolf', 'elk', 'elk'], e: ['polar', 'polar', 'penguin'], h: ['puma', 'puma', 'alpaca']
 };
 const RELIEF_N = { af: ['water', 2], aw: ['water', 2], bw: ['water', 2], d: ['fire', 2], e: ['fire', 2], h: ['fire', 1] };
 function placeAll() {
@@ -1701,8 +1702,9 @@ const LOOKS = [
   ['outfit', '가문비 털옷', 'd'], ['weapon', '가문비 도끼', 'd'], ['shoes', '눈 장화', 'd'], ['mount', '아기 가문비 엘크', 'd'],
   ['hat', '얼음 왕관', 'e'], ['outfit', '얼음 갑옷', 'e'], ['shoes', '얼음 신발', 'e'], ['mount', '아기 빙하 거인', 'e'],
   ['hat', '안데스 털모자', 'h'], ['weapon', '깃털 창', 'h'], ['shoes', '깃털 신발', 'h'], ['mount', '아기 콘도르', 'h'],
-  ['mount', '아기 하마', 'hp', 'legend'] /* 53번: 하마 대장이 가끔만 준다 */
-].map(a => ({ slot: a[0], name: a[1], from: a[2], legend: a[3] === 'legend', legacy: a[3] === 'legacy', icon: a[3] === 'legend' ? '✨' : SLOT_ICON[a[0]] }));
+  ['mount', '아기 하마', 'hp', 'legend'], /* 53번: 하마 대장이 가끔만 준다 */
+  ['outfit', '탐험대 제복', 'sh1', 'shop'], ['outfit', '별빛 망토', 'sh2', 'shop'], ['shoes', '구름 운동화', 'sh3', 'shop'], ['shoes', '황금 장화', 'sh4', 'shop'] /* 54~57번: 상점에서 코인으로만 (2026-11-30) */
+].map(a => ({ slot: a[0], name: a[1], from: a[2], legend: a[3] === 'legend', legacy: a[3] === 'legacy', shop: a[3] === 'shop', icon: a[3] === 'legend' ? '✨' : SLOT_ICON[a[0]] }));
 /* 옷 색 [겉옷, 목도리, 바지, 배낭]과 신발 색 — 그 기후의 대왕을 닮았다 */
 const FIT0 = ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], SHOE0 = '#8a5530';
 const THEME = {
@@ -1710,7 +1712,9 @@ const THEME = {
   bw: { fit: ['#e8cf94', '#b8843c', '#8a5f28', '#cfa765'], shoe: '#b8843c' }, bs: { fit: ['#eef3f6', '#9fd3ee', '#5a7a8a', '#cfdbe2'], shoe: '#9fd3ee' },
   cs: { fit: ['#f6f4ee', '#2b6cb0', '#6f9a5a', '#86b06c'], shoe: '#2b6cb0' }, cb: { fit: ['#dfe6ee', '#8a98aa', '#55667a', '#eef2f6'], shoe: '#aab6c4' },
   cm: { fit: ['#3d6f8a', '#ffe14d', '#2a4a5c', '#5a94b0'], shoe: '#ffe14d' }, d: { fit: ['#6b4a2e', '#f6fbff', '#1b5340', '#8a6a4a'], shoe: '#f6fbff' },
-  e: { fit: ['#bfe6fa', '#3fb8ff', '#5a8aa8', '#8fd0ee'], shoe: '#8fd0ee' }, h: { fit: ['#22222a', '#f2f2f2', '#3a3a44', '#d88a7a'], shoe: '#e0c070' }
+  e: { fit: ['#bfe6fa', '#3fb8ff', '#5a8aa8', '#8fd0ee'], shoe: '#8fd0ee' }, h: { fit: ['#22222a', '#f2f2f2', '#3a3a44', '#d88a7a'], shoe: '#e0c070' },
+  sh1: { fit: ['#2f5d8a', '#ffd86a', '#1f3a56', '#c98a3a'], shoe: '#6b4423' }, sh2: { fit: ['#2a2457', '#b79cff', '#1a163a', '#ffd86a'], shoe: '#b79cff' }, /* 상점 전용 */
+  sh3: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#f4f8ff' }, sh4: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#f2c14e' }
 };
 /* 탈것: 그 기후 대왕의 아기 모습 [크기, 앉는 높이] — 모습만 바뀌고 빠르기는 그대로 */
 const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
@@ -1919,7 +1923,7 @@ function caveClear(a) {
 
 /* 지금 맵에 놓인 것들 (useMap 이 채운다) */
 let QUIZ_SPOTS = null, CAMP = null, RELIEF = null, ANIMALS = null, HPOND = null, PADDY = null, FLOWER = null, FLATS = null, BOAT = null, THUMB_AT = null;
-const ITEM_POS = []; /* 땅에 놓인 아이템은 없앰(2026-11-25) — 하트·네잎클로버·돋보기는 화난 동물을 퇴치하면 나온다 */
+const ITEM_POS = []; /* 땅에 놓인 아이템은 없앰(2026-11-25) — 하트·돋보기·코인은 화난 동물을 퇴치하면 나온다 */
 let TUT_WORLD = false, WORLD_TUT = false, tutThen = 'menu'; /* 연습장을 짓는 중인지 / 지금 지어진 땅이 연습장인지 / 연습이 끝나면 갈 곳 */
 let PSEED = 0; /* 판마다 새로 뽑는 배치 씨앗: 숨는 자리·동물·물가·나무 자리, 보스 기후와 섬 자리가 판마다 바뀐다 (이어서 하기는 저장해 둔 씨앗으로 같은 자리) */
 function newSeed() { return Math.floor(Math.random() * 1e6); }
@@ -1943,8 +1947,8 @@ function bootMap() {
 /* 기후마다 체온이 1초에 얼마나 오르내리는지 (0 은 편안한 곳) */
 const TEMP_RATE = { af: 1.6, aw: 2.0, bw: 3.1, bs: 0, cb: 0, cs: 0, cm: 0, d: -2.0, e: -3.1, h: -1.9 };
 /* 화난 동물 (값은 머리 위 화난 표시의 높이) — 가까이 가면 쫓아오고, 부딪히면 하트를 잃는다 */
-const ANGRY = { hippo: 3.9, jaguar: 1.8, bear: 2.4, polar: 2.4, buffalo: 2.5, goat: 1.9, cow: 2.4, horse2: 2.8, alpaca: 2.7, camel: 3.1 }; /* 2026-11-30 공격하는 동물을 늘림: 염소·소·야생마·알파카·낙타 */
-const ANGRY_HP = { jaguar: 3, bear: 4, buffalo: 4, hippo: 12, polar: 5, goat: 3, cow: 4, horse2: 4, alpaca: 3, camel: 4 }; /* 동물마다 체력(공격을 맞아야 하는 횟수) */
+const ANGRY = { hippo: 3.9, jaguar: 1.8, bear: 2.4, polar: 2.4, buffalo: 2.5, tiger: 1.9, wolf: 1.6, hyena: 1.6, jackal: 1.4, boar: 1.4, puma: 1.7 }; /* 화난 동물 = 맹수만 (2026-11-30 선생님: 낙타가 맹수인가 → 호랑이·늑대·하이에나·자칼·멧돼지·퓨마를 새로) */
+const ANGRY_HP = { jaguar: 3, bear: 4, buffalo: 4, hippo: 12, polar: 5, tiger: 5, wolf: 3, hyena: 3, jackal: 2, boar: 4, puma: 4 }; /* 동물마다 체력(공격을 맞아야 하는 횟수) */
 const RESPAWN = 60;                      /* 퇴치한 동물이 다시 나타나기까지 걸리는 초 */
 const APPROACH_SPD = 140;                /* 다가오는 빠르기 — 캐릭터(170)보다 느려서 달아날 수 있다 */
 const WIND_T = 0.65, LUNGE_LEN = 190, LUNGE_T = 0.32, DAZE_T = 1.1; /* 예고 시간, 돌진 거리·시간, 헛돌진 뒤 어지러운 시간 */
@@ -2270,7 +2274,9 @@ function buildWorld() {
     zs.forEach(z => { const c = S.markers.filter(m => m.z === z && !m.quiz); c[Math.floor(Math.random() * c.length)].mini = true; }); }
   S.items = ITEM_POS.map(it => ({ k: it[0], x: it[1], y: it[2], got: false }));
   S.cmarks = CAVE ? CAVE.spots.map((p, i) => ({ cave: true, quiz: true, z: CAVEZ[CAVE.type], qi: (() => { const left = CAVE.qi.filter(n => dexHave.indexOf(CAVE.type + ':' + n) < 0); return left.length ? left[0] : CAVE.qi[0]; })(), x: p[0], y: p[1], solved: false, opened: false, armed: true, wrong: 0 })) : [];
-  ANIMALS.forEach((a, ai) => { if (ANGRY[a[0]]) ['heart', 'retry', 'hint'].forEach(k => S.items.push({ k: k, x: a[1], y: a[2], got: true, drop: ai })); });
+  ANIMALS.forEach((a, ai) => { if (ANGRY[a[0]]) ['heart', 'hint'].forEach(k => S.items.push({ k: k, x: a[1], y: a[2], got: true, drop: ai })); }); /* 네잎클로버는 없앰 (2026-11-30) */
+  for (let j = 0; j < 48; j++) S.items.push({ k: 'coin', x: 0, y: 0, got: true, drop: 'coin', v: COIN_U }); /* 땅에 떨어진 코인 자리 */
+  for (let j = 0; j < 6; j++) S.items.push({ k: j < 4 ? 'heart' : 'hint', x: 0, y: 0, got: true, drop: 'loose' }); /* 상자에서 쏟아진 하트·돋보기 */
   [0, 1, 2].forEach(j => S.items.push({ k: 'heart', x: ISLE ? ISLE.x : 0, y: ISLE ? ISLE.y : 0, got: true, drop: 'boss' + j }));
   for (let j = 0; j < 14; j++) S.items.push({ k: 'chest', x: 0, y: 0, got: true, drop: 'chest' }); /* 보물상자 자리(문제·이벤트를 맞히면 나온다, 동시에 열넷까지) */
 }
@@ -2580,13 +2586,15 @@ function init3d() {
   const leafM = new T.MeshStandardMaterial({ color: '#34c36a', roughness: 0.6, emissive: '#0e4a22', flatShading: true });
   const frameM = mat('#2b4a6b'), handleM = mat('#8a5a2b');
   const glassM = new T.MeshStandardMaterial({ color: '#bfeaff', transparent: true, opacity: 0.55, roughness: 0.1, emissive: '#2a5a7a' });
-  const RINGC = { heart: '#ff8a9c', retry: '#7dea9e', hint: '#9bd8ff', chest: '#ffd86a' };
+  const RINGC = { heart: '#ff8a9c', retry: '#7dea9e', hint: '#9bd8ff', chest: '#ffd86a', coin: '#ffd86a' };
+  const coinG = new T.CylinderGeometry(0.42, 0.42, 0.1, 18), coinM = new T.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.3, metalness: 0.6, emissive: '#6a4a00' });
   const chestBoxG = new T.BoxGeometry(1, 0.62, 0.7), chestLidG = new T.CylinderGeometry(0.35, 0.35, 1, 12, 1, false, 0, Math.PI), chestBandG = new T.BoxGeometry(0.14, 0.66, 0.74);
   const chestWood = new T.MeshStandardMaterial({ color: '#9a5a2a', roughness: 0.75 }), chestGold = new T.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.35, metalness: 0.5, emissive: '#5a3a00' });
   const items = S.items.map(it => {
     const g = new T.Group(); g.position.set(it.x * K, hAt(it.x, it.y), it.y * K);
     const spin = new T.Group(); g.add(spin);
     if (it.k === 'heart') { const h = new T.Mesh(heartG, heartM); h.scale.setScalar(0.95); h.castShadow = true; spin.add(h); }
+    else if (it.k === 'coin') { const c = new T.Mesh(coinG, coinM); c.rotation.x = Math.PI / 2; c.castShadow = true; spin.add(c); spin.scale.setScalar(0.85); }
     else if (it.k === 'chest') { /* 보물상자: 나무 몸통 + 반달 뚜껑 + 금띠 둘 */
       const b = new T.Mesh(chestBoxG, chestWood); b.castShadow = true; spin.add(b);
       const l = new T.Mesh(chestLidG, chestWood); l.rotation.z = Math.PI / 2; l.position.y = 0.31; l.castShadow = true; spin.add(l);
@@ -2927,6 +2935,33 @@ function init3d() {
       for (let k = 0; k < 12; k++) spot(q, '#3a2a14', (k % 5 - 2) * 0.62, (k * 0.31 % 1 - 0.5) * 1.2, 0.06);
       ears(q, c, 0.15, 0.2, 0.07); A(q.hp, aSph, '#fff3d6', 0, -0.07, 0.3, 0.13, 0.1, 0.12); A(q.g, aCyl, c, 0, q.by + 0.15, -1.05, 0.05, 0.8, 0.05, -1.2);
       return Object.assign(q, { spd: 20, rad: 70 }); },
+    tiger() { const c = '#e8862e', q = quad({ L: 1.7, H: 0.62, W: 0.56, col: c, leg: 0.55, lt: 0.09, neck: 0.15, nAng: 1.0, nT: 0.22, head: [0.5, 0.42, 0.44], eye: 0.04 });
+      for (let k = -3; k <= 3; k++) band(q, '#2a1e16', k * 0.22, 0.035);
+      ears(q, c, 0.17, 0.22, 0.08); A(q.hp, aSph, '#fff3e0', 0, -0.08, 0.32, 0.16, 0.11, 0.13); A(q.hp, aSph, '#2a1e16', 0, 0.12, 0.38, 0.03, 0.1, 0.02);
+      A(q.g, aCyl, c, 0, q.by + 0.15, -1.15, 0.05, 0.85, 0.05, -1.2); A(q.g, aSph, '#2a1e16', 0, q.by + 0.55, -1.48, 0.06);
+      return Object.assign(q, { spd: 20, rad: 70 }); }, /* 호랑이 (온대 계절풍) */
+    wolf() { const c = '#8d939b', q = quad({ L: 1.4, H: 0.5, W: 0.42, col: c, leg: 0.6, lt: 0.07, neck: 0.25, nAng: 0.9, nT: 0.17, head: [0.4, 0.3, 0.36], eye: 0.035 });
+      A(q.hp, aCone, c, 0.12, 0.26, -0.04, 0.07, 0.24, 0.05); A(q.hp, aCone, c, -0.12, 0.26, -0.04, 0.07, 0.24, 0.05);
+      A(q.hp, aCone, '#d9dde2', 0, -0.05, 0.3, 0.09, 0.24, 0.09, 1.57); A(q.hp, aSph, '#22262e', 0, -0.03, 0.44, 0.04);
+      A(q.g, aSph, '#d9dde2', 0, q.by - 0.1, 0.5, 0.18, 0.2, 0.2); A(q.g, aSph, c, 0, q.by - 0.05, -0.85, 0.1, 0.1, 0.36, 0.5);
+      return Object.assign(q, { spd: 26, rad: 80 }); }, /* 늑대 (스텝·냉대) */
+    hyena() { const c = '#c9a46a', q = quad({ L: 1.3, H: 0.55, W: 0.45, col: c, leg: 0.62, lt: 0.08, neck: 0.35, nAng: 0.7, nT: 0.18, head: [0.42, 0.32, 0.38], eye: 0.035 });
+      for (let k = 0; k < 10; k++) spot(q, '#5a4220', (k % 5 - 2) * 0.55, (k * 0.37 % 1 - 0.5) * 1.0, 0.07);
+      A(q.g, aSph, '#5a4220', 0, q.by + 0.32, 0.45, 0.05, 0.12, 0.34); ears(q, c, 0.15, 0.2, 0.09); A(q.hp, aSph, '#3a2a14', 0, -0.06, 0.36, 0.11, 0.1, 0.1);
+      A(q.g, aCyl, c, 0, q.by, -0.75, 0.04, 0.4, 0.04, -0.5);
+      return Object.assign(q, { spd: 24, rad: 80 }); }, /* 하이에나 (사바나) */
+    jackal() { const c = '#d6ae72', q = quad({ L: 1.0, H: 0.4, W: 0.34, col: c, leg: 0.48, lt: 0.055, neck: 0.2, nAng: 0.8, nT: 0.12, head: [0.32, 0.24, 0.3], eye: 0.03 });
+      A(q.hp, aCone, c, 0.1, 0.24, -0.02, 0.07, 0.26, 0.04); A(q.hp, aCone, c, -0.1, 0.24, -0.02, 0.07, 0.26, 0.04);
+      A(q.hp, aCone, '#f1dcb2', 0, -0.03, 0.26, 0.07, 0.2, 0.07, 1.57); A(q.g, aSph, '#3a2a14', 0, q.by + 0.02, -0.62, 0.08, 0.08, 0.26, 0.4);
+      return Object.assign(q, { spd: 32, rad: 80 }); }, /* 자칼 (사막) */
+    boar() { const c = '#5a4232', q = quad({ L: 1.3, H: 0.7, W: 0.62, col: c, leg: 0.36, lt: 0.09, neck: 0.1, nAng: 1.3, nT: 0.3, head: [0.48, 0.42, 0.5], eye: 0.035 });
+      A(q.g, aSph, '#3a2a20', 0, q.by + 0.36, 0, 0.08, 0.14, 0.6); ears(q, c, 0.18, 0.22, 0.08);
+      A(q.hp, aCyl, '#8a6a58', 0, -0.06, 0.42, 0.13, 0.08, 0.13, 1.57); A(q.hp, aCone, '#f6f1e0', 0.14, -0.02, 0.36, 0.03, 0.18, 0.03, 0.4); A(q.hp, aCone, '#f6f1e0', -0.14, -0.02, 0.36, 0.03, 0.18, 0.03, 0.4);
+      return Object.assign(q, { spd: 18, rad: 70 }); }, /* 멧돼지 (서안 해양성·지중해) */
+    puma() { const c = '#c99a62', q = quad({ L: 1.5, H: 0.52, W: 0.46, col: c, leg: 0.55, lt: 0.08, neck: 0.18, nAng: 1.0, nT: 0.19, head: [0.42, 0.36, 0.38], eye: 0.04 });
+      ears(q, c, 0.14, 0.2, 0.07); A(q.hp, aSph, '#f3e3c6', 0, -0.08, 0.3, 0.14, 0.1, 0.12); A(q.hp, aSph, '#2a1e16', 0, -0.03, 0.43, 0.035);
+      A(q.g, aCyl, c, 0, q.by + 0.1, -1.05, 0.05, 0.85, 0.05, -1.1); A(q.g, aSph, '#5a4232', 0, q.by + 0.48, -1.4, 0.06);
+      return Object.assign(q, { spd: 22, rad: 80 }); }, /* 퓨마 (고산) */
     alpaca() { const c = '#f3e9d6', q = quad({ L: 1.0, H: 0.75, W: 0.6, col: c, leg: 0.55, lt: 0.08, neck: 0.85, nAng: 0.12, nT: 0.2, head: [0.4, 0.32, 0.3], eye: 0.04 });
       A(q.hp, aSph, c, 0, 0.2, 0, 0.2); A(q.hp, aCone, c, 0.1, 0.36, 0, 0.05, 0.18, 0.04); A(q.hp, aCone, c, -0.1, 0.36, 0, 0.05, 0.18, 0.04); A(q.hp, aSph, '#d8c3a5', 0, -0.05, 0.3, 0.1, 0.08, 0.08);
       return Object.assign(q, { spd: 18, rad: 60 }); },
@@ -3623,7 +3658,7 @@ function draw(dt) {
     ctx.fillStyle = '#07131f'; ell(X(m.x), Y(m.y), 4.5, 4.5);
     ctx.fillStyle = '#22c06a'; ell(X(m.x), Y(m.y), 3.2, 3.2);
   });
-  if (mountIs('condor') && !IN_CAVE) S.markers.forEach(m => { if (m.opened) return; ctx.fillStyle = 'rgba(255,255,255,.85)'; ell(X(m.x), Y(m.y), 2.2, 2.2); }); /* 아기 콘도르: 안 연 빛나는 곳 */
+  if (S.eyeT > 0 && !IN_CAVE) S.markers.forEach(m => { if (m.opened) return; ctx.fillStyle = 'rgba(255,255,255,.85)'; ell(X(m.x), Y(m.y), 2.2, 2.2); }); /* 아기 콘도르: 안 연 빛나는 곳 */
   if (mountIs('scorp') && !IN_CAVE && Math.sin(S.clock * 8) > -0.2) S.markers.forEach(m => { if (!m.quiz || m.solved || Math.hypot(m.x - S.x, m.y - S.y) > 450) return; ctx.fillStyle = '#07131f'; ell(X(m.x), Y(m.y), 4.6, 4.6); ctx.fillStyle = '#ffd86a'; ell(X(m.x), Y(m.y), 3.3, 3.3); }); /* 아기 모래 전갈: 가까운 문제 자리 */
   if (S.ev && !IN_CAVE) { const pu = 3 + Math.sin(S.clock * 6) * 1.2; ctx.fillStyle = '#07131f'; ell(X(S.ev.x), Y(S.ev.y), pu + 1.6, pu + 1.6); ctx.fillStyle = '#9fe8ff'; ell(X(S.ev.x), Y(S.ev.y), pu, pu); } /* 이벤트 자리(깜빡임) */
   if (BAR_RISE > 0 && BARP) { ctx.strokeStyle = 'rgba(240,222,170,' + (0.3 + 0.7 * BAR_RISE) + ')'; ctx.lineWidth = 4; ctx.beginPath(); BARP.forEach((p, k) => { if (k) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.stroke(); }
@@ -3641,6 +3676,14 @@ function draw(dt) {
     ctx.fillStyle = ready ? '#fff' : 'rgba(255,255,255,.5)'; ctx.textAlign = 'center'; ctx.font = '700 17px ' + FB; ctx.fillText('공격', db[0], db[1] + 3);
     if (!COARSE) { ctx.font = '10px ' + FB; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('Space', db[0], db[1] + 18); }
   }
+  /* 탈것 스킬 단추 (공격 단추 왼쪽): 다시 쓸 때까지 테두리가 차오른다 */
+  { const k = skillKey(); if (k && S.state === 'play') { const sb = skBtn(), ready = !(S.skCd > 0), f = ready ? 1 : 1 - S.skCd / SKILLS[k][2];
+    ctx.fillStyle = ready ? 'rgba(7,16,30,.42)' : 'rgba(7,16,30,.24)'; ell(sb[0], sb[1], sb[2], sb[2]);
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sb[0], sb[1], sb[2], 0, 7); ctx.stroke();
+    ctx.strokeStyle = ready ? '#9fe8ff' : 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(sb[0], sb[1], sb[2], -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke();
+    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = (sb[2] * 0.85) + 'px ' + FB; ctx.fillText(SKILLS[k][0], sb[0], sb[1] + sb[2] * 0.3); ctx.globalAlpha = 1;
+    if (!ready) { ctx.fillStyle = '#fff'; ctx.font = '700 13px ' + FB; ctx.fillText(Math.ceil(S.skCd), sb[0], sb[1] - sb[2] - 4); }
+    if (!COARSE) { ctx.font = '10px ' + FB; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('E', sb[0], sb[1] + sb[2] + 12); } } }
   /* 누른 자리에 뜨는 조이스틱 */
   if (joy.on) {
     ctx.fillStyle = 'rgba(255,255,255,.14)'; ell(joy.ox, joy.oy, JOY_R, JOY_R);
@@ -3677,7 +3720,7 @@ function renderHud() {
   let h = '';
   for (let i = 0; i < MAX_HEARTS; i++) h += '<span class="' + (i < S.hearts ? 'on' : 'off') + '">♥</span>';
   $('hHearts').innerHTML = h;
-  $('hRetry').textContent = S.retry;
+  $('hCoin').textContent = coinBal();
   $('hHint').textContent = S.hint;
   $('hDone').textContent = doneCount() + '/' + ZONES.length;
   { const el = $('hTools'), s = Object.keys(TOOLS).filter(k => toolN(k) > 0).map(k => TOOLS[k][0] + toolN(k)).join(' '); el.hidden = !s; el.textContent = s; el.title = '대왕 전투 도구(대왕과 싸울 때 저절로 쓰여요)'; }
@@ -3699,12 +3742,13 @@ function enterZone(key, quiet) {
 }
 
 function pick(it) {
+  if (it.k === 'coin') { it.got = true; coinGain(it.v || COIN_U); pop(it.x, it.y, '🪙 +' + (it.v || COIN_U), '#ffd86a'); beep(1300, 1800, 0.08, 'triangle', 0.05); renderHud(); return; }
   if (it.k === 'chest') {
     it.got = true; chime([72, 79, 84, 88]);
     ['#ffe14d', '#ffffff', '#ffb43d'].forEach(cc => puff(it.x, it.y, 1, cc, 12, 3.4, 0.22, 0.8, 3.2, 4));
     chestOpen(it); renderHud(); return;
   }
-  if ((it.k === 'hint' && S.hint >= bagMax()) || (it.k === 'retry' && S.retry >= bagMax())) { if (!it.told) { it.told = true; toast(S.mod === 'bare' ? '「맨몸 탐험의 해」라서 돋보기·네잎클로버를 들 수 없어요' : (it.k === 'hint' ? '돋보기' : '네잎클로버') + '는 ' + BAG_MAX + '개까지만 들 수 있어요. 쓰고 나서 다시 와요'); } return; }
+  if (it.k === 'hint' && S.hint >= bagMax()) { if (!it.told) { it.told = true; toast(S.mod === 'bare' ? '「맨몸 탐험의 해」라서 돋보기를 들 수 없어요' : '돋보기는 ' + BAG_MAX + '개까지만 들 수 있어요. 쓰고 나서 다시 와요'); } return; }
   if (it.k === 'heart') {
     if (S.hearts >= MAX_HEARTS) { if (!it.told) { it.told = true; toast('하트가 가득해요. 필요할 때 다시 와서 주워요'); } return; }
     S.hearts++; pop(it.x, it.y, '하트 +1', '#ff9aa8'); toast('하트를 하나 회복했어요');
@@ -3733,6 +3777,10 @@ function update(dt) {
   let len = Math.hypot(vx, vy), spd = SPEED;
   { const E = wxOn(); if (E && E.slow) spd *= E.slow; } /* 장맛비: 걸음이 느려진다 */
   if (S.mod === 'swift') spd *= 1.08;
+  if (S.skCd > 0) S.skCd -= dt; if (S.hideT > 0) S.hideT -= dt; if (S.eyeT > 0) S.eyeT -= dt;
+  if (S.sprintT > 0) { S.sprintT -= dt; spd *= 1.6; } /* 바람 말 질주 */
+  if (gearOf('shoes').allrun) spd *= gearOf('shoes').allrun; /* 상점 신발 */
+  if (S.chargeT > 0) { S.chargeT -= dt; R.animals.forEach(a => { if (!a.angry || a.mode === 'gone' || a.mode === 'dizzy' || S.chargeHit.indexOf(a) >= 0) return; if (a.boss && !S.onIsle) return; if (Math.hypot(a.x - S.x, a.y - S.y) < 60 + (a.boss ? a.cfg.body * 0.6 : 0)) { S.chargeHit.push(a); hitAnimal(a, S.dvx, S.dvy); if (a.hp > 0) hitAnimal(a, S.dvx, S.dvy); } }); } /* 엘크 돌진 */
   if (gearOf('shoes').run === S.zone && !IN_CAVE) spd *= 1.12; /* 그 기후 신발 */
   if (mountIs('horse')) spd *= 1.06; /* 아기 바람 말 */
   if (S.boostT > 0) { S.boostT -= dt; spd *= 1.2; if (S.boostT <= 0) toast('바람이 잦아들었어요. 다시 보통 걸음이에요'); } /* 연속 정답 3번부터: 잠깐 빨리 걷기 */
@@ -3787,6 +3835,7 @@ function update(dt) {
   if (R) for (const a of R.animals) {
     if (!a.angry || (a.cave && !IN_CAVE)) continue;
     const dx = S.x - a.x, dy = S.y - a.y, d = Math.hypot(dx, dy) || 1, dh = Math.hypot(a.x - a.hx, a.y - a.hy);
+    if (a.slowT > 0) a.slowT -= dt;
     if (a.boss) { if (bossStep(a, dt, dx, dy, d)) return; continue; }
     if (a.cool > 0) a.cool -= dt;
     if (a.mode === 'gone') { a.t -= dt; if (a.t <= 0) { a.mode = 'idle'; a.hp = a.hpMax; a.x = a.hx; a.y = a.hy; a.tx = a.hx; a.ty = a.hy; a.cool = 1; a.mv = false; } continue; }
@@ -3794,7 +3843,7 @@ function update(dt) {
     if (a.stun > 0) { a.stun -= dt; a.mv = false; a.tang = Math.atan2(dx, dy); continue; }
     if (a.mode === 'idle') {
       if (a.chief) { if (d < 230 && !S.toldHip) { S.toldHip = true; toast('물웅덩이의 「하마 대장」이에요! 건드리지 않으면 가만히 있어요. 물리치면 가끔 탈것 「아기 하마」를 떨어뜨려요(탐험을 끝까지 마쳐야 내 것)'); } }
-      else if (d < ANGRY_R * (mountIs('lion') ? 0.5 : 1) && a.cool <= 0 && S.inv <= 0) { a.mode = 'alert'; a.t = 0.85; a.mv = false; pop(a.x, a.y, '!', '#ff4a3d'); beep(880, 660, 0.18, 'square', 0.07); }
+      else if (d < ANGRY_R && a.cool <= 0 && S.inv <= 0 && !(S.hideT > 0)) { a.mode = 'alert'; a.t = 0.85; a.mv = false; pop(a.x, a.y, '!', '#ff4a3d'); beep(880, 660, 0.18, 'square', 0.07); }
     } else if (a.mode === 'alert') {
       a.tang = Math.atan2(dx, dy); a.mv = false; a.t -= dt;
       if (a.t <= 0) a.mode = 'chase';
@@ -3805,13 +3854,13 @@ function update(dt) {
         a.mode = 'wind'; a.t = WIND_T; a.mv = false;
         a.lx0 = a.x; a.ly0 = a.y; a.lang = Math.atan2(dx, dy); a.tang = a.lang; /* 이 순간의 캐릭터 쪽으로 돌진한다 */
         beep(330, 520, 0.25, 'square', 0.05);
-      } else { a.x += dx / d * APPROACH_SPD * dt; a.y += dy / d * APPROACH_SPD * dt; a.tang = Math.atan2(dx, dy); a.mv = true; }
+      } else { const sl = a.slowT > 0 ? 0.4 : 1; a.x += dx / d * APPROACH_SPD * sl * dt; a.y += dy / d * APPROACH_SPD * sl * dt; a.tang = Math.atan2(dx, dy); a.mv = true; }
     } else if (a.mode === 'wind') {
       a.t -= dt; a.mv = false;
       if (a.t <= 0) { a.mode = 'lunge'; a.t = LUNGE_T; a.lx0 = a.x; a.ly0 = a.y; }
     } else if (a.mode === 'lunge') {
       /* 돌진: 정해 둔 방향으로 곧게 달린다. 옆으로 피하면 빗나간다 */
-      const sp = LUNGE_LEN / LUNGE_T, nx = a.x + Math.sin(a.lang) * sp * dt, ny = a.y + Math.cos(a.lang) * sp * dt;
+      const sp = LUNGE_LEN / LUNGE_T * (a.slowT > 0 ? 0.5 : 1), nx = a.x + Math.sin(a.lang) * sp * dt, ny = a.y + Math.cos(a.lang) * sp * dt;
       if (walkable(nx, ny)) { a.x = nx; a.y = ny; }
       a.mv = true; a.t -= dt;
       if (d < 40 && S.inv <= 0 && (mountIs('hippo') || playerBlock())) { a.mode = 'back'; a.cool = 2.5; a.mv = false; if (mountIs('hippo')) { S.inv = invT(1.2); pop(S.x, S.y, '하마 가죽!', '#9fe8ff'); } }
@@ -4038,7 +4087,7 @@ function bossStep(a, dt, dx, dy, d) {
   if (a.mode === 'gone') return false;
   if (a.mode === 'dizzy') { a.mv = false; a.t -= dt; if (a.t <= 0) bossDown(a); return false; }
   if (a.cool > 0) a.cool -= dt;
-  const move = (vx, vy, sp) => { const nx = a.x + vx * sp * dt, ny = a.y + vy * sp * dt; if (inIsle(nx, ny, 0.86)) { a.x = nx; a.y = ny; return true; } return false; };
+  const move = (vx, vy, sp) => { if (a.slowT > 0) sp *= 0.45; const nx = a.x + vx * sp * dt, ny = a.y + vy * sp * dt; if (inIsle(nx, ny, 0.86)) { a.x = nx; a.y = ny; return true; } return false; };
   /* 캐릭터가 섬에 없으면 섬 한가운데로 돌아가 잠든다 */
   if (!BAR_OPEN || !S.onIsle) {
     a.lane.visible = false;
@@ -4164,6 +4213,7 @@ function bossDown(a) {
   ['#ffffff', '#d8dde3', '#ffe14d', '#ff9a3c'].forEach(cc => puff(a.x, a.y, 2, cc, 18, 6, 0.7, 1.3, 3.5, -0.5));
   pop(a.x, a.y, a.cfg.name + ' 퇴치!', '#8ff0ae'); fanfare(); R.shake = 0.5;
   S.bossBeat = true; musicStart(S.zone);
+  coinDrop(a.x, a.y, 150);
   bossLoot(a, a.x, a.y);
 }
 /* 열 문제를 다 풀면: 바닷속에서 모래사장이 솟아올라 섬과 육지를 잇는다 */
@@ -4325,9 +4375,10 @@ function defeat(a) {
   a.mode = 'gone'; a.t = S.mod === 'beast' ? 30 : RESPAWN; a.g.visible = false; a.ring.visible = false;
   ['#ffffff', '#d8dde3', '#c3c9d1'].forEach(cc => puff(a.x, a.y, 0.9, cc, 10, 3.6, 0.42, 0.9, 2.2, -0.5));
   beep(260, 70, 0.35, 'sawtooth', 0.06);
-  const r = Math.random(), kind = r < 0.4 ? 'heart' : r < 0.75 ? 'retry' : 'hint';
-  const ai = R.animals.indexOf(a), slot = S.items.filter(it => it.drop === ai && it.k === kind)[0];
+  const r = Math.random(), kind = r < 0.35 ? 'heart' : r < 0.6 ? 'hint' : null;
+  const ai = R.animals.indexOf(a), slot = kind && S.items.filter(it => it.drop === ai && it.k === kind)[0];
   if (slot) { slot.x = a.x; slot.y = a.y; slot.got = false; slot.told = false; }
+  coinDrop(a.x, a.y, a.chief ? 60 : COIN_U * Math.max(1, Math.round((a.hpMax || 3) / 2))); /* 사냥하면 코인 */
   pop(a.x, a.y, a.chief ? '하마 대장 퇴치!' : '퇴치!', '#8ff0ae');
   S.beat = (S.beat || 0) + 1;
   if (a.chief) {
@@ -4705,33 +4756,23 @@ function rewardDrop(m, n) {
   });
   return free.length;
 }
-/* 가방에 들 수 있는 돋보기·네잎클로버 수 (넘치면 시시해지니까) */
+/* 가방에 들 수 있는 돋보기 수 (넘치면 시시해지니까) */
 const BAG_MAX = 3;
-/* 대왕 전투 도구 (상자에서 나오고, 대왕과 싸울 때 저절로 쓰인다. 종류마다 둘까지)
-   방패: 대왕 공격을 한 번 막음 · 강타: 대왕을 때리는 다음 한 방이 3배 · 모래시계: 공략 덱 문제마다 5초 더 */
+/* (없앤) 대왕 전투 도구 — 2026-11-30 선생님: 저절로 쓰여서 별로 → 상자에서 안 나옴. 탈것 스킬로 바꿈. 아래는 예전 저장과 맞추려고만 남김 */
 const TOOLS = { shield: ['🛡️', '방패', '대왕 공격을 한 번 막아요'], smash: ['💥', '강타', '대왕을 때리는 다음 한 방이 2배'], glass: ['⏳', '모래시계', '공략 덱 문제마다 5초 더'] }, TOOL_MAX = 1; /* 종류마다 하나까지 (2026-11-30 너무 쉬워서) */
 function toolN(k) { return (S.tools && S.tools[k]) || 0; }
 function toolUse(k) { if (toolN(k) <= 0) return false; S.tools[k]--; renderHud(); return true; }
-/* 상자 열기: 하트가 모자라면 하트가 잘 나오고, 넉넉하면 대왕 전투 도구·돋보기·클로버. 그리고 가끔(30%) 꾸미기 조각이 덤으로 */
+/* 상자 열기: 코인이 쏟아지고, 하트가 모자라면 하트, 가끔 돋보기도 — 모두 땅에 떨어져 주워야 내 것 (2026-11-30) */
 function chestOpen(it) {
   S.chests = (S.chests || 0) + 1;
-  S.tools = S.tools || {};
-  const can = [];
-  if (S.hearts < MAX_HEARTS) can.push('heart', 'heart', 'heart');
-  Object.keys(TOOLS).forEach(k => { if (toolN(k) < TOOL_MAX) can.push(k); });
-  if (S.hint < bagMax()) can.push('hint');
-  if (S.retry < bagMax()) can.push('retry');
-  const k = can.length ? can[Math.floor(Math.random() * can.length)] : null;
-  const shard = !tutOn && (Math.random() < SHARD_RATE || !k) && shardGain();
-  const sh = shard ? ' + 🧩 꾸미기 조각(' + shardLeft() + '/' + SHARD_N + ')' : '';
-  if (k === 'heart') { S.hearts++; pop(it.x, it.y, '하트 +1', '#ff9aa8'); toast('보물상자! 하트를 하나 회복했어요' + sh); }
-  else if (k === 'hint') { S.hint++; pop(it.x, it.y, '돋보기 +1', '#a8dcff'); toast('보물상자! 돋보기 (' + S.hint + '/' + BAG_MAX + ')' + sh); }
-  else if (k === 'retry') { S.retry++; pop(it.x, it.y, '네잎클로버 +1', '#8ff0ae'); toast('보물상자! 네잎클로버 (' + S.retry + '/' + BAG_MAX + ')' + sh); }
-  else if (k) { S.tools[k] = toolN(k) + 1; const T = TOOLS[k]; pop(it.x, it.y, T[0] + ' ' + T[1] + '!', '#ffd86a'); toast('보물상자! 대왕 전투 도구 ' + T[0] + ' 「' + T[1] + '」 — ' + T[2] + sh, 4.5); }
-  else { pop(it.x, it.y, '🧩', '#b79cff'); toast(shard ? '보물상자! 🧩 꾸미기 조각(' + shardLeft() + '/' + SHARD_N + ') — 가방은 꽉 찼어요' : '보물상자를 열었지만 가방이 꽉 찼어요'); }
-  if (shard) pop(it.x, it.y - 30, '🧩 조각!', '#b79cff');
+  coinDrop(it.x, it.y, (3 + Math.floor(Math.random() * 3)) * COIN_U * (S.mod === 'treasure' ? 1.5 : 1));
+  const loose = k => { const s = S.items.filter(x => x.drop === 'loose' && x.k === k && x.got)[0]; if (!s) return; const an = Math.random() * 6.283; let x = it.x + Math.cos(an) * 40, y = it.y + Math.sin(an) * 40; if (!walkable(x, y)) { x = it.x; y = it.y; } s.x = x; s.y = y; s.got = false; s.told = false; };
+  if (S.hearts < MAX_HEARTS) loose('heart');
+  if (S.hint < bagMax() && Math.random() < 0.3) loose('hint');
+  toast('보물상자가 열렸어요! 쏟아진 코인을 주워요');
   modCheck();
-}/* ---------- 판의 바람: 판마다 하나씩 붙는 조건과 도전. 도전을 해내면 칭호(도감과 함께 서버에 'tt:키'로 저장) ----------
+}
+/* ---------- 판의 바람: 판마다 하나씩 붙는 조건과 도전. 도전을 해내면 칭호(도감과 함께 서버에 'tt:키'로 저장) ----------
    처음 하는 판(최고 점수 0)은 바람 없이. 바로 앞 판과 같은 바람은 안 나오고, 아직 못 얻은 칭호의 바람이 더 잘 나온다.
    win: 참이면 탐험을 끝냈을 때 판정, 아니면 하는 도중에 판정. prog: [지금, 목표] (화면 위 칸에 보임) */
 const MODS = {
@@ -4740,7 +4781,7 @@ const MODS = {
   combo: { ic: '🔥', name: '연속의 해', eff: '2연속 정답부터 바람을 타고 빨리 걸어요', goal: '6연속 한 번에 정답', title: '기후 박사', prog: () => [S.bestCombo || 0, 6] },
   treasure: { ic: '💎', name: '보물의 해', eff: '맞힐 때 나오는 보물상자가 하나씩 더', goal: '보물상자 8개 열기', title: '보물 사냥꾼', prog: () => [S.chests || 0, 8] },
   detective: { ic: '🔎', name: '탐정의 해', eff: '단서를 찾을 때마다 보물상자도 하나', goal: '단서 8개 찾기', title: '기후 탐정', prog: () => [S.clueN || 0, 8] },
-  bare: { ic: '🎒', name: '맨몸 탐험의 해', eff: '돋보기·네잎클로버를 들 수 없어요(상자는 하트만)', goal: '그대로 탐험 성공', title: '맨몸 탐험가', win: () => true },
+  bare: { ic: '🎒', name: '맨몸 탐험의 해', eff: '돋보기를 들 수 없어요', goal: '그대로 탐험 성공', title: '맨몸 탐험가', win: () => true },
   event: { ic: '❗', name: '사건 많은 해', eff: '이벤트가 더 자주, 다섯 번까지 와요', goal: '이벤트 문제 3개 맞히기', title: '해결사', prog: () => [S.evOk || 0, 3] },
   king: { ic: '👑', name: '대왕의 분노', eff: '대왕의 체력이 더 많아요', goal: '공략 덱 3문제를 모두 맞히고 대왕 물리치기', title: '대왕 공략가', win: () => S.bqGood === BQ_N },
   swift: { ic: '🏃', name: '바람의 해', eff: '걸음이 조금 빨라져요', goal: '20분 안에 탐험 성공', title: '바람처럼 빠른 탐험가', win: () => S.time < 1200 }
@@ -4789,14 +4830,13 @@ function renderTitles() {
 /* 다음 판에 노려 볼 것: [아이콘, 짧은 글] (2026-11-30 선생님: 줄바꿈이 보기 싫음 → 짧게, 왼쪽 정렬 목록으로) */
 function nextGoals() {
   const out = [];
-  { const n = shardLeft(); if (n >= SHARD_N) out.push(['🧩', '꾸미기 조각 ' + n + '개 · 아이템 고르기']); }
+  { const bal = coinBal(), c = LOOKS.map((l, i) => i).filter(i => !lookHave(i) && shopPrice(i) > 0).sort((a, b) => shopPrice(a) - shopPrice(b))[0]; if (c !== undefined) out.push(bal >= shopPrice(c) ? ['🛒', '「' + LOOKS[c].name + '」 살 수 있어요'] : ['🪙', '코인 ' + bal + ' / ' + shopPrice(c) + ' (' + LOOKS[c].name + ')']); }
   const zs = ZONES.map(z => [z, dexCount(z), z.quizzes.length]).filter(a => a[1] < a[2]).sort((a, b) => (a[2] - a[1]) - (b[2] - b[1]));
   if (zs[0]) out.push(['📖', zs[0][0].short + ' 카드 ' + zs[0][1] + '/' + zs[0][2]]);
   const sets = Object.keys(BOSS).map(k => [k, setOf(k).filter(lookHave).length]).filter(a => a[1] > 0 && a[1] < 5).sort((a, b) => b[1] - a[1]);
   if (sets[0]) out.push(['👑', BOSS[sets[0][0]].name + ' 세트 ' + sets[0][1] + '/5']);
   const tt = MOD_KEYS.filter(k => !titleHave(k));
   if (tt.length) { const k = tt[Math.floor(Math.random() * tt.length)]; out.push(['🏅', '칭호 「' + MODS[k].title + '」']); }
-  { const n = shardLeft(); if (n > 0 && n < SHARD_N) out.push(['🧩', '꾸미기 조각 ' + n + '/' + SHARD_N]); }
   if (save.best > 0) out.push(['🏆', '최고 기록 ' + save.best + '점 넘기']);
   return out.slice(0, 3);
 }
@@ -4877,7 +4917,7 @@ function answer(i) {
       q.reward = m.ev || first ? rewardDrop(m, S.mod === 'treasure' ? 2 : 1) : 0; if (m.ev) S.evOk = (S.evOk || 0) + 1; /* 한 번에 맞히면(이벤트는 맞히면) 보물상자 */
       if (S.combo >= 2) extra += ' 🔥 ' + S.combo + '연속 한 번에 정답!';
       if (S.combo >= comboRun()) { S.boostT = 25; extra += ' 바람을 타서 25초 동안 빨리 걸어요.'; }
-      if (S.combo === 5 || S.combo === 8) { const a = S.hint < bagMax(), b = S.retry < bagMax(); if (a) S.hint++; if (b) S.retry++; extra += a || b ? ' 보너스로 ' + (a && b ? '돋보기와 네잎클로버를 하나씩' : a ? '돋보기를 하나' : '네잎클로버를 하나') + ' 받았어요!' : ' (가방이 꽉 차서 보너스는 못 받았어요)'; }
+      if (S.combo === 5 || S.combo === 8) { q.reward += rewardDrop(m, 1); extra += ' 보너스 보물상자도 하나 더!'; }
       modCheck();
     }
     feedback((m.ev ? m.ev.ok + '\n' : F ? F[4] + '\n' : '') + (m.cave ? '정답이에요! 동굴 문제는 점수 대신 도감에 모여요' : m.ev ? '정답이에요! 이벤트 문제는 점수 대신 보물상자와 도감에 모여요' : '정답이에요! +' + (first ? '150점(한 번에 맞혀서 50점 더)' : '100점' + (m.hinted && !m.wrong ? '(돋보기를 써서 한 번에 맞힌 50점은 없어요)' : ''))) + '. ' + q.qz.explain + (q.qz.graph ? ' 다른 그래프는 ' + q.opts.filter(oo => !oo.ok).map(oo => oo.g.place + '(' + oo.name + ')').join(', ') + '의 그래프예요.' : '') + extra);
@@ -5375,29 +5415,59 @@ function lookBtn(i) {
   b.type = 'button'; b.className = 'look-it' + (on ? ' on' : '') + (have ? '' : ' lock') + (l.legend ? ' legend' : ''); b.disabled = !have; b.dataset.i = i;
   let ic; if (have) { ic = document.createElement('img'); ic.className = 'pic'; ic.alt = ''; picLater(ic, i); } else { ic = document.createElement('span'); ic.className = 'pic q'; ic.textContent = '?'; }
   const nm = document.createElement('b'); nm.textContent = l.name;
-  const buy = !have && !l.legend && !l.legacy && shardLeft() >= SHARD_N; /* 조각이 열 개 모이면 아직 없는 대왕 세트 아이템을 골라 얻는다 (숨은 보상은 안 됨) */
-  const sm2 = document.createElement('small'); sm2.textContent = SLOT_NAME[l.slot] + (have ? (on ? ' · 입는 중' : '') : buy ? ' · 🧩 조각 ' + SHARD_N + '개로 얻기' : ' · 아직 없음');
+  const price = shopPrice(i), buy = !have && price > 0, can = buy && coinBal() >= price; /* 상점에서 사는 것: 대왕 세트의 모자·옷·신발 + 상점 전용 */
+  const sm2 = document.createElement('small'); sm2.textContent = SLOT_NAME[l.slot] + (have ? (on ? ' · 입는 중' : '') : buy ? ' · 🪙 ' + price : l.legend ? ' · 숨은 보상' : ' · 대왕 드롭');
   const ab = document.createElement('small'); ab.className = 'ab'; ab.textContent = gearText(i);
   b.append(ic, nm, sm2); if (ab.textContent) b.append(ab);
-  if (GEAR[l.name]) b.title = GEAR[l.name].sp ? MOUNT_SP[GEAR[l.name].sp] : gearText(i, true);
+  if (GEAR[l.name]) b.title = gearText(i, true);
   if (have) b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); });
-  if (buy) { b.disabled = false; b.classList.add('buy'); b.addEventListener('click', () => {
-    if (!b.classList.contains('arm')) { [].forEach.call(document.querySelectorAll('.look-it.arm'), x => { x.classList.remove('arm'); x.querySelector('small').textContent = SLOT_NAME[LOOKS[+x.dataset.i].slot] + ' · 🧩 조각 ' + SHARD_N + '개로 얻기'; }); b.classList.add('arm'); sm2.textContent = '한 번 더 누르면 얻어요'; return; } /* 잘못 눌러 조각을 쓰지 않게 두 번 누르기 */
-    if (shardBuy(i)) { $('lookMsg').textContent = '🧩 조각 ' + SHARD_N + '개로 「' + l.name + '」' + josa(l.name, '을', '를') + ' 얻었어요! 바로 입었어요.'; } }); }
+  if (buy) { b.classList.add('buy'); if (!can) b.classList.add('poor'); b.disabled = false; b.addEventListener('click', () => {
+    if (!can) { $('lookMsg').querySelector('.gear-now b').textContent = '🪙 ' + (price - coinBal()) + ' 코인이 더 있어야 해요'; return; }
+    if (!b.classList.contains('arm')) { [].forEach.call(document.querySelectorAll('.look-it.arm'), x => { x.classList.remove('arm'); x.querySelector('small').textContent = SLOT_NAME[LOOKS[+x.dataset.i].slot] + ' · 🪙 ' + shopPrice(+x.dataset.i); }); b.classList.add('arm'); sm2.textContent = '한 번 더 누르면 사요'; return; } /* 잘못 눌러 사지 않게 두 번 누르기 */
+    shopBuy(i); }); }
   return b;
 }
-/* ---------- 꾸미기 조각: 보물상자에서 가끔 나온다. 열 개면 아직 없는 대왕 세트 아이템 하나를 골라 얻는다 ----------
-   도감과 함께 서버에 저장: 얻은 조각마다 'pc:번호', 쓴 열 개 묶음마다 'ps:번호' (번호는 겹치지 않게 아무거나). 남은 조각 = pc 수 − 10 × ps 수 */
-const SHARD_N = 10, SHARD_RATE = 0.3;
+/* ---------- 🪙 코인과 상점 (2026-11-30 선생님: 아이템은 돈으로, 모아서 상점에서 사기. 무기·탈것은 대왕 드롭만) ----------
+   코인은 상자·동물·대왕·문제에서 땅에 떨어지고, 주워야 내 것. 도감과 함께 서버에 저장(서버가 '글자:숫자' 열쇠만 받아서):
+   주운 코인 50개마다 'ka~ke:번호' 열쇠 하나(서버 저장 칸 8000자를 넘지 않게), 50개가 안 된 나머지는 이 기기에(climate-coinpend). 산 아이템마다 'bp:아이템번호'. 남은 코인 = 주운 코인 + 예전 조각×30 − 산 값. 값(SHOP_P)은 바꾸지 말 것(산 값 계산이 달라짐) */
+const COIN_U = 10, COIN_K = 50, COIN_P = ['ka', 'kb', 'kc', 'kd', 'ke'], COINPEND_KEY = 'climate-coinpend';
+let coinPend = 0; try { coinPend = Math.max(0, parseInt(localStorage.getItem(COINPEND_KEY) || '0', 10) || 0); } catch (e) { coinPend = 0; }
+const SHOP_P = { hat: 150, shoes: 150, outfit: { 0.05: 120, 0.08: 160, 0.1: 200, 0.12: 250, 0.15: 300 } };
+const SHOP_ONLY = { '탐험대 제복': 500, '별빛 망토': 900, '구름 운동화': 600, '황금 장화': 1000 };
+function shopPrice(i) {
+  const l = LOOKS[i]; if (!l || l.legend || l.legacy) return 0;
+  if (l.shop) return SHOP_ONLY[l.name] || 0;
+  if (l.slot === 'hat' || l.slot === 'shoes') return SHOP_P[l.slot];
+  if (l.slot === 'outfit') { const d = (GEAR[l.name] || {}).def; return SHOP_P.outfit[d] || 200; }
+  return 0; /* 무기·탈것은 못 산다 */
+}
 function shardKeys(p) { return dexHave.filter(k => k.indexOf(p + ':') === 0); }
-function shardLeft() { return shardKeys('pc').length - SHARD_N * shardKeys('ps').length; }
-function shardKeyNew(p) { for (let t = 0; t < 2000; t++) { const k = p + ':' + Math.floor(Math.random() * 1000); if (dexHave.indexOf(k) < 0) return k; } return null; }
-function shardGain() { const k = shardKeyNew('pc'); if (!k) return false; dexAdd(k); S.shards = (S.shards || 0) + 1; return true; }
-function shardBuy(i) {
-  if (shardLeft() < SHARD_N || lookHave(i) || LOOKS[i].legend || LOOKS[i].legacy) return false;
-  const k = shardKeyNew('ps'); if (!k) return false;
-  dexAdd(k); LOOK[LOOKS[i].slot] = i; lookGain(i); lookSave(); applyLook(); renderLook(); renderDex(); fanfare();
+function coinBal() {
+  let earned = 0, spent = 0;
+  dexHave.forEach(k => { if (/^k[a-e]:/.test(k)) earned += COIN_K; else if (k.indexOf('bp:') === 0) spent += shopPrice(+k.slice(3)); });
+  const shard = Math.max(0, shardKeys('pc').length - 10 * shardKeys('ps').length) * 30; /* 예전 꾸미기 조각은 코인으로 바꿔 준다 */
+  return earned + coinPend + shard - spent;
+}
+function coinKeyNew() { for (let t = 0; t < 4000; t++) { const k = COIN_P[Math.floor(Math.random() * COIN_P.length)] + ':' + Math.floor(Math.random() * 1000); if (dexHave.indexOf(k) < 0) return k; } return null; }
+function coinGain(v) { v = Math.round(v / COIN_U) * COIN_U; coinPend += v; while (coinPend >= COIN_K) { const k = coinKeyNew(); if (!k) break; dexAdd(k); coinPend -= COIN_K; } try { localStorage.setItem(COINPEND_KEY, String(coinPend)); } catch (e) { /* 무시 */ } S.coinsRun = (S.coinsRun || 0) + v; }
+function shopBuy(i) {
+  const p = shopPrice(i); if (!p || lookHave(i) || coinBal() < p) return false;
+  dexAdd('bp:' + i); LOOK[LOOKS[i].slot] = i; lookGain(i); lookSave(); applyLook(); renderLook(); renderDex(); renderHud(); fanfare();
+  const el = $('lookMsg').querySelector('.gear-now b'); if (el) el.textContent = '🛒 「' + LOOKS[i].name + '」' + josa(LOOKS[i].name, '을', '를') + ' 샀어요! 바로 입었어요';
   return true;
+}
+/* 코인을 땅에 흩뿌린다 (주워야 내 것) */
+function coinDrop(x, y, total) {
+  let left = Math.round(total / COIN_U) * COIN_U; if (left <= 0) return;
+  const free = S.items.filter(it => it.k === 'coin' && it.got), n = Math.min(free.length, Math.max(1, Math.min(6, left / COIN_U)));
+  if (!n) { coinGain(left); return; }
+  for (let j = 0; j < n; j++) {
+    const it = free[j], v = j === n - 1 ? left : Math.max(COIN_U, Math.round(left / (n - j) / COIN_U) * COIN_U); left -= v;
+    const an = Math.random() * 6.283, r = 26 + Math.random() * 40; let px = x + Math.cos(an) * r, py = y + Math.sin(an) * r;
+    if (!walkable(px, py)) { px = x; py = y; }
+    it.x = px; it.y = py; it.v = v; it.got = false; it.told = false;
+  }
+  puff(x, y, 1, '#ffd86a', 10, 3, 0.18, 0.7, 3, 5);
 }
 /* ---------- 아이템 능력 (2026-11-30 선생님: 무기는 공격력을 차등, 모자는 그 기후 날씨 사건 막기, 옷은 방어력, 탈것은 특수 능력) ----------
    입고 있는 것만 힘을 낸다. 이름으로 찾는다(번호는 서버 저장용이라 그대로 둠).
@@ -5412,17 +5482,42 @@ const GEAR = {
   '덩굴 옷': { def: 0.1 }, '장마 비옷': { def: 0.1 }, '콘도르 날개 옷': { def: 0.1 }, '가문비 털옷': { def: 0.12 }, '얼음 갑옷': { def: 0.15 },
   '이끼 장화': { run: 'af' }, '불꽃 신발': { run: 'aw' }, '모래 샌들': { run: 'bw' }, '바람 장화': { run: 'bs' }, '올리브 샌들': { run: 'cs' },
   '안개 신발': { run: 'cb' }, '빗물 장화': { run: 'cm' }, '눈 장화': { run: 'd' }, '얼음 신발': { run: 'e' }, '깃털 신발': { run: 'h' },
-  '아기 덩굴 골렘': { sp: 'golem' }, '아기 들불 사자': { sp: 'lion' }, '아기 모래 전갈': { sp: 'scorp' }, '아기 바람 말': { sp: 'horse' }, '아기 올리브 거북': { sp: 'turtle' },
-  '아기 안개 유령': { sp: 'ghost' }, '아기 장마 이무기': { sp: 'imugi' }, '아기 가문비 엘크': { sp: 'elk' }, '아기 빙하 거인': { sp: 'giant' }, '아기 콘도르': { sp: 'condor' }, '아기 하마': { sp: 'hippo' }
+  '아기 덩굴 골렘': { sk: 'golem' }, '아기 들불 사자': { sk: 'lion' }, '아기 모래 전갈': { sk: 'scorp' }, '아기 바람 말': { sk: 'horse' }, '아기 올리브 거북': { sk: 'turtle' },
+  '아기 안개 유령': { sk: 'ghost' }, '아기 장마 이무기': { sk: 'imugi' }, '아기 가문비 엘크': { sk: 'elk' }, '아기 빙하 거인': { sk: 'giant' }, '아기 콘도르': { sk: 'condor' }, '아기 하마': { sk: 'hippo' },
+  '탐험대 제복': { def: 0.12 }, '별빛 망토': { def: 0.18 }, '구름 운동화': { allrun: 1.08 }, '황금 장화': { allrun: 1.12 }
 };
-const MOUNT_SP = {
-  golem: '덩굴 치유: 하트가 모자라면 70초마다 하나씩 차올라요', lion: '사자의 위엄: 화난 동물이 절반 거리에서야 알아채요', scorp: '땅 울림: 가까이 있는 문제 자리가 작은 지도에 깜빡여요',
-  horse: '바람 걸음: 어디서나 걸음이 조금 빨라요', turtle: '느긋한 몸: 체온이 천천히 변해요', ghost: '유령 몸: 다친 뒤 무적 시간이 두 배', imugi: '비구름 소식: 이벤트가 자주 오고 빛기둥이 오래 남아요',
-  elk: '뿔 휘두르기: 공격이 닿는 거리가 넓어요', giant: '얼음 갑옷: 대왕의 섬에 들어서면 방패가 하나 생겨요(한 판 한 번)', condor: '하늘 눈: 아직 안 연 빛나는 곳이 작은 지도에 모두 보여요', hippo: '하마 가죽: 화난 동물에게 받혀도 안 다쳐요'
+/* 탈것 스킬: 누르면 쓰고(스킬 단추·E 키), 다시 차오를 때까지 기다린다 (2026-11-30 선생님: 가만히 붙는 능력은 갖고 싶지 않음 → 쓰는 스킬로) */
+const SKILLS = {
+  lion: ['🦁', '포효', 20, '둘레 동물을 3초 기절시켜요'], horse: ['🐎', '질주', 18, '5초 동안 아주 빨리 달려요'], turtle: ['🐢', '등껍질', 22, '3초 동안 다치지 않아요'],
+  elk: ['🦌', '돌진', 14, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🐉', '물줄기', 14, '앞쪽을 길게 공격해요'], giant: ['🧊', '얼음 땅', 22, '둘레의 적이 4초 동안 느려져요'],
+  golem: ['🌿', '덩굴 묶기', 18, '가까운 적 하나를 4초 묶어요'], ghost: ['👻', '안개 숨기', 25, '5초 동안 동물이 나를 못 봐요'], scorp: ['🦂', '땅속 이동', 10, '보는 방향으로 순간이동해요'],
+  condor: ['🦅', '하늘 눈', 30, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['🦛', '몸통 박치기', 15, '둘레의 적을 크게 밀쳐 내요']
 };
 function gearOf(slot) { const i = LOOK[slot]; return i >= 0 && lookHave(i) ? GEAR[LOOKS[i].name] || {} : {}; }
 function gearAtk(a) { let m = gearOf('weapon').atk || 1; if (a.boss && LOOK.weapon >= 0 && LOOKS[LOOK.weapon].from === a.kind) m *= 1.15; return m; }
-function mountIs(k) { return gearOf('mount').sp === k; }
+function mountIs(k) { return gearOf('mount').sp === k; } /* (예전 가만히 붙는 능력 — 지금은 쓰지 않음) */
+function skillKey() { return gearOf('mount').sk || null; }
+function foes(r) { return R.animals.filter(a => a.angry && a.mode !== 'gone' && a.mode !== 'dizzy' && (!a.boss || (S.onIsle && a.mode !== 'hide' && a.mode !== 'sleep')) && (!a.cave || IN_CAVE) && Math.hypot(a.x - S.x, a.y - S.y) - (a.boss ? a.cfg.body * 0.6 : 0) < r); }
+function trySkill() {
+  const k = skillKey(); if (!k || S.state !== 'play' || S.pend || !R) return;
+  if (S.skCd > 0) { toast(SKILLS[k][0] + ' ' + SKILLS[k][1] + ': ' + Math.ceil(S.skCd) + '초 뒤에 다시 쓸 수 있어요', 1.6); return; }
+  S.skCd = SKILLS[k][2]; const fx = Math.sin(S.ang), fy = Math.cos(S.ang);
+  pop(S.x, S.y - 10, SKILLS[k][0] + ' ' + SKILLS[k][1] + '!', '#ffe14d'); beep(500, 1100, 0.25, 'triangle', 0.08);
+  if (k === 'lion') { foes(260).forEach(a => { if (a.boss) { a.mode = 'dazed'; a.t = 1.5; a.mv = false; } else { a.stun = 3; a.mode = a.mode === 'lunge' || a.mode === 'wind' ? 'chase' : a.mode; } pop(a.x, a.y, '깨갱!', '#ffe14d'); }); R.shake = 0.3; puff(S.x, S.y, 1, '#ffb347', 20, 6, 0.3, 0.6, 1, 0); }
+  else if (k === 'horse') S.sprintT = 5;
+  else if (k === 'turtle') { S.inv = Math.max(S.inv, 3); puff(S.x, S.y, 1, '#8aa05a', 14, 2.4, 0.25, 0.8, 1.5, 2); }
+  else if (k === 'elk') { S.dashT = 0.3; S.dvx = fx; S.dvy = fy; S.chargeT = 0.35; S.chargeHit = []; }
+  else if (k === 'imugi') { const L = 300; foes(L + 60).forEach(a => { const rx = a.x - S.x, ry = a.y - S.y, al = rx * fx + ry * fy, sd = Math.abs(rx * fy - ry * fx); if (al > -20 && al < L && sd < 55 + (a.boss ? a.cfg.body * 0.5 : 0)) { hitAnimal(a, fx, fy); if (a.hp > 0) hitAnimal(a, fx, fy); } }); for (let j = 1; j <= 10; j++) puff(S.x + fx * j * 30, S.y + fy * j * 30, 0.6, j % 2 ? '#5fb8ff' : '#bfe6ff', 4, 2, 0.2, 0.5, 1.5, 3); }
+  else if (k === 'giant') { foes(300).forEach(a => { a.slowT = 4; pop(a.x, a.y, '꽁꽁', '#bfe6fa'); }); for (let j = 0; j < 16; j++) { const an = j / 16 * 6.283; puff(S.x + Math.cos(an) * 160, S.y + Math.sin(an) * 160, 0.2, '#bfe6fa', 3, 1.2, 0.3, 0.8, 0.8, 0); } }
+  else if (k === 'golem') { const fs2 = foes(300).sort((a, b) => Math.hypot(a.x - S.x, a.y - S.y) - Math.hypot(b.x - S.x, b.y - S.y)), a = fs2[0]; if (a) { if (a.boss) { a.mode = 'dazed'; a.t = 2; a.mv = false; } else { a.stun = 4; a.mode = a.mode === 'lunge' || a.mode === 'wind' ? 'chase' : a.mode; } pop(a.x, a.y, '덩굴!', '#8ff0ae'); puff(a.x, a.y, 0.5, '#3f9a4d', 16, 2, 0.3, 0.8, 1.5, 1); } else toast('가까이에 묶을 적이 없어요', 1.6); }
+  else if (k === 'ghost') { S.hideT = 5; R.animals.forEach(a => { if (a.angry && !a.boss && (a.mode === 'chase' || a.mode === 'alert')) { a.mode = 'back'; a.cool = 2; } }); puff(S.x, S.y, 1, '#dfe6ee', 20, 2.5, 0.4, 1, 1, 0); }
+  else if (k === 'scorp') { let x = S.x, y = S.y; for (let d = 12; d <= 240; d += 12) { const nx = S.x + fx * d, ny = S.y + fy * d; if (!walkable(nx, ny)) break; x = nx; y = ny; } puff(S.x, S.y, 0.3, '#e8cf94', 16, 3, 0.3, 0.6, 2, 3); S.x = x; S.y = y; S.inv = Math.max(S.inv, 0.5); puff(S.x, S.y, 0.3, '#e8cf94', 16, 3, 0.3, 0.6, 2, 3); }
+  else if (k === 'condor') S.eyeT = 10;
+  else if (k === 'hippo') { foes(210).forEach(a => { const dx = a.x - S.x, dy = a.y - S.y, d = Math.hypot(dx, dy) || 1; if (!a.boss) { const nx = a.x + dx / d * 150, ny = a.y + dy / d * 150; if (walkable(nx, ny)) { a.x = nx; a.y = ny; } a.stun = 1; } hitAnimal(a, dx / d, dy / d); }); R.shake = 0.4; puff(S.x, S.y, 0.4, '#9cc7f7', 20, 5, 0.3, 0.6, 1.5, 2); }
+  renderHud();
+}
+function skBtn() { const d = dashBtn(); return [d[0] - d[2] * 2.1, d[1] + d[2] * 0.35, d[2] * 0.72]; } /* 공격 단추 왼쪽 */
+
 function hatGuard(z) { return gearOf('hat').wx === z; }
 function invT(t) { return mountIs('ghost') ? t * 2 : t; }
 /* 옷: 다칠 때 확률로 막는다 (막으면 참) */
@@ -5434,24 +5529,25 @@ function gearText(i, long) {
   if (g.cave) return '동굴 낙석·불똥 막기';
   if (g.def) return '방어 ' + Math.round(g.def * 100) + '%';
   if (g.run) return ZK[g.run].short + '에서 빨리 걷기';
-  if (g.sp) return MOUNT_SP[g.sp].split(':')[0];
+  if (g.sk) return SKILLS[g.sk][0] + ' ' + SKILLS[g.sk][1] + (long ? ': ' + SKILLS[g.sk][3] : '');
+  if (g.allrun) return '어디서나 빨리 걷기' + (long ? ' ×' + g.allrun : '');
   return '';
 }
 function gearSummary() {
   const out = [];
-  SLOTS.forEach(sl => { const i = LOOK[sl]; if (i < 0 || !lookHave(i)) return; const g = GEAR[LOOKS[i].name]; if (!g) return; out.push([SLOT_ICON[sl] + ' ' + gearText(i), g.sp ? MOUNT_SP[g.sp] : gearText(i, true)]); }); /* [짧은 글, 자세한 글] */
+  SLOTS.forEach(sl => { const i = LOOK[sl]; if (i < 0 || !lookHave(i)) return; const g = GEAR[LOOKS[i].name]; if (!g) return; out.push([SLOT_ICON[sl] + ' ' + gearText(i), gearText(i, true)]); }); /* [짧은 글, 자세한 글] */
   return out;
 }
 function renderLook() {
   const g = $('lookGrid'), top = g.scrollTop; g.innerHTML = '';
-  { const n = shardLeft(), d = document.createElement('div'); d.className = 'shard-bar' + (n >= SHARD_N ? ' full' : '');
-    d.innerHTML = '<b></b><span class="sb"><i></i></span><small></small>';
-    d.querySelector('b').textContent = '🧩 꾸미기 조각 ' + n + ' / ' + SHARD_N;
-    d.querySelector('i').style.width = Math.min(100, n / SHARD_N * 100) + '%';
-    d.querySelector('small').textContent = n >= SHARD_N ? '🧩 표시 아이템을 두 번 누르면 얻어요' : '보물상자에서 가끔 · ' + SHARD_N + '개면 아이템 하나 고르기';
+  { const d = document.createElement('div'); d.className = 'shard-bar coin-bar';
+    d.innerHTML = '<b></b><small></small>';
+    d.querySelector('b').textContent = '🪙 코인 ' + coinBal();
+    d.querySelector('small').textContent = '모자·옷·신발은 코인으로 사요 · 무기·탈것은 대왕을 물리쳐야 나와요';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
   ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(ZK[z].name + ' · ' + BOSS[z].name + ' 세트 ' + n + '/5' + (n === 5 ? ' ★ 완성' : ''), ids, n === 5); });
+  sec('🛒 상점 전용 — 코인으로만 살 수 있어요', LOOKS.map((l, i) => i).filter(i => LOOKS[i].shop), false);
   sec('✨ 숨은 보상 — 동굴 괴물과 사바나의 하마 대장이 가끔만 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
   g.scrollTop = top;
   { /* 설명은 짧게: 지금 입은 것의 능력만 칩으로 (2026-11-30 선생님: 구구절절함) */
@@ -5715,7 +5811,7 @@ function saveRun() {
       time: Math.round(S.time), wrong: S.wrong, faint: S.faint, duds: S.duds || 0, hurt: S.hurt || 0, temp: Math.round(S.temp),
       m: S.markers.map(m => [m.quiz ? 1 : 0, m.opened ? 1 : 0, m.solved ? 1 : 0, m.seen ? 1 : 0, m.wrong, m.hinted ? 1 : 0, m.qi, m.mini ? 1 : 0]),
       it: S.items.slice(0, ITEM_POS.length).map(it => it.got ? 1 : 0),
-      cl: S.clues || {}, cn: S.clueN || 0, co: S.combo || 0, bc: S.bestCombo || 0, ch: S.chests || 0, en: S.evN || 0, nd: S.newDex || 0, md: S.mod || '', mg: S.modGot || 0, bt: S.beat || 0, eo: S.evOk || 0, bq: S.bqGood, tl: S.tools || {}, sd: S.shards || 0
+      cl: S.clues || {}, cn: S.clueN || 0, co: S.combo || 0, bc: S.bestCombo || 0, ch: S.chests || 0, en: S.evN || 0, nd: S.newDex || 0, md: S.mod || '', mg: S.modGot || 0, bt: S.beat || 0, eo: S.evOk || 0, bq: S.bqGood, cr: S.coinsRun || 0
     }));
   } catch (e) { /* 저장소를 쓸 수 없으면 저장 없이 진행 */ }
 }
@@ -5791,7 +5887,7 @@ function startGame(run, tut) {
   S.pops = []; S.q = null; S.zonePend = null; stopMoving();
   S.dashT = 0; S.dashCd = 0; S.atkCd = 0; S.atkT = 0; S.beat = 0; S.toldBeat = false; S.toldDodge = false; S.toldHip = false; S.hipRoll = false; S.minis = 0; MS = null; $('mini').hidden = true; S.pend = null; S.stepT = 0;
   S.temp = 50; S.tempGrace = 0; S.told = {}; S.warnH = false; S.warnC = false;
-  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toastQ = []; S.evOk = 0; S.tools = {}; S.shards = 0; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
+  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toastQ = []; S.evOk = 0; S.tools = {}; S.coinsRun = 0; S.skCd = 0; S.sprintT = 0; S.hideT = 0; S.eyeT = 0; S.chargeT = 0; S.chargeHit = []; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
   BAR_RISE = 0; BAR_OPEN = false; S.barStarted = false; S.onIsle = false; S.bossBeat = false; S.winT = 0; S.toldBoss = false;
   S.wx = null; S.wxNext = 30 + Math.random() * 20;
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
@@ -5802,7 +5898,7 @@ function startGame(run, tut) {
     S.x = clamp(run.x, 50, WW - 50); S.y = clamp(run.y, 60, WH - 50);
     S.hearts = clamp(run.hearts | 0, 1, MAX_HEARTS); S.retry = run.retry | 0; S.hint = run.hint | 0; S.score = run.score | 0;
     S.time = +run.time || 0; S.wrong = run.wrong | 0; S.faint = run.faint | 0; S.duds = run.duds | 0; S.hurt = run.hurt | 0; S.temp = run.temp >= 1 && run.temp <= 99 ? +run.temp : 50;
-    S.clues = run.cl && typeof run.cl === 'object' ? run.cl : {}; S.clueN = run.cn | 0; S.combo = run.co | 0; S.bestCombo = run.bc | 0; S.chests = run.ch | 0; S.evN = run.en | 0; S.newDex = run.nd | 0; S.beat = run.bt | 0; S.evOk = run.eo | 0; S.tools = {}; if (run.tl && typeof run.tl === 'object') Object.keys(TOOLS).forEach(k => { S.tools[k] = clamp(run.tl[k] | 0, 0, TOOL_MAX); }); S.shards = run.sd | 0; S.bqGood = typeof run.bq === 'number' ? run.bq : -1;
+    S.clues = run.cl && typeof run.cl === 'object' ? run.cl : {}; S.clueN = run.cn | 0; S.combo = run.co | 0; S.bestCombo = run.bc | 0; S.chests = run.ch | 0; S.evN = run.en | 0; S.newDex = run.nd | 0; S.beat = run.bt | 0; S.evOk = run.eo | 0; S.tools = {}; S.coinsRun = run.cr | 0; S.bqGood = typeof run.bq === 'number' ? run.bq : -1;
     if (run.md && MODS[run.md]) { S.mod = run.md; S.modGot = run.mg | 0; }
     S.markers.forEach((m, i) => { const a = run.m[i]; m.quiz = !!a[0]; m.opened = !!a[1]; m.solved = !!a[2]; m.seen = !!a[3]; m.wrong = a[4] | 0; m.hinted = !!a[5]; if (a[6] >= 0 && a[6] < m.z.quizzes.length) m.qi = a[6] | 0; if (a[7] !== undefined) m.mini = !!a[7]; m.popped = m.solved; });
     ZONES.forEach(z => { let ci = 0; S.markers.filter(m => m.z === z).forEach(m => { m.ci = m.quiz ? -1 : ci++; }); });
@@ -5854,7 +5950,7 @@ function winGame() {
     const M = MODS[S.mod], box = $('winRun'); box.innerHTML = '';
     const h = document.createElement('h4'); h.textContent = '이번 판 돌아보기'; box.appendChild(h);
     const ch = document.createElement('div'); ch.className = 'chips';
-    [['📖 새로 모은 문제', S.newDex || 0], ['💎 보물상자', S.chests || 0], ['🔎 단서', S.clueN || 0], ['❗ 이벤트 해결', (S.evOk || 0) + '/' + (S.evN || 0)], ['🔥 최고 연속', S.bestCombo || 0], ['🐾 퇴치', S.beat || 0], ['🧩 꾸미기 조각', '+' + (S.shards || 0) + ' (모은 것 ' + shardLeft() + '/' + SHARD_N + ')']]
+    [['📖 새로 모은 문제', S.newDex || 0], ['💎 보물상자', S.chests || 0], ['🔎 단서', S.clueN || 0], ['❗ 이벤트 해결', (S.evOk || 0) + '/' + (S.evN || 0)], ['🔥 최고 연속', S.bestCombo || 0], ['🐾 퇴치', S.beat || 0], ['🪙 코인', '+' + (S.coinsRun || 0)]]
       .forEach(a => { const s = document.createElement('span'); s.textContent = a[0] + ' ' + a[1]; ch.appendChild(s); });
     box.appendChild(ch);
     if (M) { const p = document.createElement('p'); p.style.margin = '0';
@@ -5932,6 +6028,7 @@ window.addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
   if (k && S.state === 'play') { e.preventDefault(); keys[k] = true; }
   if (e.code === 'Space' && S.state === 'play') { e.preventDefault(); if (!e.repeat) tryAttack(); }
+  if (e.code === 'KeyE' && S.state === 'play' && !e.repeat) trySkill();
 });
 window.addEventListener('keyup', e => {
   if (S.state === 'mini') miniKey(e.code, true); const k = KEYMAP[e.code]; if (k) keys[k] = false; });
@@ -5942,6 +6039,7 @@ stageBox.addEventListener('pointerdown', e => {
   e.preventDefault();
   const p = ptr(e), db = dashBtn();
   if (Math.hypot(p[0] - db[0], p[1] - db[1]) < db[2] + (COARSE ? 18 : 8)) { tryAttack(); return; }
+  if (skillKey()) { const sb = skBtn(); if (Math.hypot(p[0] - sb[0], p[1] - sb[1]) < sb[2] + (COARSE ? 14 : 6)) { trySkill(); return; } }
   if (joy.on) return; /* 이미 한 손가락이 조이스틱을 잡고 있다 */
   joy.on = true; joy.id = e.pointerId; joy.ox = p[0]; joy.oy = p[1]; joy.dx = 0; joy.dy = 0;
   try { stageBox.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
@@ -6087,7 +6185,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-106';
+const VERSION = '2026-11-30-107';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
@@ -6218,7 +6316,7 @@ function tutGo(n) {
   else if (n === 1) { tutMove = 0; tutPx = S.x; tutPy = S.y; tutSay('움직여 보세요', COARSE ? '화면 아무 데나 누른 채, 가고 싶은 쪽으로 끌어요. 손가락을 떼면 멈춰요.' : '방향키 ↑ ↓ ← → (또는 W A S D)를 눌러 걸어 봐요.'); }
   else if (n === 2) { tutTarget = tutGlow; tutSay('빛나는 곳을 찾아가요', '하늘색 화살표를 따라가서, 노랗게 빛나는 바위에 닿아 봐요.'); }
   else if (n === 3) tutQuiz();
-  else if (n === 4) tutCard('하트와 도구', '<p><b>하트</b>: 문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 잃으면 베이스캠프에서 다시 출발해요(푼 문제는 그대로).</p><p><b>한 번 더</b>: 있으면 틀려도 하트 대신 이것이 사라져요.</p><p><b>돋보기</b>: 문제에서 틀린 보기 하나를 지워 줘요.</p><p class="tut-keys">한 번 더와 돋보기는 화난 동물을 물리치면 떨어져요.</p>', '다음', () => tutRectOf(['hHearts', 'hRetry', 'hHint']));
+  else if (n === 4) tutCard('하트·코인·돋보기', '<p><b>하트</b>: 문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 잃으면 베이스캠프에서 다시 출발해요(푼 문제는 그대로).</p><p><b>🪙 코인</b>: 보물상자·맹수·대왕에게서 떨어져요. 주워 모아 상점에서 모자·옷·신발을 사요.</p><p><b>돋보기</b>: 문제에서 틀린 보기 하나를 지워 줘요.</p>', '다음', () => tutRectOf(['hHearts', 'hCoinBox', 'hHint']));
   else if (n === 5) tutCard('체온', '<p>이 막대가 <b>체온</b>이에요. 더운 기후에서는 오른쪽(빨강)으로, 추운 기후에서는 왼쪽(파랑)으로 움직여요.</p><p>끝까지 가면 하트를 잃어요. 더우면 <b>물가</b>에서 식히고, 추우면 <b>모닥불</b> 곁에서 녹여요.</p>', '다음', () => tutRectOf(['hTemp']));
   else if (n === 6) { tutHits = 0; tutAtkPrev = S.atkT; tutDummy.g.visible = true; tutTarget = tutDummy; puff(tutDummy.x, tutDummy.y, 1, '#ffffff', 12, 3, 0.3, 0.7, 2.5, 1); tutSay('허수아비를 세 번 때려 보세요', '화살표를 따라 허수아비 앞으로 가서 ' + (COARSE ? '오른쪽 아래의 "공격" 단추를 눌러요.' : '스페이스(또는 오른쪽 아래의 "공격" 단추)를 눌러요.')); }
   else if (n === 7) tutCard('작은 지도 읽는 법', TUT_LEGEND + '<p class="tut-keys">아직 찾지 못한 문제, 물가·모닥불, 동물은 표시되지 않아요. 직접 돌아다니며 찾아야 해요.</p>', '다음', () => tutCv(VW - MINI_W - 18, VH - MINI_H - 18, MINI_W + 12, MINI_H + 12));
@@ -6247,7 +6345,7 @@ function tutTick() {
     if (fresh) {
       if (Math.hypot(tutDummy.x - S.x, tutDummy.y - S.y) < 120) {
         tutHits++; tutHitT = S.clock; pop(tutDummy.x, tutDummy.y, '퍽!', '#ffe14d'); puff(tutDummy.x, tutDummy.y, 1.4, '#ffe14d', 8, 3, 0.16, 0.4, 2, 3); beep(160, 70, 0.14, 'square', 0.12);
-        if (tutHits >= 3) { tutTarget = null; pop(tutDummy.x, tutDummy.y, '퇴치!', '#8ff0ae'); ['#ffffff', '#d8dde3'].forEach(c => puff(tutDummy.x, tutDummy.y, 0.9, c, 10, 3.6, 0.42, 0.9, 2.2, -0.5)); tutDummy.g.visible = false; ok('멋져요!', '화난 동물도 이렇게 물리쳐요. 물리치면 하트·네잎클로버·돋보기 가운데 하나를 떨어뜨려요.'); tutHold = 2.2; }
+        if (tutHits >= 3) { tutTarget = null; pop(tutDummy.x, tutDummy.y, '퇴치!', '#8ff0ae'); ['#ffffff', '#d8dde3'].forEach(c => puff(tutDummy.x, tutDummy.y, 0.9, c, 10, 3.6, 0.42, 0.9, 2.2, -0.5)); tutDummy.g.visible = false; ok('멋져요!', '화난 동물도 이렇게 물리쳐요. 물리치면 코인을 떨어뜨리고, 가끔 하트·돋보기도 떨어뜨려요.'); tutHold = 2.2; }
         else tutSay('허수아비를 세 번 때려 보세요', tutHits + ' / 3 — 잘하고 있어요! 한 번 더!');
       } else tutSay('허수아비를 세 번 때려 보세요', '너무 멀어요. 화살표를 따라 허수아비 바로 앞까지 가서 눌러요.');
     }
