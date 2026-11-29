@@ -33,6 +33,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+body, button, .panel, .look-it, .run-box, .titles { word-break: keep-all; overflow-wrap: break-word; } /* 한국어 낱말이 중간에서 끊기지 않게 (2026-11-30 휴대폰에서 보기 싫다고 하심) */
 [hidden] { display: none !important; }
 html { background: var(--bg); }
 body {
@@ -140,6 +141,11 @@ p { margin: 0; }
 .shard-bar small { color: var(--muted); }
 .shard-bar.full { border-color: #ffd86a; background: rgba(255, 216, 106, .12); }
 .look-it small.ab { color: #ffd86a; font-size: 11px; line-height: 1.25; }
+/* 휴대폰처럼 좁은 칸에서도 아이템 칸이 서로 겹치지 않게: 그림은 칸 너비에 맞추고, 한 줄에 들어가는 만큼만 (2026-11-30) */
+.look-row { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; }
+.look-it { min-width: 0; overflow: hidden; }
+.look-it .pic, .me-col .look-it .pic { width: 100%; max-width: 76px; height: auto; aspect-ratio: 1; }
+.look-it b, .look-it small { max-width: 100%; }
 .look-it.lock small.ab { color: rgba(255, 216, 106, .55); }
 .look-it.buy.arm { border-color: #ffd86a; box-shadow: 0 0 0 3px rgba(255, 216, 106, .55); }
 .look-it.buy { opacity: 1; border-color: #b79cff; box-shadow: 0 0 0 2px rgba(183, 156, 255, .35); cursor: pointer; }
@@ -157,13 +163,35 @@ p { margin: 0; }
 .titles .tt.on { opacity: 1; border-color: #ffd86a; background: rgba(255, 216, 106, .1); }
 .clues { font-size: 13.5px; background: rgba(159, 232, 255, .08); border: 1px dashed rgba(159, 232, 255, .45); border-radius: 8px; padding: 6px 10px; display: grid; gap: 2px; }
 .clues b { color: #9fe8ff; }
+.clues.on { color: #9fe8ff; border-style: solid; }
+.qa-l, .qa-r { display: grid; gap: 14px; align-content: start; min-width: 0; } /* 문제 창 왼쪽(이야기·문제)·오른쪽(보기·결과) 묶음 — 넓은 화면에서는 위아래로 쌓임 */
+.choices .btn.clue { text-decoration: line-through; text-decoration-color: rgba(255, 107, 94, .7); }
+.choices .btn.clue::after { content: '  🔎 단서로 지움'; text-decoration: none; display: inline-block; margin-left: 6px; font-size: 12px; color: #9fe8ff; font-weight: 500; }
 @media (max-height: 520px) { .story, .clues { font-size: 12.5px; } .story { padding: 0 8px; } }
+/* 가로로 눕힌 휴대폰: 문제 창을 두 칸으로 — 왼쪽은 이야기·문제, 오른쪽은 보기·결과 (세로로 길어져 보기가 잘리지 않게, 2026-11-30) */
+@media (max-height: 560px) and (min-width: 600px) {
+  #quiz:not(.wide) .panel { width: min(920px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; column-gap: 18px; padding: 12px 16px; }
+  #quiz .qa-l, #quiz .qa-r { gap: 8px; }
+  #quiz h2 { font-size: 21px; }
+  #quiz .tag { font-size: 11.5px; letter-spacing: 0.02em; }
+  #quiz .q { font-size: 15.5px; line-height: 1.5; }
+  #quiz .choices { gap: 6px; }
+  #quiz .choices .btn { min-height: 42px; padding: 7px 12px; font-size: 14.5px; line-height: 1.4; }
+  #quiz .fb { font-size: 13.5px; padding: 8px 10px; line-height: 1.5; }
+  #quiz .bar .btn { min-height: 40px; padding: 6px 14px; font-size: 14.5px; }
+  #quiz.done .story, #quiz.done #quizClues { display: none; } /* 다 푼 뒤에는 이야기 글을 접고 결과를 보여 준다 */
+  #quiz .card { padding: 8px 10px; gap: 4px; }
+  #quiz .card h3 { font-size: 14px; }
+  #quiz .facts { font-size: 12.5px; gap: 3px; }
+  #quiz .facts div { grid-template-columns: 4.6em 1fr; gap: 6px; }
+  #quiz .facts dt { font-size: 12.5px; }
+}
 .story { margin: 0; font-size: 14px; color: var(--muted); border-left: 3px solid var(--accent); padding: 2px 10px; }
 .choices { display: grid; gap: 8px; }
 .choices .btn { text-align: left; }
 .choices .btn.right { border-color: var(--ok); background: rgba(74, 217, 138, 0.16); opacity: 1; }
 .choices .btn.wrong { border-color: var(--danger); background: rgba(255, 107, 94, 0.14); }
-.fb { font-size: 15px; padding: 10px 12px; border-radius: 8px; background: var(--panel-2); }
+.fb { white-space: pre-line; font-size: 15px; padding: 10px 12px; border-radius: 8px; background: var(--panel-2); }
 .stat-row { display: flex; gap: 22px; flex-wrap: wrap; }
 .stat { display: grid; }
 .stat span { color: var(--muted); font-size: 13px; }
@@ -706,7 +734,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>튜토리얼</b><span>"📘 튜토리얼"을 누르면 따로 마련한 연습장에서 1~2분 직접 해 보며 배워요(움직이기 → 빛나는 곳 → 연습 문제 → 허수아비 → 작은 지도 → 대왕과 보상). 끝나면 처음 화면으로 돌아와요. 이 기기에서 처음 탐험을 시작할 때는 연습부터 하고 진짜 탐험으로 넘어가요.</span></li>
       <li><b>등록</b><span>학교와 닉네임을 정하고 들어가요. 탐험에 성공하면 기록이 랭킹에 저절로 올라가요. 비밀번호(숫자 4자리)를 기억해 두면 다른 기기(학교 컴퓨터·새 휴대폰)에서도 같은 닉네임과 비밀번호를 적어 두 기기에서 기록·도감·아이템을 같이 써요. 닉네임과 비밀번호는 "내 탐험가"에서 바꿀 수 있어요. 쓸 수 없는 말이 들어간 닉네임은 안 돼요.</span></li>
       <li><b>움직이기</b><span>컴퓨터는 방향키(또는 W A S D), 휴대폰은 화면을 누른 채 가고 싶은 쪽으로 끌어요. 휴대폰은 가로로 돌려서 하면 편해요.</span></li>
-      <li><b>빛나는 곳</b><span>밑동이 노랗게 빛나는 나무·바위에 닿으면 숨은 것이 드러나요. 기후마다 빛나는 곳이 셋: 하나는 문제, 둘은 그 기후의 단서예요. 단서를 먼저 모으면 문제 창의 "단서 수첩"에 보여요. 틀리면 하트를 하나 잃지만 몇 번이든 다시 풀 수 있고, 맞히면 보물상자가 나와요.</span></li>
+      <li><b>빛나는 곳</b><span>밑동이 노랗게 빛나는 나무·바위에 닿으면 숨은 것이 드러나요. 기후마다 빛나는 곳이 셋: 하나는 문제, 둘은 단서예요. 단서를 먼저 찾으면 그 기후 문제의 틀린 보기 하나가 미리 지워져 있어요(둘째 단서는 보물상자). 틀리면 하트를 하나 잃지만 몇 번이든 다시 풀 수 있고, 한 번에 맞히면 보물상자가 나와요.</span></li>
       <li><b>하트</b><span>문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 떨어지면 베이스캠프에서 다시 출발해요(푼 문제는 그대로). 화난 동물을 물리치면 나오는 하트를 주우면 하나 회복해요.</span></li>
       <li><b>한 번 더 · 돋보기</b><span>둘 다 화난 동물을 물리치면 나와요. 한 번 더(네잎클로버)가 있으면 틀렸을 때 하트 대신 클로버가 사라져요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
       <li><b>체온</b><span>더운 기후에서는 체온이 오르고 추운 기후에서는 내려가요. 끝까지 가면 하트를 잃어요. 더우면 물가에서, 추우면 모닥불 곁에서 되돌려요.</span></li>
@@ -873,6 +901,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
 
 <div id="quiz" class="overlay" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="qa-l">
     <div style="display:grid;gap:2px">
       <p id="quizTag" class="tag"></p>
       <h2 id="quizTitle"></h2>
@@ -880,18 +909,21 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <p id="quizLead" class="story" hidden></p>
     <p id="quizQ" class="q"></p>
     <div id="quizGraph" class="graph" hidden></div>
-    <div id="choices" class="choices"></div>
     <div id="quizClues" class="clues" hidden></div>
     <p id="quizFb" class="fb" hidden></p>
+    </div>
+    <div class="qa-r">
+    <div id="choices" class="choices"></div>
     <div id="quizCard" class="card" hidden>
       <h3 id="quizCardTitle">기후 카드</h3>
       <dl id="facts" class="facts"></dl>
     </div>
-    <p class="keytip muted" data-k="q">키보드: 1 · 2 · 3 으로 고르기 (↑↓ 로 옮기고 Enter 도 돼요) · H 돋보기 · Esc 나중에 다시 오기</p>
+    <p class="keytip muted">키보드: 1 · 2 · 3 으로 고르기 (↑↓ 로 옮기고 Enter 도 돼요) · H 돋보기 · Esc 나중에 다시 오기</p>
     <div class="bar">
       <button id="btnHint" class="btn" type="button">돋보기 쓰기</button>
       <button id="btnLeave" class="btn" type="button">나중에 다시 오기</button>
       <button id="btnGo" class="btn primary" type="button" hidden>탐험 계속하기</button>
+    </div>
     </div>
   </section>
 </div>
@@ -1570,8 +1602,8 @@ function barH(x, y) {
 
 /* 맵마다 숨는 자리·물가·모닥불·동물·논·꽃밭을 기후에 맞게 놓는다 (판마다 새 씨앗 — 이어서 하기는 같은 씨앗으로 같은 자리) */
 const ZONE_ANIMALS = {
-  af: ['jaguar', 'parrot', 'parrot'], aw: ['hippo', 'giraffe', 'zebra', 'elephant'], bw: ['camel', 'camel', 'fennec'], bs: ['horse', 'horse2'],
-  cb: ['cow', 'cow'], cs: ['goat', 'goat'], cm: ['buffalo'], d: ['bear', 'elk', 'elk'], e: ['polar', 'penguin'], h: ['alpaca']
+  af: ['jaguar', 'jaguar', 'parrot', 'parrot'], aw: ['hippo', 'giraffe', 'zebra', 'elephant'], bw: ['camel', 'fennec'], bs: ['horse', 'horse2'],
+  cb: ['cow'], cs: ['goat'], cm: ['buffalo'], d: ['bear', 'bear', 'elk', 'elk'], e: ['polar', 'penguin'], h: ['alpaca']
 };
 const RELIEF_N = { af: ['water', 2], aw: ['water', 2], bw: ['water', 2], d: ['fire', 2], e: ['fire', 2], h: ['fire', 1] };
 function placeAll() {
@@ -1621,7 +1653,7 @@ function placeAll() {
   });
   /* 동물: 화난 동물은 베이스캠프·숨는 자리에서 좀 떨어뜨린다 */
   ZKEYS.forEach(k => ZONE_ANIMALS[k].forEach(a => {
-    const angry = a === 'hippo' || a === 'jaguar' || a === 'bear' || a === 'polar' || a === 'buffalo';
+    const angry = !!ANGRY[a];
     const p = pickIn(k, angry ? 110 : 60, angry ? 90 : 50, angry ? 160 : 90) || pickIn(k, 50, 30, 80);
     if (!p) return;
     out.animals.push([a, p[0], p[1]]); used.push([p[0], p[1], a === 'hippo' ? 250 : angry ? 120 : 50]); /* 하마 대장 둘레는 넓게 비운다 */
@@ -1906,10 +1938,10 @@ function bootMap() {
 /* 기후마다 체온이 1초에 얼마나 오르내리는지 (0 은 편안한 곳) */
 const TEMP_RATE = { af: 1.6, aw: 2.0, bw: 3.1, bs: 0, cb: 0, cs: 0, cm: 0, d: -2.0, e: -3.1, h: -1.9 };
 /* 화난 동물 (값은 머리 위 화난 표시의 높이) — 가까이 가면 쫓아오고, 부딪히면 하트를 잃는다 */
-const ANGRY = { hippo: 3.9, jaguar: 1.8, bear: 2.4, polar: 2.4, buffalo: 2.5 };
-const ANGRY_HP = { jaguar: 3, bear: 4, buffalo: 4, hippo: 12, polar: 5 }; /* 동물마다 체력(공격을 맞아야 하는 횟수) */
+const ANGRY = { hippo: 3.9, jaguar: 1.8, bear: 2.4, polar: 2.4, buffalo: 2.5, goat: 1.9, cow: 2.4, horse2: 2.8, alpaca: 2.7, camel: 3.1 }; /* 2026-11-30 공격하는 동물을 늘림: 염소·소·야생마·알파카·낙타 */
+const ANGRY_HP = { jaguar: 3, bear: 4, buffalo: 4, hippo: 12, polar: 5, goat: 3, cow: 4, horse2: 4, alpaca: 3, camel: 4 }; /* 동물마다 체력(공격을 맞아야 하는 횟수) */
 const RESPAWN = 60;                      /* 퇴치한 동물이 다시 나타나기까지 걸리는 초 */
-const APPROACH_SPD = 165;                /* 다가오는 빠르기 — 캐릭터(200)보다 느려서 달아날 수 있다 */
+const APPROACH_SPD = 140;                /* 다가오는 빠르기 — 캐릭터(170)보다 느려서 달아날 수 있다 */
 const WIND_T = 0.65, LUNGE_LEN = 190, LUNGE_T = 0.32, DAZE_T = 1.1; /* 예고 시간, 돌진 거리·시간, 헛돌진 뒤 어지러운 시간 */
 const GIVEUP_R = 330;                    /* 캐릭터가 동물 제자리에서 이만큼 멀어지면 포기하고 돌아간다 */
 const ANGRY_R = 150;                     /* 이 거리 안에 들어오면 쫓아온다 */
@@ -1926,7 +1958,7 @@ function rotCheck() {
   $('rotate').hidden = !rotOn; if (rotOn) stopMoving();
 }
 let VW = 800, VH = 450; /* 겹침 화면의 눈금 — 창 모양에 맞춰 fit() 에서 바뀐다 */
-const SPEED = 200;
+const SPEED = 170; /* 2026-11-30 선생님: 기본 걸음이 너무 빠름 → 200에서 170 */
 const FD = '"Do Hyeon","Noto Sans KR",sans-serif';
 const FB = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const $ = id => document.getElementById(id);
@@ -2186,7 +2218,7 @@ const HIDE = {
   cb: ['oak', 'rock', 'oak'], cs: ['olive', 'cypress', 'olive'], cm: ['bamboo', 'oak', 'bamboo'], d: ['pine', 'stump', 'pine'], e: ['berg', 'rock', 'berg'], h: ['crag', 'rock', 'crag']
 };
 const SPOT_N = 3; /* 기후마다 숨는 자리 수 (문제 1 + 단서 2) */
-/* 단서: 문제가 아닌 빛나는 곳에서 나오는 그 기후의 특징 한 줄(기후 카드의 설명). 문제 창의 "단서 수첩"에 모인다 */
+/* 단서: 문제가 아닌 빛나는 곳. 찾으면 그 기후 문제의 틀린 보기 하나를 미리 지워 준다(giveClue). 단서를 찾은 곳의 이름(CLUE_SRC) */
 const CLUE_SRC = {
   af: ['나무껍질에 새겨진 글', '젖은 나뭇잎 아래 쪽지', '덩굴에 걸린 수첩'], aw: ['아카시아 가지에 걸린 쪽지', '바위에 그려진 그림', '풀숲에 떨어진 수첩'],
   bw: ['선인장 옆 낡은 표지판', '모래에 반쯤 묻힌 일기', '바위 그늘의 쪽지'], bs: ['바위 위 목동의 메모', '덤불에 걸린 천 조각의 글', '돌무더기 아래 쪽지'],
@@ -3614,8 +3646,9 @@ function draw(dt) {
   if (S.toast && S.toast.life > 0) {
     ctx.save(); ctx.globalAlpha = Math.min(1, S.toast.life * 2); ctx.font = '700 17px ' + FB; ctx.textAlign = 'center';
     /* 길면 낱말 단위로 줄을 나눈다(세 줄까지) — 단서처럼 긴 글이 깨알만 해지지 않게 */
-    const maxW = Math.min(VW - 40, 620), lines = [];
-    { let cur = ''; S.toast.text.split(' ').forEach(w => { const t = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); }
+    const wrap = W => { const out = []; let cur = ''; S.toast.text.split(' ').forEach(w => { const t = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(t).width > W) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
+    let lines = wrap(Math.min(VW - 40, 620));
+    if (lines.length > 1) { const W2 = ctx.measureText(S.toast.text).width / lines.length + 40, b = wrap(W2); if (b.length === lines.length) lines = b; } /* 줄 길이를 고르게 (한 줄에 낱말 하나만 남지 않게) */
     while (lines.length > 3) { lines[lines.length - 2] += ' ' + lines.pop(); }
     const tw = Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 34, k = Math.min(1, (VW - 16) / tw), lh = 23, bh = 13 + lh * lines.length;
     ctx.translate(VW / 2, (VH > VW ? 196 : 84) + (tutOn && !tutPause ? 66 : 0)); ctx.scale(k, k); /* 튜토리얼의 "지금 할 일" 띠 아래로 */
@@ -3625,7 +3658,12 @@ function draw(dt) {
 }
 
 /* ---------- 게임 진행 ---------- */
-function toast(text, life) { S.toast = { text: text, life: life || 3 }; }
+/* 알림 글: 길이에 맞춰 오래 보여 주고, 앞 글이 떠 있으면 줄을 세운다(셋까지) — 2026-11-30 선생님: 읽기도 전에 사라짐 */
+function toast(text, life) {
+  const L = life || Math.min(7, 2.6 + text.length * 0.05);
+  if (S.toast && S.toast.life > 0.7 && S.toast.text !== text) { S.toastQ = S.toastQ || []; if (S.toastQ.some(q => q.text === text)) return; if (S.toastQ.length >= 3) S.toastQ.shift(); S.toastQ.push({ text: text, life: L }); return; }
+  S.toast = { text: text, life: L };
+}
 function pop(x, y, text, col) { S.pops.push({ x: x, y: y, text: text, col: col, life: 1.3 }); }
 function setAccent(c) { document.documentElement.style.setProperty('--accent', c); }
 function doneCount() { return S.markers.filter(m => m.solved).length; }
@@ -3680,7 +3718,7 @@ function update(dt) {
   if (rotOn || (tutOn && tutPause)) return; /* "가로로 돌려 주세요"나 튜토리얼 카드가 떠 있는 동안은 멈춘다 */
   S.clock += dt; if (!tutOn) S.time += dt; /* 튜토리얼을 하는 동안은 시간이 흐르지 않는다 */
   S.saveT = (S.saveT || 0) + dt; if (S.saveT > 2) { S.saveT = 0; saveRun(); }
-  if (S.toast) { S.toast.life -= dt; if (S.toast.life <= 0) S.toast = null; }
+  if (S.toast) { S.toast.life -= dt; if (S.toast.life <= 0) S.toast = (S.toastQ && S.toastQ.shift()) || null; } else if (S.toastQ && S.toastQ.length) S.toast = S.toastQ.shift();
   for (const p of S.pops) p.life -= dt;
   S.pops = S.pops.filter(p => p.life > 0);
   if (S.pend) { S.moving = false; S.pend.t -= dt; if (S.pend.t <= 0) { const pm = S.pend.m; S.pend = null; openQuiz(pm); } return; }
@@ -3689,10 +3727,10 @@ function update(dt) {
   if (joy.on && Math.hypot(joy.dx, joy.dy) > JOY_DEAD) { vx = joy.dx; vy = joy.dy; }
   let len = Math.hypot(vx, vy), spd = SPEED;
   { const E = wxOn(); if (E && E.slow) spd *= E.slow; } /* 장맛비: 걸음이 느려진다 */
-  if (S.mod === 'swift') spd *= 1.1;
-  if (gearOf('shoes').run === S.zone && !IN_CAVE) spd *= 1.2; /* 그 기후 신발 */
-  if (mountIs('horse')) spd *= 1.12; /* 아기 바람 말 */
-  if (S.boostT > 0) { S.boostT -= dt; spd *= 1.35; if (S.boostT <= 0) toast('바람이 잦아들었어요. 다시 보통 걸음이에요'); } /* 연속 정답 3번부터: 잠깐 빨리 걷기 */
+  if (S.mod === 'swift') spd *= 1.08;
+  if (gearOf('shoes').run === S.zone && !IN_CAVE) spd *= 1.12; /* 그 기후 신발 */
+  if (mountIs('horse')) spd *= 1.06; /* 아기 바람 말 */
+  if (S.boostT > 0) { S.boostT -= dt; spd *= 1.2; if (S.boostT <= 0) toast('바람이 잦아들었어요. 다시 보통 걸음이에요'); } /* 연속 정답 3번부터: 잠깐 빨리 걷기 */
   if (len > 0) { vx /= len; vy /= len; }
   if (S.dashCd > 0) S.dashCd -= dt;
   if (S.dashT > 0) { S.dashT -= dt; vx = S.dvx; vy = S.dvy; len = 1; spd = SPEED * 3.3; }
@@ -3792,7 +3830,7 @@ function update(dt) {
     }
   }
 
-  if (mountIs('golem') && S.hearts < MAX_HEARTS && !tutOn) { S.healT = (S.healT || 0) + dt; if (S.healT >= 50) { S.healT = 0; S.hearts++; pop(S.x, S.y, '🌿 하트 +1', '#8ff0ae'); renderHud(); } } else S.healT = 0; /* 아기 덩굴 골렘 */
+  if (mountIs('golem') && S.hearts < MAX_HEARTS && !tutOn) { S.healT = (S.healT || 0) + dt; if (S.healT >= 70) { S.healT = 0; S.hearts++; pop(S.x, S.y, '🌿 하트 +1', '#8ff0ae'); renderHud(); } } else S.healT = 0; /* 아기 덩굴 골렘 */
   /* 체온: 기후에 따라 오르내리고, 물가·모닥불 곁이나 편안한 기후에서는 제자리로 돌아온다 */
   S.fireT = (S.fireT || 0) + dt;
   if (S.fireT > 0.14) { S.fireT = 0; for (const r of RELIEF) if (r[0] === 'fire' && Math.abs(r[1] - S.x) < 520 && Math.abs(r[2] - S.y) < 420) puff(r[1], r[2], 0.9, Math.random() < 0.5 ? '#ffb347' : '#ffe27a', 1, 0.3, 0.13, 0.7, 2.4, -1); }
@@ -4063,7 +4101,7 @@ function bossHit(a) {
 /* 대왕 공략 덱: 대왕이 화가 나는 순간(체력 절반) 싸움을 멈추고, 그 대왕이 사는 기후의 문제 3개를 하나씩 낸다(문제마다 8초).
    맞힌 만큼 대왕이 오래 비틀거린다(0개 0초 · 1개 3초 · 2개 4.5초 · 3개 6초). 틀리거나 시간이 지나도 하트는 잃지 않는다.
    문제는 기후 카드 문제 은행에서 그래프 문제를 뺀 것 — 새로 지어낸 글이 아니다. */
-const BQ_N = 3, BQ_T = 8, BQ_STUN = [0, 3, 4.5, 6];
+const BQ_N = 3, BQ_T = 8, BQ_STUN = [0, 2, 3, 4];
 let BQ = null;
 function bossQuiz(a) {
   const z = ZK[ISLE.boss]; if (!z) return;
@@ -4263,7 +4301,7 @@ function tryAttack() {
 }
 function hitAnimal(a, ux, uy) {
   let dmg = (a.mode === 'dazed' ? 2 : 1) * gearAtk(a); /* 무기 공격력 */
-  if (a.boss && a.hp > 0 && toolUse('smash')) { dmg *= 3; pop(a.x, a.y, '💥 강타!', '#ff9a3c'); R.shake = Math.max(R.shake || 0, 0.35); }
+  if (a.boss && a.hp > 0 && toolUse('smash')) { dmg *= 2; pop(a.x, a.y, '💥 강타!', '#ff9a3c'); R.shake = Math.max(R.shake || 0, 0.35); }
   a.hp -= dmg; if (a.hp < 0) a.hp = 0; a.hitT = 0.22; a.stun = a.boss || a.cave ? 0 : 0.55; /* 대왕과 동굴 괴물은 맞아도 멈칫하지 않는다 */
   const kb = a.boss || a.cave ? 0 : 48, nx = a.x + ux * kb, ny = a.y + uy * kb;
   if (walkable(nx, ny)) { a.x = nx; a.y = ny; }
@@ -4560,18 +4598,19 @@ function closeMini() {
   if (S.miniClue) { const m = S.miniClue; S.miniClue = null; giveClue(m, true); }
   saveRun();
 }
-/* 단서 하나를 준다: 그 기후 카드 설명 가운데 이번 판에 아직 안 받은 줄 */
+/* 단서: 그 기후 문제의 틀린 보기 하나를 미리 지워 준다(돋보기와 달리 "한 번에 맞히기"는 그대로). 둘째 단서부터는 보물상자.
+   2026-11-30 선생님: 기후 설명 한 줄짜리 단서는 무슨 도움인지 모르겠음 → 눈에 보이는 도움으로 바꿈 */
+function clueCount(z) { return (S.clues && S.clues[z.key] && S.clues[z.key].length) || 0; }
 function giveClue(m, mini) {
   const z = m.z, got = S.clues[z.key] || (S.clues[z.key] = []);
-  const left = z.facts.map((f, i) => i).filter(i => got.indexOf(i) < 0);
   const src = (CLUE_SRC[z.key] || [])[m.ci >= 0 ? m.ci : 0] || '쪽지';
   chime([67, 74, 79]); puff(m.x, m.y, 0.4, '#9fe8ff', 14, 3.2, 0.3, 0.7, 2.5, 3); puff(m.x, m.y, 0.4, '#ffffff', 8, 2.2, 0.2, 0.6, 3.5, 3);
-  if (!left.length) { pop(m.x, m.y, '단서 없음', '#9fb6cc'); toast(src + '… 이미 아는 이야기예요'); return; }
-  const nn = Math.min(left.length, S.mod === 'detective' ? 2 : 1), fis = left.sort(() => Math.random() - 0.5).slice(0, nn), fi = fis[0], f = z.facts[fi];
-  fis.forEach(x => got.push(x)); S.clueN = (S.clueN || 0) + nn;
+  got.push(1); S.clueN = (S.clueN || 0) + 1;
+  const solved = S.markers.some(k => k.z === z && k.quiz && k.solved), first = got.length === 1;
   pop(m.x, m.y, '🔎 단서!', '#9fe8ff');
-  const solved = S.markers.some(k => k.z === z && k.quiz && k.solved);
-  toast((mini ? '통과 상품: ' : '') + '🔎 ' + src + ' — [' + f[0] + '] ' + f[1] + (nn > 1 ? ' 외 1줄' : '') + (solved ? '' : ' · 이 기후 문제를 풀 때 단서 수첩에 보여요'), 6);
+  let box = 0;
+  if (!first || S.mod === 'detective') box = rewardDrop(m, 1);
+  toast((mini ? '통과! ' : '') + '🔎 ' + src + '에서 단서를 찾았어요! ' + (first && !solved ? z.short + ' 문제의 틀린 보기 하나를 미리 지워 둘게요' : solved ? '이 기후 문제는 이미 풀었어요' : '틀린 보기는 이미 하나 지워 뒀어요') + (box ? ' · 💎 보물상자도!' : ''));
   modCheck();
 }
 
@@ -4665,7 +4704,7 @@ function rewardDrop(m, n) {
 const BAG_MAX = 3;
 /* 대왕 전투 도구 (상자에서 나오고, 대왕과 싸울 때 저절로 쓰인다. 종류마다 둘까지)
    방패: 대왕 공격을 한 번 막음 · 강타: 대왕을 때리는 다음 한 방이 3배 · 모래시계: 공략 덱 문제마다 5초 더 */
-const TOOLS = { shield: ['🛡️', '방패', '대왕 공격을 한 번 막아요'], smash: ['💥', '강타', '대왕을 때리는 다음 한 방이 3배'], glass: ['⏳', '모래시계', '공략 덱 문제마다 5초 더'] }, TOOL_MAX = 2;
+const TOOLS = { shield: ['🛡️', '방패', '대왕 공격을 한 번 막아요'], smash: ['💥', '강타', '대왕을 때리는 다음 한 방이 2배'], glass: ['⏳', '모래시계', '공략 덱 문제마다 5초 더'] }, TOOL_MAX = 1; /* 종류마다 하나까지 (2026-11-30 너무 쉬워서) */
 function toolN(k) { return (S.tools && S.tools[k]) || 0; }
 function toolUse(k) { if (toolN(k) <= 0) return false; S.tools[k]--; renderHud(); return true; }
 /* 상자 열기: 하트가 모자라면 하트가 잘 나오고, 넉넉하면 대왕 전투 도구·돋보기·클로버. 그리고 가끔(30%) 꾸미기 조각이 덤으로 */
@@ -4674,7 +4713,7 @@ function chestOpen(it) {
   S.tools = S.tools || {};
   const can = [];
   if (S.hearts < MAX_HEARTS) can.push('heart', 'heart', 'heart');
-  Object.keys(TOOLS).forEach(k => { if (toolN(k) < TOOL_MAX) can.push(k, k); });
+  Object.keys(TOOLS).forEach(k => { if (toolN(k) < TOOL_MAX) can.push(k); });
   if (S.hint < bagMax()) can.push('hint');
   if (S.retry < bagMax()) can.push('retry');
   const k = can.length ? can[Math.floor(Math.random() * can.length)] : null;
@@ -4695,12 +4734,13 @@ const MODS = {
   beast: { ic: '🐾', name: '사나운 동물의 해', eff: '퇴치한 동물이 30초 만에 다시 나타나요', goal: '화난 동물 8마리 퇴치', title: '초원의 사냥꾼', prog: () => [S.beat || 0, 8] },
   combo: { ic: '🔥', name: '연속의 해', eff: '2연속 정답부터 바람을 타고 빨리 걸어요', goal: '6연속 한 번에 정답', title: '기후 박사', prog: () => [S.bestCombo || 0, 6] },
   treasure: { ic: '💎', name: '보물의 해', eff: '맞힐 때 나오는 보물상자가 하나씩 더', goal: '보물상자 8개 열기', title: '보물 사냥꾼', prog: () => [S.chests || 0, 8] },
-  detective: { ic: '🔎', name: '탐정의 해', eff: '단서 자리마다 단서가 두 줄씩', goal: '단서 12줄 모으기', title: '기후 탐정', prog: () => [S.clueN || 0, 12] },
+  detective: { ic: '🔎', name: '탐정의 해', eff: '단서를 찾을 때마다 보물상자도 하나', goal: '단서 8개 찾기', title: '기후 탐정', prog: () => [S.clueN || 0, 8] },
   bare: { ic: '🎒', name: '맨몸 탐험의 해', eff: '돋보기·네잎클로버를 들 수 없어요(상자는 하트만)', goal: '그대로 탐험 성공', title: '맨몸 탐험가', win: () => true },
   event: { ic: '❗', name: '사건 많은 해', eff: '이벤트가 더 자주, 다섯 번까지 와요', goal: '이벤트 문제 3개 맞히기', title: '해결사', prog: () => [S.evOk || 0, 3] },
-  king: { ic: '👑', name: '대왕의 분노', eff: '대왕의 체력이 1.4배', goal: '공략 덱 3문제를 모두 맞히고 대왕 물리치기', title: '대왕 공략가', win: () => S.bqGood === BQ_N },
+  king: { ic: '👑', name: '대왕의 분노', eff: '대왕의 체력이 더 많아요', goal: '공략 덱 3문제를 모두 맞히고 대왕 물리치기', title: '대왕 공략가', win: () => S.bqGood === BQ_N },
   swift: { ic: '🏃', name: '바람의 해', eff: '걸음이 조금 빨라져요', goal: '20분 안에 탐험 성공', title: '바람처럼 빠른 탐험가', win: () => S.time < 1200 }
 };
+const BOSS_HP_K = 1.4; /* 대왕 체력 배율 (2026-11-30 너무 쉽게 깨져 올림) */
 const MOD_KEYS = Object.keys(MODS), LASTMOD_KEY = 'climate-lastmod'; /* 칭호는 서버에 'tt:순서'로 저장되므로 MODS 순서를 절대 바꾸지 않는다 — 새 바람은 맨 뒤에만 */
 function titleKey(k) { return 'tt:' + MOD_KEYS.indexOf(k); }
 function titleHave(k) { return dexHave.indexOf(titleKey(k)) >= 0; }
@@ -4770,13 +4810,12 @@ function openQuiz(m) {
   $('quizTag').textContent = (m.ev ? '이벤트 · 한 번만 고를 수 있어요 · 틀려도 하트는 그대로 · ' : '') + z.zone + ' · ' + (F ? z.name + ' · ' : '') + z.place;
   $('quizTitle').textContent = F ? F[0] + ' ' + F[1] : z.name + ' 퀴즈';
   $('quizLead').hidden = !F; $('quizLead').textContent = F ? F[2] : '';
-  { const cl = $('quizClues'), got = (!m.cave && S.clues[z.key]) || []; cl.innerHTML = ''; cl.hidden = !got.length && !!m.cave;
-    const h = document.createElement('b'); h.textContent = '🔎 단서 수첩 (' + got.length + ')'; cl.appendChild(h);
-    if (!got.length) { const s = document.createElement('span'); s.className = 'muted'; s.textContent = '이 기후의 다른 빛나는 곳에서 단서를 찾으면 여기에 모여요.'; cl.appendChild(s); }
-    got.forEach(fi => { const s = document.createElement('span'); s.textContent = '· [' + z.facts[fi][0] + '] ' + z.facts[fi][1]; cl.appendChild(s); }); }
+  const useClue = !m.cave && !m.ev && clueCount(z) > 0;
+  if (useClue) { const w = opts.filter(o => !o.ok); if (w.length > 1) { const o = w[Math.floor(Math.random() * w.length)]; o.off = true; o.clue = true; } }
+  { const cl = $('quizClues'); cl.hidden = !!(m.cave || m.ev); cl.textContent = useClue ? '🔎 단서 덕분에 틀린 보기 하나를 미리 지웠어요' : '🔎 이 기후의 다른 빛나는 곳에서 단서를 찾으면 틀린 보기 하나가 미리 지워져요'; cl.classList.toggle('on', useClue); }
   $('quizQ').textContent = qz.graph ? '다음 중 ' + z.name + '의 그래프는 무엇일까요?' : qz.q;
   $('quizGraph').hidden = true; $('quizGraph').innerHTML = '';
-  $('quiz').classList.toggle('wide', !!qz.graph);
+  $('quiz').classList.toggle('wide', !!qz.graph); $('quiz').classList.remove('done');
   const box = $('choices'); box.innerHTML = ''; box.classList.toggle('gr', !!qz.graph);
   const rg = qz.graph ? graphRange(opts.map(o => o.g)) : null; /* 세 그래프를 같은 눈금으로 그려 견주기 쉽게 */
   opts.forEach((o, i) => {
@@ -4784,6 +4823,7 @@ function openQuiz(m) {
     b.type = 'button'; b.className = 'btn';
     if (o.g) { b.classList.add('gbtn'); b.innerHTML = '<span class="gnum">' + (i + 1) + '</span>' + climGraph(o.g, rg) + '<span class="gcap" hidden></span>'; b.setAttribute('aria-label', o.t); }
     else b.textContent = (i + 1) + '. ' + o.t;
+    if (o.clue) { b.disabled = true; b.classList.add('wrong', 'clue'); }
     b.addEventListener('click', () => answer(i));
     box.appendChild(b);
   });
@@ -4825,7 +4865,7 @@ function answer(i) {
       if (S.combo === 5 || S.combo === 8) { const a = S.hint < bagMax(), b = S.retry < bagMax(); if (a) S.hint++; if (b) S.retry++; extra += a || b ? ' 보너스로 ' + (a && b ? '돋보기와 네잎클로버를 하나씩' : a ? '돋보기를 하나' : '네잎클로버를 하나') + ' 받았어요!' : ' (가방이 꽉 차서 보너스는 못 받았어요)'; }
       modCheck();
     }
-    feedback((m.ev ? m.ev.ok + ' ' : F ? F[4] + ' ' : '') + (m.cave ? '정답이에요! 동굴 문제는 점수 대신 도감에 모여요' : m.ev ? '정답이에요! 이벤트 문제는 점수 대신 보물상자와 도감에 모여요' : '정답이에요! +' + (first ? '150점(한 번에 맞혀서 50점 더)' : '100점' + (m.hinted && !m.wrong ? '(돋보기를 써서 한 번에 맞힌 50점은 없어요)' : ''))) + '. ' + q.qz.explain + (q.qz.graph ? ' 다른 그래프는 ' + q.opts.filter(oo => !oo.ok).map(oo => oo.g.place + '(' + oo.name + ')').join(', ') + '의 그래프예요.' : '') + extra);
+    feedback((m.ev ? m.ev.ok + '\n' : F ? F[4] + '\n' : '') + (m.cave ? '정답이에요! 동굴 문제는 점수 대신 도감에 모여요' : m.ev ? '정답이에요! 이벤트 문제는 점수 대신 보물상자와 도감에 모여요' : '정답이에요! +' + (first ? '150점(한 번에 맞혀서 50점 더)' : '100점' + (m.hinted && !m.wrong ? '(돋보기를 써서 한 번에 맞힌 50점은 없어요)' : ''))) + '. ' + q.qz.explain + (q.qz.graph ? ' 다른 그래프는 ' + q.opts.filter(oo => !oo.ok).map(oo => oo.g.place + '(' + oo.name + ')').join(', ') + '의 그래프예요.' : '') + extra);
     const dl = $('facts'); dl.innerHTML = '';
     z.facts.forEach(f => {
       const row = document.createElement('div');
@@ -4878,7 +4918,8 @@ function answer(i) {
     }
   }
   renderHud(); renderHintBtn();
-  if (q.done || q.fainted) $('btnGo').focus();
+  $('quiz').classList.toggle('done', !!(q.done || q.fainted));
+  if (q.done || q.fainted) { $('btnGo').focus(); const p = $('quiz').querySelector('.panel'); if (p) p.scrollTop = 0; }
 }
 
 function useHint() {
@@ -5347,25 +5388,25 @@ function shardBuy(i) {
    입고 있는 것만 힘을 낸다. 이름으로 찾는다(번호는 서버 저장용이라 그대로 둠).
    atk: 공격력 배율(그 기후 대왕에게는 ×1.3 더) · wx: 막는 날씨 사건의 기후 · def: 다칠 때 막을 확률 · run: 이 기후 땅에서 걸음 ×1.2 · sp: 탈것 특수 능력 */
 const GEAR = {
-  '덩굴 지팡이': { atk: 1.2 }, '바람 부채': { atk: 1.2 }, '올리브 가지': { atk: 1.2 }, '안개 등불': { atk: 1.3 }, '비구름 지팡이': { atk: 1.3 },
-  '전갈 꼬리 지팡이': { atk: 1.4 }, '불꽃 창': { atk: 1.5 }, '깃털 창': { atk: 1.5 }, '얼음 방망이': { atk: 1.6 }, '가문비 도끼': { atk: 1.7 },
-  '종유석 창': { atk: 2.0 }, '용암 대검': { atk: 2.2 },
+  '덩굴 지팡이': { atk: 1.1 }, '바람 부채': { atk: 1.1 }, '올리브 가지': { atk: 1.1 }, '안개 등불': { atk: 1.15 }, '비구름 지팡이': { atk: 1.15 },
+  '전갈 꼬리 지팡이': { atk: 1.2 }, '불꽃 창': { atk: 1.25 }, '깃털 창': { atk: 1.25 }, '얼음 방망이': { atk: 1.3 }, '가문비 도끼': { atk: 1.35 },
+  '종유석 창': { atk: 1.5 }, '용암 대검': { atk: 1.6 }, /* 2026-11-30 대왕이 너무 쉽게 깨져 낮춤 */
   '잎사귀 왕관': { wx: 'af' }, '불꽃 갈기 모자': { wx: 'aw' }, '사막 터번': { wx: 'bw' }, '유목민 털모자': { wx: 'bs' }, '올리브 화관': { wx: 'cs' },
   '구름 모자': { wx: 'cb' }, '삿갓': { wx: 'cm' }, '가문비 뿔 머리띠': { wx: 'd' }, '얼음 왕관': { wx: 'e' }, '안데스 털모자': { wx: 'h' }, '현무암 투구': { cave: 1 },
-  '지중해 옷': { def: 0.1 }, '불꽃 갈기 옷': { def: 0.15 }, '회오리 옷': { def: 0.15 }, '안개 망토 옷': { def: 0.15 }, '모래 망토 옷': { def: 0.15 },
-  '덩굴 옷': { def: 0.2 }, '장마 비옷': { def: 0.2 }, '콘도르 날개 옷': { def: 0.2 }, '가문비 털옷': { def: 0.25 }, '얼음 갑옷': { def: 0.3 },
+  '지중해 옷': { def: 0.05 }, '불꽃 갈기 옷': { def: 0.08 }, '회오리 옷': { def: 0.08 }, '안개 망토 옷': { def: 0.08 }, '모래 망토 옷': { def: 0.08 },
+  '덩굴 옷': { def: 0.1 }, '장마 비옷': { def: 0.1 }, '콘도르 날개 옷': { def: 0.1 }, '가문비 털옷': { def: 0.12 }, '얼음 갑옷': { def: 0.15 },
   '이끼 장화': { run: 'af' }, '불꽃 신발': { run: 'aw' }, '모래 샌들': { run: 'bw' }, '바람 장화': { run: 'bs' }, '올리브 샌들': { run: 'cs' },
   '안개 신발': { run: 'cb' }, '빗물 장화': { run: 'cm' }, '눈 장화': { run: 'd' }, '얼음 신발': { run: 'e' }, '깃털 신발': { run: 'h' },
   '아기 덩굴 골렘': { sp: 'golem' }, '아기 들불 사자': { sp: 'lion' }, '아기 모래 전갈': { sp: 'scorp' }, '아기 바람 말': { sp: 'horse' }, '아기 올리브 거북': { sp: 'turtle' },
   '아기 안개 유령': { sp: 'ghost' }, '아기 장마 이무기': { sp: 'imugi' }, '아기 가문비 엘크': { sp: 'elk' }, '아기 빙하 거인': { sp: 'giant' }, '아기 콘도르': { sp: 'condor' }, '아기 하마': { sp: 'hippo' }
 };
 const MOUNT_SP = {
-  golem: '덩굴 치유: 하트가 모자라면 50초마다 하나씩 차올라요', lion: '사자의 위엄: 화난 동물이 절반 거리에서야 알아채요', scorp: '땅 울림: 가까이 있는 문제 자리가 작은 지도에 깜빡여요',
+  golem: '덩굴 치유: 하트가 모자라면 70초마다 하나씩 차올라요', lion: '사자의 위엄: 화난 동물이 절반 거리에서야 알아채요', scorp: '땅 울림: 가까이 있는 문제 자리가 작은 지도에 깜빡여요',
   horse: '바람 걸음: 어디서나 걸음이 조금 빨라요', turtle: '느긋한 몸: 체온이 천천히 변해요', ghost: '유령 몸: 다친 뒤 무적 시간이 두 배', imugi: '비구름 소식: 이벤트가 자주 오고 빛기둥이 오래 남아요',
   elk: '뿔 휘두르기: 공격이 닿는 거리가 넓어요', giant: '얼음 갑옷: 대왕의 섬에 들어서면 방패가 하나 생겨요(한 판 한 번)', condor: '하늘 눈: 아직 안 연 빛나는 곳이 작은 지도에 모두 보여요', hippo: '하마 가죽: 화난 동물에게 받혀도 안 다쳐요'
 };
 function gearOf(slot) { const i = LOOK[slot]; return i >= 0 && lookHave(i) ? GEAR[LOOKS[i].name] || {} : {}; }
-function gearAtk(a) { let m = gearOf('weapon').atk || 1; if (a.boss && LOOK.weapon >= 0 && LOOKS[LOOK.weapon].from === a.kind) m *= 1.3; return m; }
+function gearAtk(a) { let m = gearOf('weapon').atk || 1; if (a.boss && LOOK.weapon >= 0 && LOOKS[LOOK.weapon].from === a.kind) m *= 1.15; return m; }
 function mountIs(k) { return gearOf('mount').sp === k; }
 function hatGuard(z) { return gearOf('hat').wx === z; }
 function invT(t) { return mountIs('ghost') ? t * 2 : t; }
@@ -5377,7 +5418,7 @@ function gearText(i, long) {
   if (g.wx) return WX_EVENT[g.wx].name + ' 막기';
   if (g.cave) return '동굴 낙석·불똥 막기';
   if (g.def) return '방어 ' + Math.round(g.def * 100) + '%';
-  if (g.run) return ZK[g.run].short + ' 땅에서 빨리 걷기';
+  if (g.run) return ZK[g.run].short + '에서 빨리 걷기';
   if (g.sp) return MOUNT_SP[g.sp].split(':')[0];
   return '';
 }
@@ -5730,12 +5771,12 @@ function startGame(run, tut) {
   S.pops = []; S.q = null; S.zonePend = null; stopMoving();
   S.dashT = 0; S.dashCd = 0; S.atkCd = 0; S.atkT = 0; S.beat = 0; S.toldBeat = false; S.toldDodge = false; S.toldHip = false; S.hipRoll = false; S.minis = 0; MS = null; $('mini').hidden = true; S.pend = null; S.stepT = 0;
   S.temp = 50; S.tempGrace = 0; S.told = {}; S.warnH = false; S.warnC = false;
-  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.evOk = 0; S.tools = {}; S.shards = 0; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
+  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toastQ = []; S.evOk = 0; S.tools = {}; S.shards = 0; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
   BAR_RISE = 0; BAR_OPEN = false; S.barStarted = false; S.onIsle = false; S.bossBeat = false; S.winT = 0; S.toldBoss = false;
   S.wx = null; S.wxNext = 30 + Math.random() * 20;
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
   S.haz = [];
-  { const B = boss(); if (B && ISLE) { B.hpMax = Math.round(B.cfg.hp * (S.mod === 'king' ? 1.4 : 1)); B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
+  { const B = boss(); if (B && ISLE) { B.hpMax = Math.round(B.cfg.hp * BOSS_HP_K * (S.mod === 'king' ? 1.3 : 1)); B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
   if (run) {
     /* 저장해 둔 탐험을 이어서 한다 */
     S.x = clamp(run.x, 50, WW - 50); S.y = clamp(run.y, 60, WH - 50);
@@ -6028,7 +6069,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-104';
+const VERSION = '2026-11-30-105';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
@@ -6134,7 +6175,7 @@ function tutQuiz() {
   [['그 자리에서 문제가 나올 때까지 기다린다', false], ['단서를 챙기고 그 기후의 다른 빛나는 곳을 찾아간다', true], ['탐험을 처음부터 다시 시작한다', false]].forEach((o, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = (i + 1) + '. ' + o[0];
     b.addEventListener('click', () => {
-      if (o[1]) { b.classList.add('ok'); [].forEach.call($('tutOpts').children, x => { x.disabled = true; }); $('tutFb').innerHTML = '<b style="color:#8ff0ae">정답!</b> 단서는 문제를 풀 때 "단서 수첩"에 모여 도움이 돼요. 문제는 기후마다 하나씩, 틀리면 하트가 하나 줄지만 다시 고를 수 있어요.'; $('btnTutNext').hidden = false; chime([72, 76, 79]); tutFit(); $('btnTutNext').focus(); }
+      if (o[1]) { b.classList.add('ok'); [].forEach.call($('tutOpts').children, x => { x.disabled = true; }); $('tutFb').innerHTML = '<b style="color:#8ff0ae">정답!</b> 단서를 먼저 찾으면 그 기후 문제의 틀린 보기 하나가 미리 지워져요. 문제는 기후마다 하나씩, 틀리면 하트가 하나 줄지만 다시 고를 수 있어요.'; $('btnTutNext').hidden = false; chime([72, 76, 79]); tutFit(); $('btnTutNext').focus(); }
       else { b.classList.add('no'); b.disabled = true; $('tutFb').textContent = '아쉬워요, 다시 골라 봐요. (진짜 문제에서는 틀리면 하트가 하나 줄어요)'; beep(300, 200, 0.2, 'triangle', 0.06); tutFit(); const live = [].filter.call($('tutOpts').children, x => !x.disabled); if (live[0]) live[0].focus(); }
     });
     $('tutOpts').appendChild(b);
