@@ -3531,6 +3531,14 @@ function project(x, y, up) {
 }
 
 const RIDE_LEG = { x: -0.25, z: 0.3, px: 0.42, py: 0.5 }; /* 2026-11-30: 다리를 엉덩이 바깥에서 내려 탈것 옆구리에 걸터앉게 — 신발이 옆에 보인다 */ /* 탈것을 탈 때 다리: 앞으로 굽힘·옆으로 벌림·엉덩이에서 다리 시작 자리 */
+/* 탈것 자세: 게임 화면과 '내 탐험가' 그림이 똑같이 쓴다 (2026-11-30 둘이 달랐음) */
+/* 그림(내 탐험가·아이템·작은 사진)을 찍기 전에: 서 있거나 탄 자세를 게임과 똑같이 바로잡는다 */
+function shotPose() { const riding = !!(R.look && R.look.mount); ridePose(riding); if (!riding) { R.legL.rotation.x = R.legR.rotation.x = 0; } R.armL.rotation.set(0, 0, riding ? 0.5 : 0.28); R.armR.rotation.set(0, 0, riding ? -0.62 : -0.28); R.pl.updateMatrixWorld(true); }
+function ridePose(on) {
+  if (!R) return;
+  if (on) { R.legL.rotation.x = R.legR.rotation.x = RIDE_LEG.x; R.legL.rotation.z = RIDE_LEG.z; R.legR.rotation.z = -RIDE_LEG.z; R.legL.position.x = RIDE_LEG.px; R.legR.position.x = -RIDE_LEG.px; R.legL.position.y = R.legR.position.y = RIDE_LEG.py; }
+  else { R.legL.rotation.z = 0; R.legR.rotation.z = 0; R.legL.position.x = 0.17; R.legR.position.x = -0.17; R.legL.position.y = R.legR.position.y = 0.44; }
+}
 const RIDE = { mv: false, mode: 'chase', t: 0, windT: 1, last: '' }; /* 탈것을 움직일 때 쓰는 가짜 상태 */
 function render3d(dt) {
   const t = S.clock, px = S.x * K, pz = S.y * K, ph = hAt(S.x, S.y);
@@ -3665,8 +3673,8 @@ function render3d(dt) {
   { const L = R.look.items; if (L[3][0].visible) L[3][0].rotation.y = t * 2.2; if (L[9][0].visible) { const f = S.moving ? Math.sin(t * 9) * 0.3 : 0; L[9][0].userData.flap[0].rotation.z = f; L[9][0].userData.flap[1].rotation.z = -f; }
     /* 탈것: 다리를 벌리고 앉고, 탈것이 걷는다 */
     const M = R.look.mount;
-    if (M && S.state !== 'win') { R.legL.rotation.x = R.legR.rotation.x = RIDE_LEG.x; R.legL.rotation.z = RIDE_LEG.z; R.legR.rotation.z = -RIDE_LEG.z; R.legL.position.x = RIDE_LEG.px; R.legR.position.x = -RIDE_LEG.px; R.legL.position.y = R.legR.position.y = RIDE_LEG.py; /* 탈 때 다리 자세 */ if (!(S.atkT > 0)) { R.armR.rotation.z = -0.62; R.armL.rotation.z = 0.5; } /* 무기 든 팔을 바깥으로 */ RIDE.mv = S.moving; M.anim(RIDE, t); const sw3 = S.moving ? Math.sin(t * 11) * 0.5 : 0; M.legs.forEach((l, k) => { l.rotation.x = k % 3 === 0 ? sw3 : -sw3; }); }
-    else { R.legL.rotation.z = 0; R.legR.rotation.z = 0; R.legL.position.x = 0.17; R.legR.position.x = -0.17; R.legL.position.y = R.legR.position.y = 0.44; } }
+    if (M && S.state !== 'win') { ridePose(true); /* 탈 때 다리 자세 */ if (!(S.atkT > 0)) { R.armR.rotation.z = -0.62; R.armL.rotation.z = 0.5; } /* 무기 든 팔을 바깥으로 */ RIDE.mv = S.moving; M.anim(RIDE, t); const sw3 = S.moving ? Math.sin(t * 11) * 0.5 : 0; M.legs.forEach((l, k) => { l.rotation.x = k % 3 === 0 ? sw3 : -sw3; }); }
+    else ridePose(false); }
   R.uTime.value = t; R.waterM.uniforms.fogC.value.copy(R.sky);
   /* 날씨 */
   const mode = IN_CAVE ? null : (WXE ? WXE.mode : WEATHER[S.zone]) || null, mkey = mode ? mode + (WXE ? '+' : '') : null;
@@ -5529,7 +5537,7 @@ function charKind() { if (CHAR === 'f' || CHAR === 'm') return CHAR; const sc = 
 /* 지금 내 탐험가 모습을 한 장 찍는다 */
 function plShot(sky, px) { /* sky·px 는 아이콘 같은 그림을 뽑을 때만 준다 */
   const p = R.pl.position, up = R.inner.position.y * 1.25; R.pl.visible = true; R.pl.rotation.y = 0.4;
-  R.eyes.forEach(e => { e.scale.y = e.userData.sy; }); /* 눈을 뜬 모습으로 */
+  R.eyes.forEach(e => { e.scale.y = e.userData.sy; }); shotPose(); /* 눈을 뜬 모습으로 */
   /* 캐릭터(와 탈것)만 남기고 땅·나무·바다를 잠깐 감춘다 */
   const hid = []; R.scene.children.forEach(o => { if (o !== R.pl && !o.isLight && o.visible) { hid.push(o); o.visible = false; } });
   let url;
@@ -5555,7 +5563,8 @@ function itemShot(i, px) {
   const hid = [], tag = [];
   try {
     applyLook();
-    R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; }); R.pl.updateMatrixWorld(true);
+    R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; });
+    shotPose();
     const p = R.pl.position, iso = l.slot === 'hat' || l.slot === 'weapon' || l.slot === 'mount';
     let c, size;
     if (iso) {
@@ -5587,7 +5596,7 @@ function stageDraw() {
   const p = R.pl.position, up = R.inner.position.y * 1.25, sc = R.pl.scale.y, rot = R.pl.rotation.y, vis = R.pl.visible;
   const hid = []; R.scene.children.forEach(o => { if (o !== R.pl && !o.isLight && o.visible) { hid.push(o); o.visible = false; } });
   try {
-    R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; });
+    R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; }); shotPose();
     const z = STAGE.zoom, ty = p.y + (1.45 * sc + up * 0.55) * (z > 1.5 ? 1.12 : 1), D = (10.5 + up * 2.4) / z, ct = Math.cos(STAGE.tilt);
     shoot({ w: w, h: h, fov: 28, sky: '#1d3550', far: 500, into: cv, at: [p.x, ty, p.z], pos: [p.x + Math.sin(STAGE.ang) * D * ct, ty + Math.sin(STAGE.tilt) * D, p.z + Math.cos(STAGE.ang) * D * ct] });
   } catch (e) { /* 그림 없이 */ }
@@ -6450,7 +6459,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-121';
+const VERSION = '2026-11-30-122';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
