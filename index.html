@@ -845,7 +845,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>움직이기</b><span>컴퓨터는 방향키(또는 W A S D), 휴대폰은 화면을 누른 채 가고 싶은 쪽으로 끌어요. 휴대폰은 가로로 돌려서 하면 편해요.</span></li>
       <li><b>빛나는 곳</b><span>밑동이 노랗게 빛나는 나무·바위에 닿으면 숨은 것이 드러나요. 기후마다 빛나는 곳이 셋: 하나는 문제, 둘은 단서예요. 단서 둘을 모두 찾으면 그 기후 문제의 틀린 보기 하나가 미리 지워져 있어요. 틀리면 하트를 하나 잃지만 몇 번이든 다시 풀 수 있고, 한 번에 맞히면 보물상자가 나와요.</span></li>
       <li><b>하트</b><span>문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 떨어지면 베이스캠프에서 다시 출발해요(푼 문제는 그대로). 화난 동물을 물리치면 나오는 하트를 주우면 하나 회복해요.</span></li>
-      <li><b>🪙 코인 · 상점</b><span>보물상자·맹수·대왕에게서 코인이 떨어져요. 주워야 내 것이에요. "내 탐험가 → 아이템"에서 모자·옷·신발과 상점 전용 아이템을 사요. 무기·탈것은 대왕을 물리쳐야 나와요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
+      <li><b><i class="gold" aria-hidden="true"></i> 코인 · 상점</b><span>보물상자·맹수·대왕에게서 코인이 떨어져요. 주워야 내 것이에요. "내 탐험가 → 아이템"에서 모자·옷·신발과 상점 전용 아이템을 사요. 무기·탈것은 대왕을 물리쳐야 나와요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
       <li><b>체온</b><span>더운 기후에서는 체온이 오르고 추운 기후에서는 내려가요. 끝까지 가면 하트를 잃어요. 더우면 물가에서, 추우면 모닥불 곁에서 되돌려요.</span></li>
       <li><b>공격</b><span>스페이스를 누르거나 화면 오른쪽 아래 "공격" 단추를 누르면 탐험 막대를 휘둘러요.</span></li>
       <li><b>화난 동물</b><span>머리 위에 빨간 표시가 있는 동물은 조심해요. 빨간 고리 안에 들어가면 쫓아오고, 몸을 부르르 떨며 빨간 띠를 보이면 그 방향으로 돌진하니 옆으로 피해요. 헛돌진해서 어지러워할 때 때리면 두 칸이 깎여요. 멀리 달아나면 포기하고 돌아가요. 물리치면 금화를, 가끔 하트·돋보기도 떨어뜨려요. 한 번 물리친 맹수는 그 판에서 다시 나타나지 않아요.</span></li>
@@ -3800,8 +3800,11 @@ function draw(dt) {
     const s = project(p.x, p.y, 3 + (1.3 - p.life) * 1.4);
     if (!s[2]) return;
     ctx.globalAlpha = clamp(p.life * 2, 0, 1); ctx.font = '24px ' + FD; ctx.textAlign = 'center';
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(7,16,30,.85)'; ctx.strokeText(p.text, s[0], s[1]);
-    ctx.fillStyle = p.col; ctx.fillText(p.text, s[0], s[1]);
+    let tx = s[0]; if (p.coin) { const w = ctx.measureText(p.text).width, cx = s[0] - w / 2 - 4, cy = s[1] - 8, r = 11; tx = s[0] + 12; /* 금화 */
+      const gr = ctx.createRadialGradient(cx - 3, cy - 4, 1, cx, cy, r); gr.addColorStop(0, '#fff6c2'); gr.addColorStop(0.45, '#f5c542'); gr.addColorStop(1, '#b8860b');
+      ctx.beginPath(); ctx.arc(cx, cy, r + 2, 0, 6.283); ctx.fillStyle = 'rgba(7,16,30,.85)'; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#d9a520'; ctx.beginPath(); ctx.arc(cx, cy, r - 3, 0, 6.283); ctx.stroke(); }
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(7,16,30,.85)'; ctx.strokeText(p.text, tx, s[1]);
+    ctx.fillStyle = p.col; ctx.fillText(p.text, tx, s[1]);
   });
   ctx.globalAlpha = 1;
 
@@ -3949,7 +3952,7 @@ function toast(text, life) {
   if (S.toast && S.toast.life > 0.7 && S.toast.text !== text) { S.toastQ = S.toastQ || []; if (S.toastQ.some(q => q.text === text)) return; if (S.toastQ.length >= 3) S.toastQ.shift(); S.toastQ.push({ text: text, life: L }); return; }
   S.toast = { text: text, life: L };
 }
-function pop(x, y, text, col) { S.pops.push({ x: x, y: y, text: text, col: col, life: 1.3 }); }
+function pop(x, y, text, col, coin) { S.pops.push({ x: x, y: y, text: text, col: col, coin: coin, life: 1.3 }); }
 function setAccent(c) { document.documentElement.style.setProperty('--accent', c); }
 function doneCount() { return S.markers.filter(m => m.solved).length; }
 
@@ -3979,7 +3982,7 @@ function enterZone(key, quiet) {
 }
 
 function pick(it) {
-  if (it.k === 'coin') { it.got = true; coinGain(it.v || COIN_U); pop(it.x, it.y, '🪙 +' + (it.v || COIN_U), '#ffd86a'); beep(1300, 1800, 0.08, 'triangle', 0.05); renderHud(); return; }
+  if (it.k === 'coin') { it.got = true; coinGain(it.v || COIN_U); pop(it.x, it.y, '+' + (it.v || COIN_U), '#ffd86a', true); /* 금화 그림을 함께 (🪙 글자는 폰에서 은화로 보여서) */ beep(1300, 1800, 0.08, 'triangle', 0.05); renderHud(); return; }
   if (it.k === 'chest') {
     it.got = true; chime([72, 79, 84, 88]);
     ['#ffe14d', '#ffffff', '#ffb43d'].forEach(cc => puff(it.x, it.y, 1, cc, 12, 3.4, 0.22, 0.8, 3.2, 4));
@@ -5108,7 +5111,7 @@ function renderTitles() {
 /* 다음 판에 노려 볼 것: [아이콘, 짧은 글] (2026-11-30 선생님: 줄바꿈이 보기 싫음 → 짧게, 왼쪽 정렬 목록으로) */
 function nextGoals() {
   const out = [];
-  { const bal = coinBal(), c = LOOKS.map((l, i) => i).filter(i => !lookHave(i) && shopPrice(i) > 0).sort((a, b) => shopPrice(a) - shopPrice(b))[0]; if (c !== undefined) out.push(bal >= shopPrice(c) ? ['🛒', '「' + LOOKS[c].name + '」 살 수 있어요'] : ['🪙', '코인 ' + bal + ' / ' + shopPrice(c) + ' (' + LOOKS[c].name + ')']); }
+  { const bal = coinBal(), c = LOOKS.map((l, i) => i).filter(i => !lookHave(i) && shopPrice(i) > 0).sort((a, b) => shopPrice(a) - shopPrice(b))[0]; if (c !== undefined) out.push(bal >= shopPrice(c) ? ['🛒', '「' + LOOKS[c].name + '」 살 수 있어요'] : ['gold', '코인 ' + bal + ' / ' + shopPrice(c) + ' (' + LOOKS[c].name + ')']); }
   const zs = ZONES.map(z => [z, dexCount(z), z.quizzes.length]).filter(a => a[1] < a[2]).sort((a, b) => (a[2] - a[1]) - (b[2] - b[1]));
   if (zs[0]) out.push(['📖', zs[0][0].short + ' 카드 ' + zs[0][1] + '/' + zs[0][2]]);
   const sets = Object.keys(BOSS).map(k => [k, setOf(k).filter(lookHave).length]).filter(a => a[1] > 0 && a[1] < 5).sort((a, b) => b[1] - a[1]);
@@ -5123,7 +5126,7 @@ function goalList(el, goals, head) {
   el.innerHTML = ''; el.hidden = !goals.length; if (!goals.length) return;
   const h = document.createElement('h4'); h.textContent = head; el.appendChild(h);
   const ul = document.createElement('ul'); ul.className = 'goals';
-  goals.forEach(g => { const li = document.createElement('li'), i = document.createElement('span'), s = document.createElement('span'); i.className = 'gi'; i.textContent = g[0]; s.textContent = g[1]; li.append(i, s); ul.appendChild(li); });
+  goals.forEach(g => { const li = document.createElement('li'), i = document.createElement('span'), s = document.createElement('span'); i.className = 'gi'; if (g[0] === 'gold') i.innerHTML = '<i class=\"gold\" aria-hidden=\"true\"></i>'; else i.textContent = g[0]; s.textContent = g[1]; li.append(i, s); ul.appendChild(li); });
   el.appendChild(ul);
 }
 function openQuiz(m) {
@@ -5899,7 +5902,7 @@ function renderLook() {
   const g = $('lookGrid'), top = g.scrollTop; g.innerHTML = '';
   { const d = document.createElement('div'); d.className = 'shard-bar coin-bar';
     d.innerHTML = '<b></b><small></small>';
-    d.querySelector('b').textContent = '🪙 코인 ' + coinBal();
+    d.querySelector('b').innerHTML = '<i class=\"gold\" aria-hidden=\"true\"></i> 코인 '; d.querySelector('b').append(String(coinBal()));
     d.querySelector('small').textContent = '모자·옷·신발은 처음 화면의 🛒 상점에서 · 무기·탈것은 대왕을 물리쳐야 나와요';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
@@ -6312,8 +6315,8 @@ function winGame() {
     const M = MODS[S.mod], box = $('winRun'); box.innerHTML = '';
     const h = document.createElement('h4'); h.textContent = '이번 판 돌아보기'; box.appendChild(h);
     const ch = document.createElement('div'); ch.className = 'chips';
-    [['📖 새로 모은 문제', S.newDex || 0], ['💎 보물상자', S.chests || 0], ['🔎 단서', S.clueN || 0], ['🔥 최고 연속', S.bestCombo || 0], ['🐾 퇴치', S.beat || 0], ['🪙 코인', '+' + (S.coinsRun || 0)]]
-      .forEach(a => { const s = document.createElement('span'); s.textContent = a[0] + ' ' + a[1]; ch.appendChild(s); });
+    [['📖 새로 모은 문제', S.newDex || 0], ['💎 보물상자', S.chests || 0], ['🔎 단서', S.clueN || 0], ['🔥 최고 연속', S.bestCombo || 0], ['🐾 퇴치', S.beat || 0], ['gold', '코인 +' + (S.coinsRun || 0)]]
+      .forEach(a => { const s = document.createElement('span'); if (a[0] === 'gold') { s.innerHTML = '<i class=\"gold\" aria-hidden=\"true\"></i> '; s.append(a[1]); } else s.textContent = a[0] + ' ' + a[1]; ch.appendChild(s); });
     box.appendChild(ch);
     if (M) { const p = document.createElement('p'); p.style.margin = '0';
       if (S.modGot) { p.className = S.newTitle ? 'tt-new' : ''; p.textContent = M.ic + ' ' + M.name + ' 도전 성공!' + (S.newTitle ? ' 🏅 새 칭호 「' + M.title + '」' : ''); if (S.newTitle) fanfare(); }
@@ -6551,7 +6554,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-124';
+const VERSION = '2026-11-30-125';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
@@ -6682,7 +6685,7 @@ function tutGo(n) {
   else if (n === 1) { tutMove = 0; tutPx = S.x; tutPy = S.y; tutSay('움직여 보세요', COARSE ? '화면 아무 데나 누른 채, 가고 싶은 쪽으로 끌어요. 손가락을 떼면 멈춰요.' : '방향키 ↑ ↓ ← → (또는 W A S D)를 눌러 걸어 봐요.'); }
   else if (n === 2) { tutTarget = tutGlow; tutSay('빛나는 곳을 찾아가요', '하늘색 화살표를 따라가서, 노랗게 빛나는 바위에 닿아 봐요.'); }
   else if (n === 3) tutQuiz();
-  else if (n === 4) tutCard('하트·코인·돋보기', '<p><b>하트</b>: 문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 잃으면 베이스캠프에서 다시 출발해요(푼 문제는 그대로).</p><p><b>🪙 코인</b>: 보물상자·맹수·대왕에게서 떨어져요. 주워 모아 상점에서 모자·옷·신발을 사요.</p><p><b>돋보기</b>: 문제에서 틀린 보기 하나를 지워 줘요.</p>', '다음', () => tutRectOf(['hHearts', 'hCoinBox', 'hHint']));
+  else if (n === 4) tutCard('하트·코인·돋보기', '<p><b>하트</b>: 문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 잃으면 베이스캠프에서 다시 출발해요(푼 문제는 그대로).</p><p><b><i class="gold" aria-hidden="true"></i> 코인</b>: 보물상자·맹수·대왕에게서 떨어져요. 주워 모아 상점에서 모자·옷·신발을 사요.</p><p><b>돋보기</b>: 문제에서 틀린 보기 하나를 지워 줘요.</p>', '다음', () => tutRectOf(['hHearts', 'hCoinBox', 'hHint']));
   else if (n === 5) tutCard('체온', '<p>이 막대가 <b>체온</b>이에요. 더운 기후에서는 오른쪽(빨강)으로, 추운 기후에서는 왼쪽(파랑)으로 움직여요.</p><p>끝까지 가면 하트를 잃어요. 더우면 <b>물가</b>에서 식히고, 추우면 <b>모닥불</b> 곁에서 녹여요.</p>', '다음', () => tutRectOf(['hTemp']));
   else if (n === 6) { tutHits = 0; tutAtkPrev = S.atkT; tutDummy.g.visible = true; tutTarget = tutDummy; puff(tutDummy.x, tutDummy.y, 1, '#ffffff', 12, 3, 0.3, 0.7, 2.5, 1); tutSay('허수아비를 세 번 때려 보세요', '화살표를 따라 허수아비 앞으로 가서 ' + (COARSE ? '오른쪽 아래의 "공격" 단추를 눌러요.' : '스페이스(또는 오른쪽 아래의 "공격" 단추)를 눌러요.')); }
   else if (n === 7) tutCard('작은 지도 읽는 법', TUT_LEGEND + '<p class="tut-keys">아직 찾지 못한 문제, 물가·모닥불, 동물은 표시되지 않아요. 직접 돌아다니며 찾아야 해요.</p>', '다음', () => tutCv(VW - MINI_W - 18, VH - MINI_H - 18, MINI_W + 12, MINI_H + 12));
