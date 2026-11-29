@@ -3804,7 +3804,7 @@ function update(dt) {
   if (S.sprintT > 0) { S.sprintT -= dt; spd *= 1.6; } /* 바람 말 질주 */
   if (gearOf('shoes').allrun) spd *= gearOf('shoes').allrun; /* 상점 신발 */
   if (S.chargeT > 0) { S.chargeT -= dt; R.animals.forEach(a => { if (!a.angry || a.mode === 'gone' || a.mode === 'dizzy' || S.chargeHit.indexOf(a) >= 0) return; if (a.boss && !S.onIsle) return; if (Math.hypot(a.x - S.x, a.y - S.y) < 60 + (a.boss ? a.cfg.body * 0.6 : 0)) { S.chargeHit.push(a); hitAnimal(a, S.dvx, S.dvy); if (a.hp > 0) hitAnimal(a, S.dvx, S.dvy); } }); } /* 엘크 돌진 */
-  if (gearOf('shoes').run === S.zone && !IN_CAVE) spd *= 1.12; /* 그 기후 신발 */
+  if (gearOf('shoes').run === S.zone && !IN_CAVE) spd *= 1.04 + 0.04 * (GRADE[S.zone] || 1); /* 그 기후 신발: 어려운 대왕 것일수록 빠름 */ /* 그 기후 신발 */
   if (mountIs('horse')) spd *= 1.06; /* 아기 바람 말 */
   if (S.boostT > 0) { S.boostT -= dt; spd *= 1.2; if (S.boostT <= 0) toast('바람이 잦아들었어요. 다시 보통 걸음이에요'); } /* 연속 정답 3번부터: 잠깐 빨리 걷기 */
   if (len > 0) { vx /= len; vy /= len; }
@@ -3844,7 +3844,7 @@ function update(dt) {
   else { S.zoneT += dt; if (S.zoneT > 0.5) { S.zonePend = null; enterZone(z); } }
 
   /* 섬에 들어서고 나가기 (육계사주가 열린 뒤에는 대왕 음악) */
-  { const on = !!ISLE && inIsle(S.x, S.y, 1.02); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast('「' + bossName() + '」의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
+  { const on = !!ISLE && inIsle(S.x, S.y, 1.02); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast('「' + bossName() + '」(' + stars(ISLE.boss) + ')의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
   if ((BAR_OPEN || IN_CAVE) && S.haz && S.haz.length) { hazStep(dt); if (S.state !== 'play') return; }
   if (S.barStarted && BAR_RISE < 1) {
     BAR_RISE = Math.min(1, BAR_RISE + dt / 3.6); setBarMesh();
@@ -3990,6 +3990,10 @@ function iGa(w) { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >
 /* ---------- 섬의 대왕(보스) 10종과 육계사주 ----------
    판마다 기후 하나의 대왕이 그 기후 앞바다의 섬에 산다. 공격은 모두 빨간 원·빨간 띠로 미리 알려 주고,
    돌진을 피하면 어지러워하고(두 칸), 큰 기술을 쓴 뒤에는 잠깐 숨을 고른다(이때 때리기). 체력이 반 아래면 화가 나서 빨라진다. */
+/* 대왕 등급: ★ 쉬움 · ★★ 보통 · ★★★ 어려움 — 어려운 대왕일수록 세트 아이템(무기 공격·옷 방어·신발 빠르기)이 좋다 */
+const GRADE = { cs: 1, cb: 1, af: 1, bw: 2, cm: 2, d: 2, bs: 2, aw: 3, e: 3, h: 3 };
+const GRADE_K = { 1: { hp: 0.85, spd: 1, rest: 1.05 }, 2: { hp: 1, spd: 1.05, rest: 0.92 }, 3: { hp: 1.3, spd: 1.12, rest: 0.78 } };
+function stars(z) { return '★'.repeat(GRADE[z] || 1); }
 const BOSS = {
   af: { name: '덩굴 골렘', hp: 30, spd: 105, body: 130, top: 7.6, atk: ['stomp', 'rain', 'beam'], ex: ['spiral', 'hunt'], fx2: 'rain', stompR: 240, rainN: 6, rainR: 95, fx: 'rain', beam: { len: 440, w: 130, col: '#3f9a4d', word: '휘익!' } },
   aw: { name: '들불 사자', hp: 30, spd: 150, body: 115, top: 5.2, atk: ['charge', 'fire', 'charge2'], ex: ['fan', 'nova'], fx2: 'fire', len: 560 },
@@ -4062,7 +4066,7 @@ function nearPlayer(rnd, rad) { for (let k = 0; k < 12; k++) { const an = rnd() 
 /* 큰 기술 고르기 */
 function bossAttack(a, dx, dy, d) {
   const C = a.cfg, sp = a.ph2 ? 0.78 : 1;
-  const tier = a.tier || 0, pool = C.atk.concat(C.ex && (a.ph2 || tier >= 1) ? [C.ex[0]] : [], C.ex && (tier >= 3 || (a.ph2 && tier >= 1)) ? [C.ex[1]] : []); /* 좋은 아이템(그 대왕 세트)을 많이 모을수록 공격이 늘어난다 */
+  const gr = GRADE[a.kind] || 1, pool = C.atk.concat(C.ex && (gr >= 2 || a.ph2) ? [C.ex[0]] : [], C.ex && (gr >= 3 || (gr >= 2 && a.ph2)) ? [C.ex[1]] : []); /* 등급이 높은 대왕일수록 공격이 많다 (★ 화나면 하나 더, ★★ 처음부터 하나·화나면 둘, ★★★ 처음부터 둘) */
   let opts = pool.filter(k => !(k === 'stomp' && d > C.stompR * 0.85) && !((k === 'charge' || k === 'charge2' || k === 'dive') && d < 130));
   if (opts.length > 1) opts = opts.filter(k => k !== a.last);
   if (!opts.length) opts = pool.filter(k => k !== 'stomp');
@@ -4148,7 +4152,7 @@ function bossStep(a, dt, dx, dy, d) {
   if (a.mode === 'sleep' || a.mode === 'back') {
     a.mode = 'wake'; a.t = 1.3; a.mv = false; a.tang = Math.atan2(dx, dy);
     pop(a.x, a.y, '!!', '#ff4a3d'); beep(140, 70, 0.7, 'sawtooth', 0.1); beep(300, 120, 0.6, 'square', 0.06); R.shake = 0.4;
-    if (!S.toldBoss) { S.toldBoss = true; toast(iGa(C.name) + ' 깨어났어요! 빨간 원·띠를 피하고, 어지러워하거나 숨을 고를 때 때려요' + (a.tier ? ' · 세트 ' + a.tier + '/5를 가진 탐험가라 더 세게 덤벼요' : '') + (bossSeer() ? ' · 📖 도감 카드를 완성해서 대왕의 공격이 미리 보여요!' : '')); }
+    if (!S.toldBoss) { S.toldBoss = true; toast(iGa(C.name) + ' 깨어났어요! (' + stars(a.kind) + ') 빨간 원·띠를 피하고, 어지러워하거나 숨을 고를 때 때려요' + (GRADE[a.kind] === 3 ? ' · 어려운 대왕이라 좋은 아이템을 줘요' : '') + (bossSeer() ? ' · 📖 도감 카드를 완성해서 대왕의 공격이 미리 보여요!' : '')); }
     musicStart('boss');
     return false;
   }
@@ -4156,7 +4160,7 @@ function bossStep(a, dt, dx, dy, d) {
   if (a.mode === 'chase') {
     a.tang = Math.atan2(dx, dy);
     if (a.cool <= 0 && S.inv < 1.2) { bossAttack(a, dx, dy, d); return false; }
-    a.mv = d > 210 ? move(dx / d, dy / d, C.spd * (a.ph2 ? 1.15 : 1) * (1 + 0.05 * (a.tier || 0))) : false;
+    a.mv = d > 210 ? move(dx / d, dy / d, C.spd * (a.ph2 ? 1.15 : 1) * GRADE_K[GRADE[a.kind] || 1].spd) : false;
     return false;
   }
   if (a.mode === 'wind') {
@@ -4183,7 +4187,7 @@ function bossStep(a, dt, dx, dy, d) {
     return false;
   }
   if (a.mode === 'cast') { a.t -= dt; a.mv = false; if (a.t <= 0) { a.mode = 'rest'; a.t = a.after || 0.9; } return false; }
-  if (a.mode === 'rest' || a.mode === 'dazed') { a.t -= dt; a.mv = false; if (a.t <= 0) { a.mode = 'chase'; a.cool = (a.ph2 ? 0.7 : 1.1) * (1 - 0.07 * (a.tier || 0)); } return false; }
+  if (a.mode === 'rest' || a.mode === 'dazed') { a.t -= dt; a.mv = false; if (a.t <= 0) { a.mode = 'chase'; a.cool = (a.ph2 ? 0.7 : 1.1) * GRADE_K[GRADE[a.kind] || 1].rest; } return false; }
   a.mode = 'chase';
   return false;
 }
@@ -5476,13 +5480,14 @@ function lookBtn(i) {
    주운 코인 50개마다 'ka~ke:번호' 열쇠 하나(서버 저장 칸 8000자를 넘지 않게), 50개가 안 된 나머지는 이 기기에(climate-coinpend). 산 아이템마다 'bp:아이템번호'. 남은 코인 = 주운 코인 + 예전 조각×30 − 산 값. 값(SHOP_P)은 바꾸지 말 것(산 값 계산이 달라짐) */
 const COIN_U = 10, COIN_K = 50, COIN_P = ['ka', 'kb', 'kc', 'kd', 'ke'], COINPEND_KEY = 'climate-coinpend';
 let coinPend = 0; try { coinPend = Math.max(0, parseInt(localStorage.getItem(COINPEND_KEY) || '0', 10) || 0); } catch (e) { coinPend = 0; }
-const SHOP_P = { hat: 400, shoes: 400, outfit: { 0.05: 300, 0.08: 400, 0.1: 500, 0.12: 650, 0.15: 800 } }; /* 2026-11-30 물가 다시 매김 (학생 공개 전이라 바꿈) */
+const SHOP_P = { hat: 400, shoes: 400 }; /* 2026-11-30 물가 다시 매김 (학생 공개 전이라 바꿈) */
 const SHOP_ONLY = { '탐험대 제복': 1500, '구름 운동화': 2000, '별빛 망토': 3000, '황금 장화': 3500 };
 function shopPrice(i) {
   const l = LOOKS[i]; if (!l || l.legend || l.legacy) return 0;
   if (l.shop) return SHOP_ONLY[l.name] || 0;
   if (l.slot === 'hat' || l.slot === 'shoes') return SHOP_P[l.slot];
-  if (l.slot === 'outfit') { const d = (GEAR[l.name] || {}).def; return SHOP_P.outfit[d] || 200; }
+  if (l.slot === 'outfit') { const d = (GEAR[l.name] || {}).def || 0.05; return Math.round(d * 5000 / 50) * 50; } /* 방어 5% 250 ~ 15% 750 */
+  if (l.slot === 'shoes' && GRADE[l.from]) return 250 + 100 * GRADE[l.from]; /* ★ 350 · ★★ 450 · ★★★ 550 */
   return 0; /* 무기·탈것은 못 산다 */
 }
 function shardKeys(p) { return dexHave.filter(k => k.indexOf(p + ':') === 0); }
@@ -5515,13 +5520,15 @@ function coinDrop(x, y, total) { /* 금화 하나에 전체 금액 (2026-11-30 �
    입고 있는 것만 힘을 낸다. 이름으로 찾는다(번호는 서버 저장용이라 그대로 둠).
    atk: 공격력 배율(그 기후 대왕에게는 ×1.3 더) · wx: 막는 날씨 사건의 기후 · def: 다칠 때 막을 확률 · run: 이 기후 땅에서 걸음 ×1.2 · sp: 탈것 특수 능력 */
 const GEAR = {
-  '덩굴 지팡이': { atk: 1.1 }, '바람 부채': { atk: 1.1 }, '올리브 가지': { atk: 1.1 }, '안개 등불': { atk: 1.15 }, '비구름 지팡이': { atk: 1.15 },
-  '전갈 꼬리 지팡이': { atk: 1.2 }, '불꽃 창': { atk: 1.25 }, '깃털 창': { atk: 1.25 }, '얼음 방망이': { atk: 1.3 }, '가문비 도끼': { atk: 1.35 },
+  /* ★ */ '덩굴 지팡이': { atk: 1.1 }, '올리브 가지': { atk: 1.1 }, '안개 등불': { atk: 1.15 },
+  /* ★★ */ '전갈 꼬리 지팡이': { atk: 1.2 }, '비구름 지팡이': { atk: 1.2 }, '바람 부채': { atk: 1.25 }, '가문비 도끼': { atk: 1.25 },
+  /* ★★★ */ '불꽃 창': { atk: 1.35 }, '얼음 방망이': { atk: 1.35 }, '깃털 창': { atk: 1.4 },
   '종유석 창': { atk: 1.5 }, '용암 대검': { atk: 1.6 }, /* 2026-11-30 대왕이 너무 쉽게 깨져 낮춤 */
   '잎사귀 왕관': { wx: 'af' }, '불꽃 갈기 모자': { wx: 'aw' }, '사막 터번': { wx: 'bw' }, '유목민 털모자': { wx: 'bs' }, '올리브 화관': { wx: 'cs' },
   '구름 모자': { wx: 'cb' }, '삿갓': { wx: 'cm' }, '가문비 뿔 머리띠': { wx: 'd' }, '얼음 왕관': { wx: 'e' }, '안데스 털모자': { wx: 'h' }, '현무암 투구': { cave: 1 },
-  '지중해 옷': { def: 0.05 }, '불꽃 갈기 옷': { def: 0.08 }, '회오리 옷': { def: 0.08 }, '안개 망토 옷': { def: 0.08 }, '모래 망토 옷': { def: 0.08 },
-  '덩굴 옷': { def: 0.1 }, '장마 비옷': { def: 0.1 }, '콘도르 날개 옷': { def: 0.1 }, '가문비 털옷': { def: 0.12 }, '얼음 갑옷': { def: 0.15 },
+  /* ★ */ '지중해 옷': { def: 0.05 }, '덩굴 옷': { def: 0.06 }, '안개 망토 옷': { def: 0.07 },
+  /* ★★ */ '모래 망토 옷': { def: 0.09 }, '장마 비옷': { def: 0.09 }, '회오리 옷': { def: 0.1 }, '가문비 털옷': { def: 0.1 },
+  /* ★★★ */ '불꽃 갈기 옷': { def: 0.13 }, '콘도르 날개 옷': { def: 0.14 }, '얼음 갑옷': { def: 0.15 },
   '이끼 장화': { run: 'af' }, '불꽃 신발': { run: 'aw' }, '모래 샌들': { run: 'bw' }, '바람 장화': { run: 'bs' }, '올리브 샌들': { run: 'cs' },
   '안개 신발': { run: 'cb' }, '빗물 장화': { run: 'cm' }, '눈 장화': { run: 'd' }, '얼음 신발': { run: 'e' }, '깃털 신발': { run: 'h' },
   '아기 덩굴 골렘': { sk: 'golem' }, '아기 들불 사자': { sk: 'lion' }, '아기 모래 전갈': { sk: 'scorp' }, '아기 바람 말': { sk: 'horse' }, '아기 올리브 거북': { sk: 'turtle' },
@@ -5570,7 +5577,7 @@ function gearText(i, long) {
   if (g.wx) return WX_EVENT[g.wx].name + ' 막기';
   if (g.cave) return '동굴 낙석·불똥 막기';
   if (g.def) return '방어 ' + Math.round(g.def * 100) + '%';
-  if (g.run) return ZK[g.run].short + '에서 빨리 걷기';
+  if (g.run) return ZK[g.run].short + '에서 빨리 걷기' + (long ? ' ×' + (1.04 + 0.04 * (GRADE[g.run] || 1)).toFixed(2) : '');
   if (g.sk) return SKILLS[g.sk][0] + ' ' + SKILLS[g.sk][1] + (long ? ': ' + SKILLS[g.sk][3] : '');
   if (g.allrun) return '어디서나 빨리 걷기' + (long ? ' ×' + g.allrun : '');
   return '';
@@ -5588,7 +5595,7 @@ function renderLook() {
     d.querySelector('small').textContent = '모자·옷·신발은 코인으로 사요 · 무기·탈것은 대왕을 물리쳐야 나와요';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
-  ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(ZK[z].name + ' · ' + BOSS[z].name + ' 세트 ' + n + '/5' + (n === 5 ? ' ★ 완성' : ''), ids, n === 5); });
+  ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(stars(z) + ' ' + BOSS[z].name + ' 세트 ' + n + '/5 · ' + ZK[z].short + (n === 5 ? ' ★ 완성' : ''), ids, n === 5); });
   sec('🛒 상점 전용 — 코인으로만 살 수 있어요', LOOKS.map((l, i) => i).filter(i => LOOKS[i].shop), false);
   sec('✨ 숨은 보상 — 동굴 괴물과 사바나의 하마 대장이 가끔만 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
   g.scrollTop = top;
@@ -5935,7 +5942,7 @@ function startGame(run, tut) {
   S.wx = null; S.wxNext = 30 + Math.random() * 20;
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
   S.haz = [];
-  { const B = boss(); if (B && ISLE) { B.tier = setOf(ISLE.boss).filter(lookHave).length; B.hpMax = Math.round(B.cfg.hp * BOSS_HP_K * (1 + 0.15 * B.tier) * (S.mod === 'king' ? 1.3 : 1)); /* 그 대왕 세트를 모을수록 체력 +15%씩 */ B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
+  { const B = boss(); if (B && ISLE) { B.hpMax = Math.round(B.cfg.hp * BOSS_HP_K * GRADE_K[GRADE[ISLE.boss] || 1].hp * (S.mod === 'king' ? 1.3 : 1)); /* 대왕 등급에 따라 체력 */ B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
   if (run) {
     /* 저장해 둔 탐험을 이어서 한다 */
     S.x = clamp(run.x, 50, WW - 50); S.y = clamp(run.y, 60, WH - 50);
@@ -6228,7 +6235,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-110';
+const VERSION = '2026-11-30-111';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
