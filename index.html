@@ -134,7 +134,9 @@ p { margin: 0; }
 .q { font-size: 17px; font-weight: 500; }
 .bq-dots { margin: 0; letter-spacing: 0.3em; color: #ffe14d; font-size: 15px; }
 .bq-time { height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
-.bq-time i { display: block; height: 100%; width: 100%; background: #ff7a5c; transition: width .1s linear; }
+.bq-time i { display: block; height: 100%; width: 100%; background: #ffc53d; transition: width .1s linear, background .3s; }
+.bq-time i.hurry { background: #ff4a3d; animation: bqblink .5s steps(2) infinite; }
+@keyframes bqblink { 50% { opacity: .55; } }
 .shard-bar { display: grid; gap: 4px; padding: 8px 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(183, 156, 255, .1); border: 1px solid rgba(183, 156, 255, .4); font-size: 13px; }
 .shard-bar .sb { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .shard-bar .sb i { display: block; height: 100%; background: #b79cff; }
@@ -184,30 +186,57 @@ p { margin: 0; }
 .clues { font-size: 13.5px; background: rgba(159, 232, 255, .08); border: 1px dashed rgba(159, 232, 255, .45); border-radius: 8px; padding: 6px 10px; display: grid; gap: 2px; }
 .clues b { color: #9fe8ff; }
 .clues.on { color: #9fe8ff; border-style: solid; }
-.qa-l, .qa-r { display: grid; gap: 14px; align-content: start; min-width: 0; } /* 문제 창 왼쪽(이야기·문제)·오른쪽(보기·결과) 묶음 — 넓은 화면에서는 위아래로 쌓임 */
 .choices .btn.clue::after { content: '🔎 단서로 지움'; text-decoration: none; display: inline-block; margin-left: auto; white-space: nowrap; font-size: 12px; color: #9fe8ff; font-weight: 500; }
 @media (max-height: 520px) { .story, .clues { font-size: 12.5px; } .story { padding: 0 8px; } }
-/* 가로로 눕힌 휴대폰: 문제 창을 두 칸으로 — 왼쪽은 이야기·문제, 오른쪽은 보기·결과 (세로로 길어져 보기가 잘리지 않게, 2026-11-30) */
-@media (max-height: 560px) and (min-width: 600px) {
-  #quiz:not(.wide) .panel { width: min(920px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: stretch; column-gap: 18px; padding: 14px 18px; }
-  #quiz:not(.wide) .qa-r { align-content: center; } /* 보기는 세로 가운데 */
-  #quiz .qa-l, #quiz .qa-r { gap: 8px; }
-  #quiz h2 { font-size: 21px; }
-  #quiz .tag { font-size: 11.5px; letter-spacing: 0.02em; }
-  #quiz .q { font-size: 15.5px; line-height: 1.5; }
-  #quiz .choices { gap: 6px; }
-  #quiz .choices .btn { min-height: 46px; padding: 6px 12px; font-size: 14.5px; line-height: 1.35; }
-  #quiz .choices .btn .cn { flex-basis: 24px; height: 24px; font-size: 13px; }
-  #quiz .qbox { font-size: 15px; padding: 9px 12px; }
-  #quiz .story { font-size: 12.5px; }
-  #quiz .fb { font-size: 13.5px; padding: 8px 10px; line-height: 1.5; }
-  #quiz .bar .btn { min-height: 40px; padding: 6px 14px; font-size: 14.5px; }
-  #quiz.done .story, #quiz.done #quizClues { display: none; } /* 다 푼 뒤에는 이야기 글을 접고 결과를 보여 준다 */
-  #quiz .card { padding: 8px 10px; gap: 4px; }
-  #quiz .card h3 { font-size: 14px; }
-  #quiz .facts { font-size: 12.5px; gap: 3px; }
-  #quiz .facts div { grid-template-columns: 4.6em 1fr; gap: 6px; }
-  #quiz .facts dt { font-size: 12.5px; }
+/* 문제 창 (2026-11-30 세 번째 디자인: 선생님 "여전히 별로" → 퀴즈 게임처럼 — 머리 줄, 큰 문제, 색 타일 보기 셋, 결과, 접는 기후 카드) */
+#quiz .panel.quizp { width: min(860px, 100%); gap: 10px; padding: 14px 16px; border-width: 3px; }
+.qhead { display: flex; align-items: center; gap: 12px; }
+.qicon { flex: 0 0 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: rgba(255, 255, 255, .08); border: 2px solid var(--accent); }
+.qicon:empty { display: none; }
+.qtt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.qtt .tag { font-size: 11.5px; letter-spacing: .02em; }
+.qtt h2 { font-size: 20px; line-height: 1.2; margin: 0; }
+.qtt .story { border: 0; padding: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qtools { display: flex; gap: 6px; flex: 0 0 auto; }
+.btn.small { min-height: 34px; padding: 4px 12px; font-size: 13.5px; }
+#quiz .qbox { border: 0; background: none; padding: 4px 2px; font-size: 18px; font-weight: 700; text-align: center; line-height: 1.45; }
+/* 보기: 색 타일 셋을 나란히 */
+:is(#quiz .choices:not(.gr), #bq .choices) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; min-height: 96px; padding: 10px 10px 12px; border: 0; border-radius: 14px; color: #fff; font-size: 15.5px; font-weight: 700; line-height: 1.35; box-shadow: 0 5px 0 rgba(0, 0, 0, .35); transition: transform .08s, filter .2s, opacity .2s; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(1) { background: #d9534a; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(2) { background: #2f7fd6; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(3) { background: #2a9d63; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(4) { background: #c98a14; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn .cn { flex: 0 0 auto; width: 28px; height: 28px; background: rgba(255, 255, 255, .92); color: #07131f; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.right { outline: 4px solid #fff; box-shadow: 0 0 0 7px rgba(74, 217, 138, .9), 0 5px 0 rgba(0, 0, 0, .35); opacity: 1; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.right .cn { background: #4ad98a; color: #07131f; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.wrong { filter: grayscale(.85) brightness(.7); opacity: .6; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.wrong .cn { background: rgba(255, 255, 255, .7); color: #07131f; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn[disabled]:not(.right):not(.wrong) { opacity: .55; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.clue::after { content: '🔎 단서로 지움'; margin: 0; font-size: 11.5px; color: #fff; }
+#quiz .clues { justify-self: center; }
+#quiz.done .choices:not(.gr) .btn:not(.right) { filter: grayscale(.8) brightness(.65); opacity: .5; } /* 다 풀면 정답 타일만 또렷하게 */
+#quiz.done .story, #quiz.done #quizClues { display: none; }
+#quiz.done .choices:not(.gr) .btn { min-height: 60px; }
+#quiz .fb { font-size: 14.5px; line-height: 1.55; }
+#quiz .card { padding: 8px 12px; }
+#quiz .card summary { cursor: pointer; font-weight: 700; color: var(--accent); font-size: 14px; }
+#quiz .card[open] summary { margin-bottom: 6px; }
+#quiz .bar:has(#btnGo[hidden]) { display: none; }
+#quiz .bar { justify-content: center; }
+#quiz .bar .btn { min-width: 200px; }
+@media (max-width: 560px) { /* 세로 휴대폰: 타일을 한 줄씩 */
+  :is(#quiz .choices:not(.gr), #bq .choices) { grid-template-columns: 1fr; }
+  :is(#quiz .choices:not(.gr), #bq .choices) .btn { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 56px; }
+}
+@media (max-height: 560px) { /* 가로 휴대폰: 한 화면에 */
+  #quiz .panel.quizp { gap: 7px; padding: 10px 14px; }
+  .qicon { flex-basis: 40px; height: 40px; font-size: 23px; }
+  .qtt h2 { font-size: 18px; }
+  #quiz .qbox { font-size: 16px; padding: 0 2px; }
+  :is(#quiz .choices:not(.gr), #bq .choices) .btn { min-height: 78px; font-size: 14.5px; }
+  #quiz .fb { font-size: 13.5px; padding: 7px 10px; }
 }
 .story { margin: 0; font-size: 14px; color: var(--muted); border-left: 3px solid var(--accent); padding: 2px 10px; }
 .choices { display: grid; gap: 8px; }
@@ -772,7 +801,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>아이템은 끝까지</b><span>탐험 중에 주운 아이템은 탐험에 성공해야 내 것이 돼요. 중간에 "새로 시작"을 누르면 주운 것은 사라져요("이어서 하기"에서는 남아 있어요).</span></li>
       <li><b>도감</b><span>한 번에(돋보기 없이) 맞힌 문제가 기후 카드에 모여요. 기후마다 문제를 모두 모으면 카드가 완성돼요(아래 기후 도감).</span></li>
       <li><b>작은 지도</b><span>오른쪽 아래에 있어요. 땅의 색이 기후 구역이고, 내 자리(주황), 푼 문제(초록), 대왕의 섬(★)만 보여요. 아직 찾지 못한 문제, 물가·모닥불, 동물은 표시되지 않아요.</span></li>
-      <li><b>보물상자·이벤트</b><span>문제를 한 번에 맞히면 보물상자가 나와요. 열면 코인이 쏟아지고, 하트가 하나만 남았으면 하트도 나와요. 돋보기는 3개까지만 들 수 있어요. 걷다 보면 가끔 파란 빛기둥(이벤트)이 서요. 1분 안에 가면 짧은 사건과 문제가 나오고, 틀려도 하트는 그대로예요.</span></li>
+      <li><b>보물상자</b><span>문제를 한 번에 맞히면 보물상자가 나와요. 열면 금화가 나오고, 하트가 모자라면 하트도 나와요. 돋보기는 3개까지만 들 수 있어요.</span></li>
       <li><b>아이템 능력</b><span>입은 아이템마다 힘이 있어요. 무기는 공격력(무기마다 달라요, 그 기후 대왕에게는 더 세게), 모자는 그 기후의 날씨 사건 막기(사막 터번 = 모래폭풍), 옷은 다칠 때 막아 주는 방어, 신발은 그 기후 땅에서 빨리 걷기, 탈것은 누르면 쓰는 스킬(공격 단추 왼쪽, 키보드 E: 포효·질주·물줄기·순간이동 등)이에요. 지도와 대왕에 맞춰 골라 입어 봐요.</span></li>
       <li><b>판의 바람과 칭호</b><span>판마다 "판의 바람"이 하나 불어 조건이 바뀌어요(날씨가 거세지거나 보물이 많아지는 식). 위쪽 칸에 도전이 보이고, 해내면 칭호를 얻어요. 한 번에 연달아 맞히면 바람을 타고 빨리 걸어요.</span></li>
       <li><b>점수와 랭킹</b><span>문제를 잘 맞히고 빨리 깰수록 점수가 높아요. 자세한 내역은 탐험이 끝나면 보여 줘요. 랭킹에는 가장 좋은 기록 하나가 올라가고, 학교 대항전은 학교마다 가장 잘한 다섯 명의 점수를 더해요.</span></li>
@@ -920,31 +949,20 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
 </div>
 
 <div id="quiz" class="overlay" hidden>
-  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
-    <div class="qa-l">
-    <div style="display:grid;gap:2px">
-      <p id="quizTag" class="tag"></p>
-      <h2 id="quizTitle"></h2>
+  <section class="panel quizp" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="qhead">
+      <span id="quizIcon" class="qicon" aria-hidden="true"></span>
+      <div class="qtt"><p id="quizTag" class="tag"></p><h2 id="quizTitle"></h2><p id="quizLead" class="story" hidden></p></div>
+      <div class="qtools"><button id="btnHint" class="btn small" type="button">돋보기</button><button id="btnLeave" class="btn small" type="button">나중에</button></div>
     </div>
-    <p id="quizLead" class="story" hidden></p>
     <p id="quizQ" class="q qbox"></p>
     <div id="quizGraph" class="graph" hidden></div>
+    <div id="choices" class="choices"></div>
     <div id="quizClues" class="clues" hidden></div>
     <p id="quizFb" class="fb" hidden></p>
-    </div>
-    <div class="qa-r">
-    <div id="choices" class="choices"></div>
-    <div id="quizCard" class="card" hidden>
-      <h3 id="quizCardTitle">기후 카드</h3>
-      <dl id="facts" class="facts"></dl>
-    </div>
-    <p class="keytip muted">키보드: 1 · 2 · 3 으로 고르기 (↑↓ 로 옮기고 Enter 도 돼요) · H 돋보기 · Esc 나중에 다시 오기</p>
-    <div class="bar">
-      <button id="btnHint" class="btn" type="button">돋보기 쓰기</button>
-      <button id="btnLeave" class="btn" type="button">나중에 다시 오기</button>
-      <button id="btnGo" class="btn primary" type="button" hidden>탐험 계속하기</button>
-    </div>
-    </div>
+    <details id="quizCard" class="card" hidden><summary id="quizCardTitle">기후 카드</summary><dl id="facts" class="facts"></dl></details>
+    <p class="keytip muted">키보드: 1 · 2 · 3 으로 고르기 · H 돋보기 · Esc 나중에</p>
+    <div class="bar"><button id="btnGo" class="btn primary" type="button" hidden>탐험 계속하기</button></div>
   </section>
 </div>
 
@@ -4240,54 +4258,67 @@ function bossHit(a) {
 /* 대왕 공략 덱: 대왕이 화가 나는 순간(체력 절반) 싸움을 멈추고, 그 대왕이 사는 기후의 문제 3개를 하나씩 낸다(문제마다 8초).
    맞힌 만큼 대왕이 오래 비틀거린다(0개 0초 · 1개 3초 · 2개 4.5초 · 3개 6초). 틀리거나 시간이 지나도 하트는 잃지 않는다.
    문제는 기후 카드 문제 은행에서 그래프 문제를 뺀 것 — 새로 지어낸 글이 아니다. */
-const BQ_N = 3, BQ_T = 8, BQ_STUN = [0, 1.5, 2, 3];
+const BQ_N = 3, BQ_TOTAL = 20, BQ_STUN = [0, 1.5, 2, 3]; /* 2026-11-30 선생님: 문제마다 따로가 아니라 세 문제 전체에 시간 하나(넉넉히 20초) — 두근두근하게 */
 let BQ = null;
 function bossQuiz(a) {
   const z = ZK[ISLE.boss]; if (!z) return;
   const pool = z.quizzes.map((q, i) => i).filter(i => !z.quizzes[i].graph).sort(() => Math.random() - 0.5);
   if (!pool.length) return;
   S.state = 'bossq'; stopMoving(); S.haz = []; a.mode = 'rest'; a.t = 0.6;
-  const gl = toolUse('glass');
-  BQ = { a: a, z: z, list: pool.slice(0, BQ_N), n: 0, good: 0, res: [], t: BQ_T, tm: BQ_T + (gl ? 5 : 0), glass: gl, done: false };
+  BQ = { a: a, z: z, list: pool.slice(0, BQ_N), n: 0, good: 0, res: [], t: BQ_TOTAL, done: false, run: false, lastSec: BQ_TOTAL };
   $('bqTitle').textContent = '「' + a.cfg.name + '」 공략 덱';
+  $('bqTag').textContent = z.name + ' 문제 셋 · ' + BQ_TOTAL + '초 안에 · 맞힐수록 대왕이 오래 비틀거려요';
+  $('bqTime').style.width = '100%'; $('bqTime').classList.remove('hurry');
+  clearInterval(bossQuiz.iv); bossQuiz.iv = setInterval(bossQuizTick, 100);
   bossQuizShow();
+}
+function bossQuizDots() { $('bqDots').textContent = BQ.list.map((x, i) => i < BQ.res.length ? (BQ.res[i] ? '●' : '✕') : '○').join(' ') + '    ⏱ ' + Math.max(0, Math.ceil(BQ.t)) + '초'; }
+/* 시간은 문제가 떠 있는 동안만 흐른다 (정답·오답을 보여 주는 잠깐은 멈춤) */
+function bossQuizTick() {
+  if (!BQ) return clearInterval(bossQuiz.iv);
+  if (!BQ.run) return;
+  BQ.t -= 0.1; $('bqTime').style.width = Math.max(0, BQ.t / BQ_TOTAL * 100) + '%';
+  const sec = Math.ceil(BQ.t); if (sec !== BQ.lastSec) { BQ.lastSec = sec; bossQuizDots(); if (sec <= 5 && sec > 0) { beep(880, 880, 0.06, 'square', 0.05); $('bqTime').classList.add('hurry'); } }
+  if (BQ.t <= 0) bossQuizPick(-1);
 }
 function bossQuizShow() {
   const z = BQ.z, qz = z.quizzes[BQ.list[BQ.n]];
   const opts = qz.options.map((t, i) => ({ t: t, ok: i === 0 })).sort(() => Math.random() - 0.5);
-  BQ.opts = opts; BQ.done = false; BQ.t = BQ.tm;
-  $('bqTag').textContent = z.name + ' 문제 ' + (BQ.n + 1) + ' / ' + BQ.list.length + (BQ.glass ? ' · ⏳ 모래시계로 ' + BQ.tm + '초' : '') + ' · 맞힐수록 대왕이 오래 비틀거려요';
-  $('bqQ').textContent = qz.q;
+  BQ.opts = opts; BQ.done = false;
+  $('bqQ').textContent = (BQ.n + 1) + '. ' + qz.q;
   const box = $('bqChoices'); box.innerHTML = '';
-  opts.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = (i + 1) + '. ' + o.t; b.addEventListener('click', () => bossQuizPick(i)); box.appendChild(b); });
-  $('bqFb').hidden = true; $('bqTime').style.width = '100%';
-  $('bqDots').textContent = BQ.list.map((x, i) => i < BQ.n ? (BQ.res[i] ? '●' : '✕') : '○').join(' ');
+  opts.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = '<span class="cn"></span><span class="ct"></span>'; b.firstChild.textContent = i + 1; b.lastChild.textContent = o.t; b.addEventListener('click', () => bossQuizPick(i)); box.appendChild(b); });
+  $('bqFb').hidden = true; bossQuizDots();
   $('bq').hidden = false; box.firstChild.focus();
-  beep(300, 900, 0.25, 'square', 0.05);
-  clearInterval(bossQuiz.iv); bossQuiz.iv = setInterval(() => { if (!BQ || BQ.done) return clearInterval(bossQuiz.iv); BQ.t -= 0.1; $('bqTime').style.width = Math.max(0, BQ.t / BQ.tm * 100) + '%'; if (BQ.t <= 0) bossQuizPick(-1); }, 100);
+  beep(300, 900, 0.2, 'square', 0.05);
+  BQ.run = true;
+}
+function bossQuizEnd() {
+  clearInterval(bossQuiz.iv);
+  const a = BQ.a, c = BQ.good, st = BQ_STUN[c];
+  $('bq').hidden = true; BQ = null;
+  if (S.state !== 'bossq') return;
+  S.state = 'play'; S.bqGood = c;
+  if (st > 0) { a.mode = 'dazed'; a.t = st; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); if (c === BQ_N) fanfare(); toast(c + '/3 정답! 지금 때려요'); }
+  else { a.mode = 'chase'; a.cool = 0.8; note('공략 실패! 피하면서 빈틈을 노려요'); }
 }
 function bossQuizPick(i) {
   if (!BQ || BQ.done) return;
   if (i >= BQ.opts.length) return;
-  BQ.done = true; clearInterval(bossQuiz.iv);
-  BQ.res = BQ.res || [];
-  const btns = $('bqChoices').children, k0 = BQ.opts.findIndex(o => o.ok), good = i === k0;
-  BQ.res[BQ.n] = good; if (good) BQ.good++;
+  BQ.done = true; BQ.run = false;
+  const btns = $('bqChoices').children, k0 = BQ.opts.findIndex(o => o.ok), good = i === k0, timeUp = BQ.t <= 0;
+  BQ.res.push(good); if (good) BQ.good++;
   for (let k = 0; k < btns.length; k++) { btns[k].disabled = true; if (k === k0) btns[k].className = 'btn right'; else if (k === i) btns[k].className = 'btn wrong'; }
+  if (timeUp) while (BQ.res.length < BQ.list.length) BQ.res.push(false); /* 시간이 다 되면 남은 문제도 실패 */
   const fb = $('bqFb'); fb.hidden = false;
-  fb.textContent = good ? '정답! 대왕이 움찔했어요.' : (i < 0 ? '시간이 지났어요! ' : '아쉬워요! ') + '답은 "' + BQ.opts[k0].t + '"';
+  fb.textContent = good ? '정답!' : (timeUp ? '시간 끝! ' : '땡! ') + '답은 "' + BQ.opts[k0].t + '"';
   if (good) chime([76, 81]); else beep(300, 150, 0.3, 'triangle', 0.06);
-  $('bqDots').textContent = BQ.list.map((x, j) => j <= BQ.n ? (BQ.res[j] ? '●' : '✕') : '○').join(' ');
+  bossQuizDots();
   setTimeout(() => {
     if (!BQ) return;
-    if (BQ.n + 1 < BQ.list.length) { BQ.n++; bossQuizShow(); return; }
-    const a = BQ.a, c = BQ.good, st = BQ_STUN[c];
-    $('bq').hidden = true; BQ = null;
-    if (S.state !== 'bossq') return;
-    S.state = 'play'; S.bqGood = c;
-    if (st > 0) { a.mode = 'dazed'; a.t = st; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); if (c === BQ_N) fanfare(); toast(c + '/3 정답! 지금 때려요'); }
-    else { a.mode = 'chase'; a.cool = 0.8; note('공략 실패! 피하면서 빈틈을 노려요'); }
-  }, good ? 900 : 1700);
+    if (!timeUp && BQ.n + 1 < BQ.list.length) { BQ.n++; bossQuizShow(); return; }
+    bossQuizEnd();
+  }, good ? 600 : 1300);
 }
 /* 도감 보상: 대왕이 사는 기후의 카드를 완성했으면 대왕의 다음 공격을 미리 알려 준다 */
 const ATK_NAME = { fan: '부채꼴 공격', nova: '퍼지는 고리', hunt: '따라오는 표적', spiral: '소용돌이', stomp: '땅 구르기', rain: '하늘 공격', beam: '긴 공격', charge: '돌진', charge2: '두 번 돌진', dive: '내리꽂기', roll: '올리브 굴리기', fire: '들불', ambush: '땅속 기습', tornado: '회오리' };
@@ -4785,6 +4816,7 @@ const EV_MAX = 3, EV_LIFE = 60;
 function evTimer() { return ((S.mod === 'event' ? 45 : 90) + Math.random() * 60) * (mountIs('imugi') ? 0.6 : 1); }
 function evStep(dt) {
   if (!S.modTold && S.time > 3.5) { S.modTold = true; const M = MODS[S.mod]; if (M && !S.modGot) { toast(M.ic + ' ' + M.name + ' · 도전: ' + M.goal, 5); note(M.eff); } }
+  return; /* 이벤트 문제는 없앰 (2026-11-30) — 아래는 쓰지 않음 */
   if (tutOn || IN_CAVE || S.onIsle || S.barStarted) return;
   if (S.ev) {
     const e = S.ev, d = Math.hypot(e.x - S.x, e.y - S.y);
@@ -4863,7 +4895,7 @@ const MODS = {
   treasure: { ic: '💎', name: '보물의 해', eff: '맞힐 때 나오는 보물상자가 하나씩 더', goal: '보물상자 8개 열기', title: '보물 사냥꾼', prog: () => [S.chests || 0, 8] },
   detective: { ic: '🔎', name: '탐정의 해', eff: '단서를 찾을 때마다 보물상자도 하나', goal: '단서 8개 찾기', title: '기후 탐정', prog: () => [S.clueN || 0, 8] },
   bare: { ic: '🎒', name: '맨몸 탐험의 해', eff: '돋보기를 들 수 없어요', goal: '그대로 탐험 성공', title: '맨몸 탐험가', win: () => true },
-  event: { ic: '❗', name: '사건 많은 해', eff: '이벤트가 더 자주, 다섯 번까지 와요', goal: '이벤트 문제 3개 맞히기', title: '해결사', prog: () => [S.evOk || 0, 3] },
+  event: { ic: '💰', name: '금화의 해', eff: '떨어지는 금화가 1.5배', goal: '한 판에 금화 400 모으기', title: '부자 탐험가', prog: () => [S.coinsRun || 0, 400] }, /* (키 event 는 칭호 저장 순서라 그대로 — 예전 '사건 많은 해') */
   king: { ic: '👑', name: '대왕의 분노', eff: '대왕의 체력이 더 많아요', goal: '공략 덱 3문제를 모두 맞히고 대왕 물리치기', title: '대왕 공략가', win: () => S.bqGood === BQ_N },
   swift: { ic: '🏃', name: '바람의 해', eff: '걸음이 조금 빨라져요', goal: '20분 안에 탐험 성공', title: '바람처럼 빠른 탐험가', win: () => S.time < 1200 }
 };
@@ -4944,7 +4976,7 @@ function openQuiz(m) {
   S.q = { m: m, qz: qz, opts: opts, done: false, fainted: false };
   const F = !m.cave && (m.ev ? [m.ev.ic, m.ev.name, m.ev.lead] : FIND[z.key]);
   $('quizTag').textContent = (m.ev ? '이벤트 · 한 번만 고를 수 있어요 · 틀려도 하트는 그대로 · ' : '') + z.zone + ' · ' + (F ? z.name + ' · ' : '') + z.place;
-  $('quizTitle').textContent = F ? F[0] + ' ' + F[1] : z.name + ' 퀴즈';
+  $('quizIcon').textContent = F ? F[0] : '❓'; $('quizTitle').textContent = F ? F[1] : z.name + ' 퀴즈';
   $('quizLead').hidden = !F; $('quizLead').textContent = F ? F[2] : '';
   const useClue = !m.cave && !m.ev && clueCount(z) >= 2; /* 단서 둘을 모두 찾아야 (밸런스) */
   if (useClue) { const w = opts.filter(o => !o.ok); if (w.length > 1) { const o = w[Math.floor(Math.random() * w.length)]; o.off = true; o.clue = true; } }
@@ -4976,7 +5008,7 @@ function renderHintBtn() {
   const q = S.q, b = $('btnHint');
   const wrongLeft = q.opts.filter(o => !o.ok && !o.off).length;
   b.hidden = q.done || q.fainted || S.hint <= 0 || wrongLeft < 2;
-  b.textContent = '돋보기 쓰기 (' + S.hint + '개)';
+  b.textContent = '🔍 돋보기 ' + S.hint;
 }
 function feedback(text) { const fb = $('quizFb'); fb.hidden = false; fb.textContent = text; }
 
@@ -5012,7 +5044,7 @@ function answer(i) {
     if (isNew) S.newDex = (S.newDex || 0) + 1;
     const dn = dexCount(z), dt = z.quizzes.length;
     $('quizCardTitle').textContent = z.name + ' 카드 ' + dn + '/' + dt + (isNew ? (dn === dt ? ' · 카드 완성!' : ' · 문제 하나를 새로 모았어요') : first ? ' · 이미 모은 문제예요' : ' · 한 번에(돋보기 없이) 맞혀야 도감에 모여요');
-    $('quizCard').hidden = false;
+    $('quizCard').hidden = false; $('quizCard').open = false;
     renderDex();
     $('btnLeave').hidden = true;
     $('btnGo').hidden = false;
@@ -5054,7 +5086,7 @@ function answer(i) {
   }
   renderHud(); renderHintBtn();
   $('quiz').classList.toggle('done', !!(q.done || q.fainted));
-  if (q.done || q.fainted) { $('btnGo').focus(); const p = $('quiz').querySelector('.panel'); if (p) p.scrollTop = 0; }
+  if (q.done || q.fainted) { $('btnGo').focus(); $('btnGo').scrollIntoView({ block: 'nearest' }); }
 }
 
 function useHint() {
@@ -5539,7 +5571,7 @@ function shopBuy(i) {
 }
 /* 코인을 땅에 흩뿌린다 (주워야 내 것) */
 function coinDrop(x, y, total) { /* 금화 하나에 전체 금액 (2026-11-30 선생님: 10원씩 여러 개 말고) */
-  const v = Math.round(total / COIN_U) * COIN_U; if (v <= 0) return;
+  const v = Math.round(total * (S.mod === 'event' ? 1.5 : 1) / COIN_U) * COIN_U; if (v <= 0) return;
   const it = S.items.filter(q => q.k === 'coin' && q.got)[0];
   if (!it) { coinGain(v); pop(x, y, '+' + v, '#ffd86a'); return; }
   const an = Math.random() * 6.283, r = 20 + Math.random() * 25; let px = x + Math.cos(an) * r, py = y + Math.sin(an) * r;
@@ -6053,7 +6085,7 @@ function winGame() {
     const M = MODS[S.mod], box = $('winRun'); box.innerHTML = '';
     const h = document.createElement('h4'); h.textContent = '이번 판 돌아보기'; box.appendChild(h);
     const ch = document.createElement('div'); ch.className = 'chips';
-    [['📖 새로 모은 문제', S.newDex || 0], ['💎 보물상자', S.chests || 0], ['🔎 단서', S.clueN || 0], ['❗ 이벤트 해결', (S.evOk || 0) + '/' + (S.evN || 0)], ['🔥 최고 연속', S.bestCombo || 0], ['🐾 퇴치', S.beat || 0], ['🪙 코인', '+' + (S.coinsRun || 0)]]
+    [['📖 새로 모은 문제', S.newDex || 0], ['💎 보물상자', S.chests || 0], ['🔎 단서', S.clueN || 0], ['🔥 최고 연속', S.bestCombo || 0], ['🐾 퇴치', S.beat || 0], ['🪙 코인', '+' + (S.coinsRun || 0)]]
       .forEach(a => { const s = document.createElement('span'); s.textContent = a[0] + ' ' + a[1]; ch.appendChild(s); });
     box.appendChild(ch);
     if (M) { const p = document.createElement('p'); p.style.margin = '0';
@@ -6288,7 +6320,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-115';
+const VERSION = '2026-11-30-116';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
