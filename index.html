@@ -4760,6 +4760,34 @@ function certSave() {
   cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '기후박사_인증서.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); });
 }
 /* ☀ 결전장(아공간): 우주에 뜬 둥근 단 — 위에서 본 지구처럼 가운데 극지에서 가장자리 적도까지 기후 띠, 둘레에 열 수호신의 수정, 별과 성운 */
+/* ☀ 결전장 바닥 위의 신전 장식판 (2026-11-30 선생님 지시서): 바닥 원판은 그대로 두고, 그 위 0.03 높이에 투명한 판 한 장.
+   장식은 가운데일수록 많고 바깥으로 갈수록 적게 — 열대(주황) 큰 해 문양 · 건조(노랑) 마름모와 작은 해 · 온대(연두) 작은 별 몇 개만 · 냉대(하늘) 얇은 선과 작은 마름모 · 한대(흰 테두리) 금선과 네 방향 장식.
+   고리 경계(반지름 비율): 열대 0~0.28 · 건조 ~0.45 · 온대 ~0.63 · 냉대 ~0.82 · 한대 ~1 */
+function finDecal(T, rx, rz) {
+  const S2 = 2048, M = S2 / 2, cv = document.createElement('canvas'); cv.width = cv.height = S2; const c = cv.getContext('2d');
+  const P = (r, a) => [M + Math.cos(a) * r * M, M + Math.sin(a) * r * M];
+  const dia = (r, a, w, h, fill) => { /* 마름모 (긴 쪽이 바깥을 향함) */ const [x, y] = P(r, a); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = fill; c.beginPath(); c.moveTo(h * M, 0); c.lineTo(0, w * M); c.lineTo(-h * M, 0); c.lineTo(0, -w * M); c.closePath(); c.fill(); c.restore(); };
+  const sun = (r, a, s, fill) => { /* 작은 해: 동그라미 + 광선 여덟 */ const [x, y] = P(r, a); c.save(); c.translate(x, y); c.fillStyle = fill; c.beginPath(); c.arc(0, 0, s * 0.45 * M, 0, 7); c.fill(); for (let k = 0; k < 8; k++) { const b = k / 8 * 6.283; c.beginPath(); c.moveTo(Math.cos(b - 0.2) * s * 0.6 * M, Math.sin(b - 0.2) * s * 0.6 * M); c.lineTo(Math.cos(b) * s * M, Math.sin(b) * s * M); c.lineTo(Math.cos(b + 0.2) * s * 0.6 * M, Math.sin(b + 0.2) * s * 0.6 * M); c.closePath(); c.fill(); } c.restore(); };
+  const star4 = (r, a, s, fill) => { const [x, y] = P(r, a); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = fill; c.beginPath(); for (let k = 0; k < 8; k++) { const b = k / 8 * 6.283, rr2 = (k % 2 ? 0.32 : 1) * s * M; k ? c.lineTo(Math.cos(b) * rr2, Math.sin(b) * rr2) : c.moveTo(Math.cos(b) * rr2, Math.sin(b) * rr2); } c.closePath(); c.fill(); c.restore(); };
+  /* ① 열대(주황): 가운데 큰 해 문양 — 둥근 원 + 길고 짧은 광선 16개 (크림·연한 금, 불투명도 약 0.22) */
+  { c.save(); c.translate(M, M); const CR = 'rgba(255,240,200,.22)'; c.fillStyle = CR;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2, long = k % 2 === 0, L = (long ? 0.272 : 0.2) * M, r0 = 0.085 * M, w2 = (long ? 0.03 : 0.02) * M; c.beginPath(); c.moveTo(Math.cos(a) * r0 - Math.sin(a) * w2, Math.sin(a) * r0 + Math.cos(a) * w2); c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.lineTo(Math.cos(a) * r0 + Math.sin(a) * w2, Math.sin(a) * r0 - Math.cos(a) * w2); c.closePath(); c.fill(); }
+    c.beginPath(); c.arc(0, 0, 0.07 * M, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,240,200,.25)'; c.lineWidth = 0.008 * M; c.beginPath(); c.arc(0, 0, 0.085 * M, 0, 7); c.stroke(); c.lineWidth = 0.004 * M; c.beginPath(); c.arc(0, 0, 0.16 * M, 0, 7); c.stroke(); c.restore(); }
+  /* ② 건조(노랑): 둘레를 따라 12자리 — 마름모 8 + 작은 해 4 (불투명도 약 0.18) */
+  for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283 - Math.PI / 2; if (k % 3 === 0) sun(0.365, a, 0.03, 'rgba(255,246,214,.2)'); else dia(0.365, a, 0.011, 0.024, 'rgba(255,246,214,.18)'); }
+  /* ③ 온대(연두): 아주 작은 별 6개만, 드문드문 (불투명도 약 0.13) */
+  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 - Math.PI / 2 + Math.PI / 6; star4(0.54, a, 0.018, 'rgba(236,255,214,.14)'); }
+  /* ④ 냉대(하늘): 안팎 경계를 따라 얇은 선 + 작은 마름모 (안쪽 16 · 바깥쪽 16, 엇갈림) */
+  c.strokeStyle = 'rgba(232,252,255,.45)'; c.lineWidth = 0.0028 * M; [0.648, 0.802].forEach(r => { c.beginPath(); c.arc(M, M, r * M, 0, 7); c.stroke(); });
+  for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2; dia(0.665, a, 0.006, 0.012, 'rgba(232,252,255,.4)'); dia(0.785, a + Math.PI / 16, 0.006, 0.012, 'rgba(232,252,255,.4)'); }
+  /* ⑤ 한대(흰 테두리): 안쪽 가장자리 금선 + 네 방향(동서남북) 해·마름모 장식 (테두리 폭 안) */
+  c.strokeStyle = 'rgba(226,170,60,.8)'; c.lineWidth = 0.004 * M; c.beginPath(); c.arc(M, M, 0.832 * M, 0, 7); c.stroke();
+  [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(a => { dia(0.892, a, 0.03, 0.05, 'rgba(232,180,64,.85)'); sun(0.892, a, 0.024, 'rgba(255,226,140,.95)'); [-1, 1].forEach(sd => dia(0.892, a + sd * 0.085, 0.012, 0.022, 'rgba(232,180,64,.75)')); });
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false }));
+  m.scale.set(rx, 1, rz); m.position.y = 0.03; m.renderOrder = 1; /* 바닥(0.01)보다 살짝 위, 깜빡임 없게 */
+  return m;
+}
 function finArena() {
   if (!R || !ISLE) return;
   if (R.arena) { R.scene.remove(R.arena); R.arena = null; } /* 다시 도전할 때 앞의 결전장은 치운다 */
@@ -4771,16 +4799,14 @@ function finArena() {
   c.fillStyle = '#dff0ff'; c.fillRect(0, 0, 1024, 1024);
   BANDS.slice().reverse().forEach(b => { const r0 = M * b[2], r1 = M * b[3], gr = c.createRadialGradient(M, M, r0, M, M, r1); gr.addColorStop(0, b[0]); gr.addColorStop(0.5, b[1]); gr.addColorStop(1, b[0]); c.fillStyle = gr; c.beginPath(); c.arc(M, M, r1, 0, 7); c.fill(); });
   { const gr = c.createRadialGradient(M, M, 0, M, M, M * 0.28); gr.addColorStop(0, '#ffc2a3'); gr.addColorStop(1, '#ff7a59'); c.fillStyle = gr; c.beginPath(); c.arc(M, M, M * 0.28, 0, 7); c.fill(); }
-  /* 2. 가운데 열대 바닥: 태양신을 중심으로 퍼지는 은은한 해 문양 (바닥 색은 그대로, 밝은 결만 살짝) */
-  { c.save(); c.translate(M, M); c.fillStyle = 'rgba(255,236,200,.17)';
-    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, L = M * (k % 2 ? 0.2 : 0.265), w2 = M * (k % 2 ? 0.022 : 0.034); c.beginPath(); c.moveTo(Math.cos(a) * M * 0.07 - Math.sin(a) * w2, Math.sin(a) * M * 0.07 + Math.cos(a) * w2); c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.lineTo(Math.cos(a) * M * 0.07 + Math.sin(a) * w2, Math.sin(a) * M * 0.07 - Math.cos(a) * w2); c.closePath(); c.fill(); }
-    c.strokeStyle = 'rgba(255,236,200,.22)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, M * 0.065, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, M * 0.15, 0, 7); c.stroke(); c.restore(); }
+  /* (가운데 해 문양은 -155 부터 바닥 그림이 아니라 위의 장식판 finDecal 에 그린다 — 두 겹으로 겹치지 않게) */
   /* 3. 고리 경계마다 아주 얇고 은은한 금선 · 4. 바깥 가장자리에 얇은 금 장식(두 줄) */
   c.strokeStyle = 'rgba(232,186,80,.55)'; c.lineWidth = 2.5; [0.28, 0.45, 0.63, 0.82].forEach(r => { c.beginPath(); c.arc(M, M, M * r, 0, 7); c.stroke(); });
   c.strokeStyle = 'rgba(226,170,60,.85)'; c.lineWidth = 4; c.beginPath(); c.arc(M, M, M * 0.975, 0, 7); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(M, M, M * 0.945, 0, 7); c.stroke();
   /* 고리 사이 구분선 없음 (2026-11-30 선생님) */
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
   const top = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6, metalness: 0 })); /* 우주에서도 밝게 보이게 스스로 조금 빛남 */ top.scale.set(rx, 1, rz); top.position.y = 0.01; top.receiveShadow = true; g.add(top);
+  g.add(finDecal(T, rx, rz)); /* 바닥 위에 따로 얹는 신전 장식판 (2026-11-30 선생님: 바닥 색·구조는 그대로, 장식만 더함) */
   const side = new T.Mesh(new T.CylinderGeometry(1, 0.86, 1.6, 96, 1, true), new T.MeshStandardMaterial({ color: '#c9d6e6', roughness: 0.8, side: T.DoubleSide })); side.scale.set(rx, 1, rz); side.position.y = -0.8; g.add(side);
   const under = new T.Mesh(new T.ConeGeometry(1, 1, 9), new T.MeshStandardMaterial({ color: '#1c1630', roughness: 0.9, flatShading: true })); under.rotation.x = Math.PI; under.scale.set(rx * 0.86, 14, rz * 0.86); under.position.y = -8.6; g.add(under);
   const rim = new T.Mesh(new T.TorusGeometry(1, 0.006, 8, 160), new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.25, roughness: 0.5 })); rim.visible = false; /* 테두리 줄 없음 (2026-11-30 선생님: 바깥 파란 선 왜 있어) */ rim.rotation.x = Math.PI / 2; rim.scale.set(rx, rz, rx); rim.position.y = 0.08; g.add(rim);
@@ -6949,7 +6975,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-154';
+const VERSION = '2026-11-30-155';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
