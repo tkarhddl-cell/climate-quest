@@ -1773,7 +1773,7 @@ function placeAll() {
     }
   }));
   /* 논(온대 계절풍)과 꽃밭(서안 해양성) */
-  for (let n = 0; n < 2; n++) { const p = pickIn('cm', 70, 90, 110); if (p) { out.paddy.push(['paddy', p[0], p[1]]); used.push([p[0], p[1], 70]); } }
+  for (let n = 0; n < 4; n++) { const p = pickIn('cm', 110, 100, 130) || pickIn('cm', 85, 60, 100); if (p) { out.paddy.push(['paddy', p[0], p[1]]); used.push([p[0], p[1], 115]); } } /* 온대 계절풍의 상징이라 넷, 넓게 (2026-11-30 선생님: 논이 너무 적고 좁음) */
   for (let n = 0; n < 3; n++) { const p = pickIn('cb', 80, 80, 110); if (p) { out.flower.push(p); used.push([p[0], p[1], 80]); } }
   /* 지중해성 기후 앞바다의 돛단배 */
   { const t = out.thumb.cs; let b = null, bd = 1e9; for (let i = 0; i < LD.length; i++) if (LD[i] < -70 && LD[i] > -150) { const p = xyOf(i), d = Math.hypot(p[0] - t[0], p[1] - t[1]); if (d < bd) { bd = d; b = p; } } out.boat = b || [t[0], t[1]]; }
@@ -2299,7 +2299,8 @@ function hAt(x, y) {
   if (BAR_RISE > 0) { const b = barH(x, y); if (b > h && landD(x, y) < 50) h = b; } /* 모래사장은 바다 위에서만 (땅 위로 삐져나오지 않게) */
   for (const r of FLATS) {
     const d = Math.hypot(x - r[1], y - r[2]);
-    if (d < 80) { if (r[4] === undefined) r[4] = rawH(r[1], r[2]); const t = sm((d - 46) / 34); h = r[4] + (h - r[4]) * t; }
+    const fr = r[0] === 'paddy' ? 92 : 46; /* 넓은 논은 더 넓게 평평하게 */
+    if (d < fr + 34) { if (r[4] === undefined) r[4] = rawH(r[1], r[2]); const t = sm((d - fr) / 34); h = r[4] + (h - r[4]) * t; }
   }
   return h;
 }
@@ -2351,7 +2352,7 @@ function buildWorld() {
   ITEM_POS.forEach(it => keep.push([it[1], it[2], 60]));
   RELIEF.forEach(r => keep.push([r[1], r[2], 85]));
   ANIMALS.forEach(a => keep.push([a[1], a[2], 50]));
-  PADDY.forEach(p => keep.push([p[1], p[2], 62]));
+  PADDY.forEach(p => keep.push([p[1], p[2], 115]));
   keep.push([HPOND[1], HPOND[2], 70]);
   FLOWER.forEach(p => keep.push([p[0], p[1], 78]));
   const props = [{ k: 'camp', x: CAMP[0], y: CAMP[1], v: 0, r: PROP_R.camp }];
@@ -2588,18 +2589,19 @@ function init3d() {
   }
   /* 논: 추수철의 황금빛 벼와 볏단 */
   PADDY.forEach((p, i) => {
-    swayK = 0; at(p[1], p[2], (i % 2) * 0.3 - 0.1, 1);
-    P('box', '#8a6a48', 0, 0.06, 0, 4.0, 0.12, 3.0); P('box', '#b8924e', 0, 0.09, 0, 3.7, 0.12, 2.7);
+    swayK = 0; at(p[1], p[2], (i % 2) * 0.3 - 0.1, 1.25);
+    P('box', '#8a6a48', 0, 0.06, 0, 6.6, 0.12, 4.8); P('box', '#b8924e', 0, 0.09, 0, 6.3, 0.12, 4.5); /* 넓힌 논 (예전 4.0×3.0) */
+    P('box', '#7a5a3a', 0, 0.16, 0, 0.22, 0.14, 4.5); P('box', '#7a5a3a', 0, 0.16, 0, 6.3, 0.14, 0.22); /* 논두렁: 네 배미로 나눔 */
     const GOLD = ['#e8b93a', '#f2cc55', '#dba830'];
     swayK = 0.3;
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 10; c++) {
-      if (c >= 8 && r >= 5) continue; /* 한쪽 귀퉁이는 벌써 베었다 */
-      const k = i * 80 + r * 10 + c, x = -1.6 + c * 0.36 + (hs(k, 94) - 0.5) * 0.08, z = -1.15 + r * 0.38, h = 0.62 + hs(k, 91) * 0.2;
+    for (let r = 0; r < 11; r++) for (let c = 0; c < 16; c++) {
+      if (c === 8 || r === 5 || (c >= 13 && r >= 8)) continue; /* 논두렁 자리, 한쪽 귀퉁이는 벌써 베었다 */
+      const k = i * 200 + r * 16 + c, x = -2.85 + c * 0.38 + (hs(k, 94) - 0.5) * 0.08, z = -2.0 + r * 0.4, h = 0.62 + hs(k, 91) * 0.2;
       P('cone4', GOLD[k % 3], x, 0.15 + h / 2, z, 0.1, h, 0.1); P('ico', '#f7dc74', x + 0.06, 0.15 + h * 0.92, z + 0.03, 0.09, 0.07, 0.07);
     }
     /* 베어서 세워 둔 볏단 */
     swayK = 0;
-    [[1.45, 0.95], [1.75, 1.2], [2.3, 0.2]].forEach(b => { P('cone', '#dba830', b[0], 0.5, b[1], 0.3, 1.0, 0.3); P('cyl', '#8a6a48', b[0], 0.62, b[1], 0.13, 0.07, 0.13); P('ico', '#f2cc55', b[0], 1.0, b[1], 0.2, 0.14, 0.2); });
+    [[2.55, 1.7], [2.85, 2.0], [3.45, 0.6]].forEach(b => { P('cone', '#dba830', b[0], 0.5, b[1], 0.3, 1.0, 0.3); P('cyl', '#8a6a48', b[0], 0.62, b[1], 0.13, 0.07, 0.13); P('ico', '#f2cc55', b[0], 1.0, b[1], 0.2, 0.14, 0.2); });
   });
   /* 꽃밭: 색색의 꽃이 줄지어 핀다 */
   FLOWER.forEach((p, i) => {
@@ -3746,7 +3748,7 @@ function render3d(dt) {
     R.cx += (px - R.cx) * Math.min(1, dt * 7); R.cz += (pz - R.cz) * Math.min(1, dt * 7);
     R.shake = Math.max(0, R.shake - dt * 2.2);
     const sx = (Math.random() - 0.5) * R.shake * 0.9, sy = (Math.random() - 0.5) * R.shake * 0.9;
-    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else R.cam.position.set(R.cx + sx, R.camY + 23.5 + sy, R.cz + 25); /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
+    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else R.cam.position.set(R.cx + sx, R.camY + 23.5 * (R.camK || 1) + sy, R.cz + 25 * (R.camK || 1)); /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
     R.cam.lookAt(R.cx + sx, R.camY + 1.2 + sy, R.cz);
   }
   R.sun.position.set(px + 14, R.camY + 26, pz + 9); R.sun.target.position.set(px, R.camY, pz); R.sun.target.updateMatrixWorld();
@@ -4140,6 +4142,7 @@ function update(dt) {
   else {
     let near = null;
     for (const r of RELIEF) if (Math.hypot(r[1] - S.x, r[2] - S.y) < 95) { near = r; break; }
+    if (!near && !IN_CAVE && S.temp > 50 && (Math.hypot(HPOND[1] - S.x, HPOND[2] - S.y) < 95 || landD(S.x, S.y) < SHORE + 45)) near = ['water', S.x, S.y]; /* 하마 웅덩이·바닷가도 시원하게 (2026-11-30 선생님: 물가·바다에서 체온이 안 내려감) */
     let rate = IN_CAVE ? 0 : TEMP_RATE[S.zone] || 0; /* 동굴 안은 서늘해서 체온이 제자리로 */
     { const E = wxOn(); if (E) rate = E.heat ? E.heat : rate * (E.temp || 1); } /* 몰아치는 날씨 */
     if (near || rate === 0) { const k = (near ? 20 : 8) * dt; S.temp += clamp(50 - S.temp, -k, k); }
@@ -4557,7 +4560,7 @@ const WX_EVENT = {
   h: { name: '산바람', warn: '찬 산바람이 불어와요!', on: '고산의 찬 바람! 몸이 밀리고 체온이 빨리 내려가요', mode: 'snow', temp: 1.4, push: 40, sky: '#9db4d0' }
 };
 /* 지금 몰아치는 날씨 (없으면 null) */
-function wxOn() { return S.wx && S.wx.ph === 'on' && !hatGuard(S.wx.z) ? WX_EVENT[S.wx.z] : null; } /* 그 기후 모자를 쓰면 날씨 사건이 힘을 못 쓴다 */
+function wxOn() { return S.wx && S.wx.ph === 'on' && S.zone === S.wx.z && !hatGuard(S.wx.z) ? WX_EVENT[S.wx.z] : null; } /* 그 기후 모자를 쓰면 날씨 사건이 힘을 못 쓴다 */
 function wxEnd(quiet) {
   const E = S.wx ? WX_EVENT[S.wx.z] : null, was = S.wx && S.wx.ph === 'on';
   S.wx = null; S.wxNext = (55 + Math.random() * 35) * (S.mod === 'storm' ? 0.5 : 1); renderHud();
@@ -4566,10 +4569,11 @@ function wxStep(dt) {
   if (IN_CAVE || (BAR_OPEN && S.onIsle)) { if (S.wx) wxEnd(true); return; } /* 동굴과 대왕의 섬에서는 쉰다 */
   if (!S.wx) {
     S.wxNext -= dt;
-    if (S.wxNext <= 0) { S.wx = { z: S.zone, ph: 'warn', t: 3 }; toast('⚠ 곧 ' + WX_EVENT[S.zone].name + '!', 2.5); beep(520, 330, 0.3, 'triangle', 0.06); }
+    if (S.wxNext <= 0) { S.wx = { z: S.zone, ph: 'warn', t: 1.2, away: 0 }; /* 알림 뒤 곧바로 (2026-11-30 선생님: 늦게 와서 그 사이에 벗어나 버림) */ toast('⚠ 곧 ' + WX_EVENT[S.zone].name + '!', 2.5); beep(520, 330, 0.3, 'triangle', 0.06); }
     return;
   }
-  if (S.zone !== S.wx.z) { wxEnd(true); return; } /* 그 기후를 벗어나면 끝 */
+  if (S.zone !== S.wx.z) { S.wx.away = (S.wx.away || 0) + dt; if (S.wx.away > 4) wxEnd(true); return; } /* 그 기후를 4초 넘게 벗어나 있으면 끝 (잠깐 경계를 넘나드는 것은 봐줌) */
+  S.wx.away = 0;
   S.wx.t -= dt;
   if (S.wx.t > 0) return;
   if (S.wx.ph === 'warn') { S.wx.ph = 'on'; S.wx.t = 10; if (hatGuard(S.wx.z)) pop(S.x, S.y - 10, '👒 끄떡없어요', '#8ff0ae'); else if (once('wx-' + S.wx.z)) note(WX_EVENT[S.wx.z].on); renderHud(); }
@@ -6241,6 +6245,7 @@ function fit() {
   ui.width = Math.max(1, Math.round(r.width * dpr)); ui.height = Math.max(1, Math.round(r.height * dpr));
   /* 창이 좁을수록 시야각을 넓혀 좌우가 너무 잘리지 않게 한다 */
   R.cam.aspect = asp;
+  R.camK = COARSE ? 1 : 1.15; /* PC 큰 화면에서는 조금 더 뒤에서 (2026-11-30 선생님: 줌이 많이 당겨진 듯) */
   R.cam.fov = Math.min(62, Math.max(34, 2 * Math.atan(Math.tan(17 * Math.PI / 180) * (16 / 9) / asp) * 180 / Math.PI));
   R.cam.updateProjectionMatrix();
 }
@@ -6575,7 +6580,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-129';
+const VERSION = '2026-11-30-130';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
