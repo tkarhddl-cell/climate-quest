@@ -217,15 +217,22 @@ p { margin: 0; }
 .overlay.end-view.talk .end-bar .btn { width: auto; min-width: 0; flex: none; min-height: 40px; padding: 6px 12px; font-size: 16px; background: none; border: 0; color: #ffe7a0; box-shadow: none; text-shadow: 0 0 10px rgba(255, 200, 80, .5); } /* 건너뛰기·다음: 상자 없이 글자만, 같은 크기·같은 색 (2026-11-30 선생님) */
 .overlay.end-view.talk .end-bar .btn:hover, .overlay.end-view.talk .end-bar .btn:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .end-slide .voice-who { margin: 0; color: #ffd34d; font-weight: 800; letter-spacing: .3em; font-size: clamp(18px, 2.6vw, 26px); text-shadow: 0 0 14px rgba(255, 200, 80, .6); }
-.end-slide .voice-line { position: relative; margin: 0; font-size: clamp(21px, 3.6vw, 38px); line-height: 1.5; color: #fff6dc; font-weight: 700; text-shadow: 0 0 18px rgba(255, 200, 90, .55); min-height: 3em; }
+.end-slide .voice-line { position: relative; margin: 0; font-size: clamp(18px, min(3.6vw, 5.6vh), 38px); /* 높이도 봐서 "적도의 뜨거운 비, 사막의 모래바람,"이 한 줄에 (2026-11-30) */ line-height: 1.5; color: #fff6dc; font-weight: 700; text-shadow: 0 0 18px rgba(255, 200, 90, .55); min-height: 3em; }
 .cere-cap { position: fixed; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 18px); transform: translateX(-50%); z-index: 65; display: grid; gap: 4px; justify-items: center; text-align: center; max-width: min(92vw, 640px); padding: 10px 20px; border-radius: 16px; background: rgba(7, 16, 30, .62); border: 1px solid color-mix(in srgb, var(--c, #ffd34d) 60%, transparent); color: #fff; pointer-events: none; }
-.cere-cap b { font-size: clamp(16px, 2.2vw, 22px); color: var(--c, #ffd34d); text-shadow: 0 0 12px rgba(0, 0, 0, .5); }
+.cere-cap em { font-style: normal; font-size: clamp(12px, 1.5vw, 14px); font-weight: 700; color: var(--c, #ffd34d); white-space: nowrap; }
+.cere-cap b { font-size: clamp(17px, 2.3vw, 23px); color: #fff; text-shadow: 0 0 12px rgba(0, 0, 0, .5); white-space: nowrap; }
 .cere-cap span { font-size: clamp(13px, 1.6vw, 16px); color: #eaf6ff; }
 .cere-cap.in { animation: cereIn .45s ease both; } @keyframes cereIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .cere-skip { position: fixed; right: clamp(14px, 3vw, 28px); bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 18px); z-index: 66; background: none; border: 0; color: #ffe7a0; font: inherit; font-size: 16px; text-shadow: 0 0 10px rgba(255, 200, 80, .5); cursor: pointer; padding: 6px 10px; }
 .cere-skip:hover, .cere-skip:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .cere-flash { position: fixed; inset: 0; z-index: 69; background: #fffbea; opacity: 0; pointer-events: none; }
 .end-slide .cert.pop { animation: certPop .7s cubic-bezier(.2, 1.4, .4, 1) both; } @keyframes certPop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } } /* 인증서가 똭 */
+/* 수호자 증표 단추: 금빛 훈장 (2026-11-30 선생님: 게임을 깬 증거인데 허접함) */
+.btn.cert-btn { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff3c4 0%, #f7cf55 42%, #d49a22 100%); color: #3a2400; border: 1.5px solid #9a6a10; font-weight: 800; text-shadow: 0 1px 0 rgba(255, 255, 255, .55); box-shadow: 0 0 0 3px rgba(255, 214, 110, .28), 0 4px 16px rgba(255, 186, 50, .45), inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -2px 0 rgba(140, 90, 10, .35); }
+.btn.cert-btn:hover { filter: brightness(1.06); }
+.btn.cert-btn .gold-ic { width: 1.25em; height: 1.25em; vertical-align: -0.28em; filter: drop-shadow(0 1px 1px rgba(90, 50, 0, .45)); }
+.btn.cert-btn::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 34%; left: -50%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); transform: skewX(-18deg); animation: certShine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes certShine { 0%, 62% { left: -50%; } 100% { left: 130%; } }
 .end-slide .voice-line .vw { display: inline-block; opacity: 0; }
 .end-slide .voice-line .vw.on { animation: wordIn .8s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes wordIn { 0% { opacity: 0; filter: blur(9px); transform: translateY(.3em) scale(1.2); text-shadow: 0 0 34px #fff3b0, 0 0 60px #ffcf3a; } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; filter: none; transform: none; text-shadow: 0 0 18px rgba(255, 200, 90, .55); } } /* 낱말이 하나씩 빛나며 떠오른다 (2026-11-30 선생님: 한 글자씩 나오는 게 멋없음) */
@@ -1074,7 +1081,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
         <h2 id="meName"></h2>
         <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
           <button id="btnMeEdit" class="btn" type="button">학교·닉네임·캐릭터 바꾸기</button>
-          <button id="btnCert" class="btn primary" type="button" hidden>열 기후의 수호자</button>
+          <button id="btnCert" class="btn cert-btn" type="button" hidden>열 기후의 수호자</button>
         </div>
       </div>
     </div>
@@ -4873,12 +4880,13 @@ const CERE_PER = 1.9, CERE_JUMP = 2.4, CERE_BEAM = 2.8;
 function cereStart() {
   const C = R && R.arena && R.arena.userData.crys; if (!C) { END.n = ZONES.length + 1; endShow(); return; }
   S.state = 'ceremony'; S.cere = { t: 0, i: -1, beams: null, cam: null }; S.toast = null; musicStart('space');
+  if (ISLE) { S.x = ISLE.x; S.y = ISLE.y; S.ang = 0; if (R) R.ang = 0; stopMoving(); } /* 열 수호신이 결전장 한가운데로 모이게 (2026-11-30 선생님) */
   const cap = $('cereCap'); cap.hidden = false; cap.innerHTML = ''; $('cereSkip').hidden = false;
 }
 function cereCap(q) {
   const cap = $('cereCap'), z = q.z; cap.innerHTML = ''; cap.style.setProperty('--c', z.color);
-  const a = document.createElement('b'); a.textContent = z.code + ' ' + z.name + ' · 수호신 「' + BOSS[z.key].name + '」'; const b = document.createElement('span'); b.textContent = ZONE_LINE[z.key];
-  cap.append(a, b); cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+  const e = document.createElement('em'); e.textContent = z.code + ' · ' + z.name; const a = document.createElement('b'); a.textContent = '수호신 「' + BOSS[z.key].name + '」'; const b = document.createElement('span'); b.textContent = ZONE_LINE[z.key];
+  cap.append(e, a, b); cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
 }
 function cereStep(dt) {
   const c = S.cere; if (!c || !R || !R.arena) return; c.t += dt; const C = R.arena.userData.crys, T = R.T, t = c.t, n = C.length;
@@ -4888,7 +4896,7 @@ function cereStep(dt) {
     const i = Math.floor(t / CERE_PER), q = C[i];
     if (i !== c.i) { c.i = i; c.cut = 1; cereCap(q); chime([72 + (i % 5) * 2, 79 + (i % 5) * 2]); q.hold.getWorldPosition(gw); puff(gw.x / K, gw.z / K, 3.6, q.z.color, 10, 3, 0.4, 0.9, 3, 4); }
     q.hold.getWorldPosition(gw); const ax = R.arena.position.x - gw.x, az = R.arena.position.z - gw.z, al = Math.hypot(ax, az) || 1;
-    const pr = t / CERE_PER - i, dd = 11.5 - pr * 2; camP = new T.Vector3(gw.x + ax / al * dd, gw.y + 4.2 - pr * 0.6, gw.z + az / al * dd); /* 한 장면마다 컷, 그 안에서 천천히 다가감 */ camL = new T.Vector3(gw.x, gw.y + 1.6, gw.z);
+    const pr = t / CERE_PER - i, dd = 11.5 - pr * 2; camP = new T.Vector3(gw.x + ax / al * dd, gw.y + 4.6 - pr * 0.6, gw.z + az / al * dd); /* 한 장면마다 컷, 그 안에서 천천히 다가감 */ camL = new T.Vector3(gw.x, gw.y - 0.4, gw.z); /* 수호신이 화면 위쪽에 — 아래 자막이 가리지 않게 */
   } else if (t < n * CERE_PER + CERE_JUMP) { /* 내려와 둘러싸기 */
     if (c.i !== n) { c.i = n; const cap = $('cereCap'); cap.innerHTML = '<b>열 수호신이 모여요</b>'; cap.style.setProperty('--c', '#ffd34d'); cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); beep(200, 700, 0.6, 'triangle', 0.06);
       C.forEach(q => { q.from = q.hold.position.clone(); }); }
@@ -7367,7 +7375,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-186';
+const VERSION = '2026-11-30-187';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
