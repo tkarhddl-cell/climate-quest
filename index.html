@@ -4769,20 +4769,28 @@ function finDecal(T, rx, rz) {
   const dia = (r, a, w, h, fill) => { /* 마름모 (긴 쪽이 바깥을 향함) */ const [x, y] = P(r, a); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = fill; c.beginPath(); c.moveTo(h * M, 0); c.lineTo(0, w * M); c.lineTo(-h * M, 0); c.lineTo(0, -w * M); c.closePath(); c.fill(); c.restore(); };
   const sun = (r, a, s, fill) => { /* 작은 해: 동그라미 + 광선 여덟 */ const [x, y] = P(r, a); c.save(); c.translate(x, y); c.fillStyle = fill; c.beginPath(); c.arc(0, 0, s * 0.45 * M, 0, 7); c.fill(); for (let k = 0; k < 8; k++) { const b = k / 8 * 6.283; c.beginPath(); c.moveTo(Math.cos(b - 0.2) * s * 0.6 * M, Math.sin(b - 0.2) * s * 0.6 * M); c.lineTo(Math.cos(b) * s * M, Math.sin(b) * s * M); c.lineTo(Math.cos(b + 0.2) * s * 0.6 * M, Math.sin(b + 0.2) * s * 0.6 * M); c.closePath(); c.fill(); } c.restore(); };
   const star4 = (r, a, s, fill) => { const [x, y] = P(r, a); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = fill; c.beginPath(); for (let k = 0; k < 8; k++) { const b = k / 8 * 6.283, rr2 = (k % 2 ? 0.32 : 1) * s * M; k ? c.lineTo(Math.cos(b) * rr2, Math.sin(b) * rr2) : c.moveTo(Math.cos(b) * rr2, Math.sin(b) * rr2); } c.closePath(); c.fill(); c.restore(); };
-  /* ① 열대(주황): 가운데 큰 해 문양 — 둥근 원 + 길고 짧은 광선 16개 (크림·연한 금, 불투명도 약 0.22) */
-  { c.save(); c.translate(M, M); const CR = 'rgba(255,240,200,.22)'; c.fillStyle = CR;
-    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2, long = k % 2 === 0, L = (long ? 0.272 : 0.2) * M, r0 = 0.085 * M, w2 = (long ? 0.03 : 0.02) * M; c.beginPath(); c.moveTo(Math.cos(a) * r0 - Math.sin(a) * w2, Math.sin(a) * r0 + Math.cos(a) * w2); c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.lineTo(Math.cos(a) * r0 + Math.sin(a) * w2, Math.sin(a) * r0 - Math.cos(a) * w2); c.closePath(); c.fill(); }
-    c.beginPath(); c.arc(0, 0, 0.07 * M, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,240,200,.25)'; c.lineWidth = 0.008 * M; c.beginPath(); c.arc(0, 0, 0.085 * M, 0, 7); c.stroke(); c.lineWidth = 0.004 * M; c.beginPath(); c.arc(0, 0, 0.16 * M, 0, 7); c.stroke(); c.restore(); }
-  /* ② 건조(노랑): 둘레를 따라 12자리 — 마름모 8 + 작은 해 4 (불투명도 약 0.18) */
-  for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283 - Math.PI / 2; if (k % 3 === 0) sun(0.365, a, 0.03, 'rgba(255,246,214,.2)'); else dia(0.365, a, 0.011, 0.024, 'rgba(255,246,214,.18)'); }
-  /* ③ 온대(연두): 아주 작은 별 6개만, 드문드문 (불투명도 약 0.13) */
-  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 - Math.PI / 2 + Math.PI / 6; star4(0.54, a, 0.018, 'rgba(236,255,214,.14)'); }
-  /* ④ 냉대(하늘): 안팎 경계를 따라 얇은 선 + 작은 마름모 (안쪽 16 · 바깥쪽 16, 엇갈림) */
-  c.strokeStyle = 'rgba(232,252,255,.45)'; c.lineWidth = 0.0028 * M; [0.648, 0.802].forEach(r => { c.beginPath(); c.arc(M, M, r * M, 0, 7); c.stroke(); });
-  for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2; dia(0.665, a, 0.006, 0.012, 'rgba(232,252,255,.4)'); dia(0.785, a + Math.PI / 16, 0.006, 0.012, 'rgba(232,252,255,.4)'); }
-  /* ⑤ 한대(흰 테두리): 안쪽 가장자리 금선 + 네 방향(동서남북) 해·마름모 장식 (테두리 폭 안) */
-  c.strokeStyle = 'rgba(226,170,60,.8)'; c.lineWidth = 0.004 * M; c.beginPath(); c.arc(M, M, 0.832 * M, 0, 7); c.stroke();
-  [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(a => { dia(0.892, a, 0.03, 0.05, 'rgba(232,180,64,.85)'); sun(0.892, a, 0.024, 'rgba(255,226,140,.95)'); [-1, 1].forEach(sd => dia(0.892, a + sd * 0.085, 0.012, 0.022, 'rgba(232,180,64,.75)')); });
+  /* 2026-11-30 선생님 참고 그림대로: 또렷한 속 빈(테두리) 무늬 — 흰·크림 선, 흰 테두리엔 금빛 반짝이 */
+  const W = 'rgba(255,252,240,', LW = 0.0045 * M;
+  const odia = (r, a, w, h, col) => { const [x, y] = P(r, a); c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = col; c.lineWidth = LW; c.beginPath(); c.moveTo(h * M, 0); c.lineTo(0, w * M); c.lineTo(-h * M, 0); c.lineTo(0, -w * M); c.closePath(); c.stroke(); c.restore(); }; /* 속 빈 마름모 */
+  const spark = (r, a, s, col, fill) => { const [x, y] = P(r, a); c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); for (let k = 0; k < 8; k++) { const b = k / 8 * 6.283, rr2 = (k % 2 ? 0.28 : 1) * s * M; k ? c.lineTo(Math.cos(b) * rr2, Math.sin(b) * rr2) : c.moveTo(Math.cos(b) * rr2, Math.sin(b) * rr2); } c.closePath(); if (fill) { c.fillStyle = col; c.fill(); } else { c.strokeStyle = col; c.lineWidth = LW * 0.8; c.stroke(); } c.restore(); }; /* 네 갈래 반짝이 별 */
+  /* 고리 경계: 얇은 흰 선 */
+  c.strokeStyle = W + '.5)'; c.lineWidth = LW * 0.7; [0.28, 0.45, 0.63, 0.82].forEach(r => { c.beginPath(); c.arc(M, M, r * M, 0, 7); c.stroke(); });
+  /* ① 열대(주황): 밝은 안쪽 원 + 가운데에서 뻗는 큰 해 광선 16 (긴 것·짧은 것) */
+  { c.save(); c.translate(M, M);
+    c.fillStyle = 'rgba(255,236,205,.3)'; c.beginPath(); c.arc(0, 0, 0.12 * M, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,238,210,.3)';
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2, long = k % 2 === 0, L = (long ? 0.275 : 0.205) * M, r0 = 0.1 * M, w2 = (long ? 0.034 : 0.022) * M; c.beginPath(); c.moveTo(Math.cos(a) * r0 - Math.sin(a) * w2, Math.sin(a) * r0 + Math.cos(a) * w2); c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.lineTo(Math.cos(a) * r0 + Math.sin(a) * w2, Math.sin(a) * r0 - Math.cos(a) * w2); c.closePath(); c.fill(); }
+    c.strokeStyle = 'rgba(255,240,215,.45)'; c.lineWidth = LW * 0.8; c.beginPath(); c.arc(0, 0, 0.12 * M, 0, 7); c.stroke(); c.restore(); }
+  /* ② 건조(노랑): 속 빈 마름모 8 + 작은 반짝이 별 8, 번갈아 */
+  for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2; if (k % 2 === 0) odia(0.365, a, 0.02, 0.036, W + '.6)'); else spark(0.365, a + 0.0, 0.016, W + '.55)'); }
+  /* ③ 온대(연두): 속 빈 마름모 8 + 작은 별 8 (조금 성기게) */
+  for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2 + Math.PI / 16; if (k % 2 === 0) odia(0.54, a, 0.022, 0.038, W + '.5)'); else spark(0.54, a, 0.016, W + '.45)'); }
+  /* ④ 냉대(하늘): 안팎 얇은 선 두 줄 + 그 사이 반짝이 별 8 · 속 빈 마름모 8 */
+  c.strokeStyle = W + '.55)'; c.lineWidth = LW * 0.6; [0.655, 0.795].forEach(r => { c.beginPath(); c.arc(M, M, r * M, 0, 7); c.stroke(); });
+  for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2; if (k % 2 === 0) spark(0.725, a, 0.03, W + '.55)'); else odia(0.725, a, 0.02, 0.034, W + '.5)'); }
+  /* ⑤ 한대(흰 테두리): 안쪽 가장자리 금선 + 여덟 방향 금빛 반짝이 장식 */
+  c.strokeStyle = 'rgba(226,170,60,.8)'; c.lineWidth = LW; c.beginPath(); c.arc(M, M, 0.832 * M, 0, 7); c.stroke();
+  for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 - Math.PI / 2 + Math.PI / 8; spark(0.892, a, 0.05, 'rgba(232,176,56,.9)', true); spark(0.892, a + Math.PI / 4, 0.03, 'rgba(255,214,110,.95)', true); [-1, 1].forEach(sd => { const [x, y] = P(0.892, a + sd * 0.07); c.fillStyle = 'rgba(232,176,56,.7)'; c.beginPath(); c.arc(x, y, 0.006 * M, 0, 7); c.fill(); }); }
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   const m = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false }));
   m.scale.set(rx, 1, rz); m.position.y = 0.03; m.renderOrder = 1; /* 바닥(0.01)보다 살짝 위, 깜빡임 없게 */
@@ -6975,7 +6983,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-155';
+const VERSION = '2026-11-30-156';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
