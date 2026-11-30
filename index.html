@@ -3421,7 +3421,8 @@ function init3d() {
       for (let k = 0; k < 4; k++) { const st = new T.Sprite(starM); st.scale.set(0.42, 0.42, 1); st.position.set(Math.cos(k * 1.571) * 0.75, 0, Math.sin(k * 1.571) * 0.75); st.renderOrder = 999; stars.add(st); }
     }
     const hpMax = ANGRY_HP[a[0]] || 3;
-    return { angry: !!top, lane: lane, kind: a[0], bs: a[0] === 'hippo' ? 1.9 : top ? 1.6 : undefined, /* 맹수는 1.6배·하마 대장 1.9배 (2026-11-30 선생님: 맹수가 너무 작음) */ chief: a[0] === 'hippo', hp: hpMax, hpMax: hpMax, bar: bar, barCv: barCv, stars: stars, stun: 0, hitT: 0, mode: 'idle', top: top, mark: mark, ring: ring, cool: 0, g: m.g, ig: m.ig, legs: m.legs, spd: m.spd, rad: m.rad, wad: m.wad, hop: m.hop, hx: a[1], hy: a[2], x: a[1], y: a[2], tx: a[1], ty: a[2], ang: i * 1.7, tang: i * 1.7, wait: (i * 0.77) % 3, ph: 0 };
+    if (!top) m.g.scale.setScalar(1.6); /* 순한 동물도 맹수와 같은 1.6배 (맹수는 장면마다 bs 로 맞춤) */
+    return { angry: !!top, lane: lane, kind: a[0], bs: a[0] === 'hippo' ? 1.9 : 1.6, /* 모든 동물 1.6배·하마 대장 1.9배 — 맹수만 키우면 재규어가 기린보다 커져서 다 같이 (2026-11-30 선생님) (2026-11-30 선생님: 맹수가 너무 작음) */ chief: a[0] === 'hippo', hp: hpMax, hpMax: hpMax, bar: bar, barCv: barCv, stars: stars, stun: 0, hitT: 0, mode: 'idle', top: top, mark: mark, ring: ring, cool: 0, g: m.g, ig: m.ig, legs: m.legs, spd: m.spd, rad: m.rad, wad: m.wad, hop: m.hop, hx: a[1], hy: a[2], x: a[1], y: a[2], tx: a[1], ty: a[2], ang: i * 1.7, tang: i * 1.7, wait: (i * 0.77) % 3, ph: 0 };
   });
 
   /* --- 섬의 대왕(보스) 10종: 기후 특색을 살린 괴물 (앞쪽이 +z) --- */
@@ -7423,7 +7424,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-190';
+const VERSION = '2026-11-30-191';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
