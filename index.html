@@ -5733,7 +5733,7 @@ function coinBal() {
   return earned + coinPend + shard - spent;
 }
 function coinKeyNew() { for (let t = 0; t < 4000; t++) { const k = COIN_P[Math.floor(Math.random() * COIN_P.length)] + ':' + Math.floor(Math.random() * 1000); if (dexHave.indexOf(k) < 0) return k; } return null; }
-function coinGain(v) { v = Math.round(v / COIN_U) * COIN_U; coinPend += v; while (coinPend >= COIN_K) { const k = coinKeyNew(); if (!k) break; dexAdd(k); coinPend -= COIN_K; } try { localStorage.setItem(COINPEND_KEY, String(coinPend)); } catch (e) { /* 무시 */ } S.coinsRun = (S.coinsRun || 0) + v; }
+function coinGain(v) { v = Math.max(0, Math.round(v)); coinPend += v; while (coinPend >= COIN_K) { const k = coinKeyNew(); if (!k) break; dexAdd(k); coinPend -= COIN_K; } try { localStorage.setItem(COINPEND_KEY, String(coinPend)); } catch (e) { /* 무시 */ } S.coinsRun = (S.coinsRun || 0) + v; }
 function shopBuy(i) {
   const p = shopPrice(i); if (!p || lookHave(i) || coinBal() < p) return false;
   dexAdd('bp:' + i); LOOK[LOOKS[i].slot] = i; lookGain(i); lookSave(); applyLook(); renderLook(); renderDex(); renderHud(); fanfare();
@@ -5741,9 +5741,9 @@ function shopBuy(i) {
 }
 /* 코인을 땅에 흩뿌린다 (주워야 내 것) */
 function coinDrop(x, y, total) { /* 금화 하나에 전체 금액 (2026-11-30 선생님: 10원씩 여러 개 말고) */
-  const v = Math.round(total * (S.mod === 'event' ? 1.5 : 1) / COIN_U) * COIN_U; if (v <= 0) return;
+  const v = Math.max(1, Math.round(total * (S.mod === 'event' ? 1.5 : 1) * (0.7 + Math.random() * 0.6))); if (!(total > 0)) return; /* 1원 단위로 들쭉날쭉(평균은 그대로, ±30%) — 2026-11-30 선생님: 10단위로 딱 떨어지면 재미없음 */
   const it = S.items.filter(q => q.k === 'coin' && q.got)[0];
-  if (!it) { coinGain(v); pop(x, y, '+' + v, '#ffd86a'); return; }
+  if (!it) { coinGain(v); pop(x, y, '+' + v, '#ffd86a', true); return; }
   const an = Math.random() * 6.283, r = 20 + Math.random() * 25; let px = x + Math.cos(an) * r, py = y + Math.sin(an) * r;
   if (!walkable(px, py)) { px = x; py = y; }
   it.x = px; it.y = py; it.v = v; it.got = false; it.told = false;
@@ -6561,7 +6561,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-126';
+const VERSION = '2026-11-30-127';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
