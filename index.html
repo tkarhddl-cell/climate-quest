@@ -3277,53 +3277,54 @@ function init3d() {
   const pivot = (par, x, y, z) => { const p = new T.Group(); p.position.set(x, y, z); par.add(p); return p; };
   const leg = (par, x, y, z, len, r, hex) => { const p = pivot(par, x, y, z); part(p, 'cyl', hex, 0, -len / 2, 0, r, len, r); return p; };
   const BMAKE = {
-    sun() { /* ☀ 태양신 (2026-11-30 선생님이 가져온 컨셉아트대로): 머리가 큰 비율, 등 뒤 커다란 해 후광(여덟 가시), 크림빛 물결 머리칼, 빛나는 눈, 금 머리띠와 가시,
-         흰 옷에 금 어깨·가슴의 해 문양·금 허리띠, 양옆으로 펼친 붉은 망토(해 무늬), 벌린 두 팔과 금 팔찌, 샌들 */
-      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 0.2, 0); B.scale.setScalar(1.8); I.rotation.x = -0.32; /* 얼굴이 내려다보는 카메라 쪽을 향하게 살짝 젖힘 */
-      const ST = (hex, o) => new T.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.55, flatShading: true }, o || {}));
-      const GOLD = ST('#ffc23a', { metalness: 0.35, roughness: 0.35, emissive: '#ff9a00', emissiveIntensity: 0.25 }), CREAM = ST('#fff4de'), SKIN = ST('#f3c9a0'), HAIR = ST('#fbecd2', { roughness: 0.7 });
-      const CAPE = ST('#e8562a', { side: T.DoubleSide }), CAPE2 = ST('#ff8a3a', { side: T.DoubleSide }), BROWN = ST('#8a5a30'), ORB = ST('#ffe066', { emissive: '#ffb000', emissiveIntensity: 0.7, roughness: 0.25 });
-      const EYE = new T.MeshStandardMaterial({ color: '#fff7c0', emissive: '#ffe14d', emissiveIntensity: 1.6 });
+    sun() { /* ☀ 태양신 (2026-11-30 선생님 컨셉아트 2판): 머리가 큰 비율로 떠 있는 신 — 등 뒤 금 고리 + 마름모 가시 여덟과 떠 있는 마름모, 크림빛 큰 물결 머리칼,
+         눈만 빛나는 얼굴, 금 머리띠(마름모 가시 셋·해 구슬), 흰 몸에 둥근 금 어깨·가슴의 해 별과 구슬, 짧게 아래로 벌린 팔(넓은 금 소매·둥근 손),
+         바닥까지 늘어진 빨강·흰 옷자락(금테·별 무늬), 아래로 넓게 퍼지는 빨간 망토(금테·해 무늬) */
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 0.35, 0); B.scale.setScalar(1.8); I.rotation.x = -0.3;
+      const ST = (hex, o) => new T.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.5, flatShading: true }, o || {}));
+      const GOLD = ST('#ffc93c', { metalness: 0.3, roughness: 0.32, emissive: '#ffa000', emissiveIntensity: 0.28 }), WHITE = ST('#fff6e8', { emissive: '#fff6e8', emissiveIntensity: 0.12 }), SKIN = ST('#f7d2b4', { emissive: '#ffd8b8', emissiveIntensity: 0.12 }), HAIR = ST('#fbefdc', { roughness: 0.7, emissive: '#fff4e0', emissiveIntensity: 0.22 });
+      const RED = ST('#e2452f', { side: T.DoubleSide }), ORB = ST('#ffe066', { emissive: '#ffb000', emissiveIntensity: 0.8, roughness: 0.2 }), EYE = new T.MeshStandardMaterial({ color: '#fff3a0', emissive: '#ffd21a', emissiveIntensity: 1.8 });
       const nc = o => { o.castShadow = false; return o; };
-      const sunMark = (par, x, y, z, s, ry) => { const p = pivot(par, x, y, z); p.rotation.y = ry || 0; p.scale.setScalar(s); part(p, 'cyl', GOLD, 0, 0, 0, 0.32, 0.05, 0.32, Math.PI / 2); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; part(p, 'cone', GOLD, Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0, 0.12, 0.34, 0.04, 0, 0, a - Math.PI / 2); } return p; };
-      /* 발과 다리, 치마 */
-      [-1, 1].forEach(sd => { part(B, 'box', BROWN, sd * 0.32, 0.06, 0.08, 0.3, 0.1, 0.45); part(B, 'cyl', SKIN, sd * 0.3, 0.35, 0, 0.13, 0.55, 0.13); });
-      part(B, 'cone', CREAM, 0, 1.15, 0, 1.0, 1.45, 0.85); part(B, 'tor', GOLD, 0, 0.5, 0, 0.98, 0.84, 1.3, Math.PI / 2);
-      part(B, 'box', CREAM, 0, 0.85, 0.62, 0.62, 0.8, 0.04, -0.35); sunMark(B, 0, 0.78, 0.68, 0.45); /* 앞치마의 해 문양 */
-      /* 허리띠와 몸통 */
-      part(B, 'tor', GOLD, 0, 1.75, 0, 0.6, 0.5, 2.2, Math.PI / 2); part(B, 'ico', GOLD, 0, 1.7, 0.52, 0.16, 0.22, 0.08);
-      part(B, 'ico1', CREAM, 0, 2.15, 0, 0.66, 0.62, 0.5);
-      sunMark(B, 0, 2.2, 0.48, 0.62); nc(part(B, 'sph', ORB, 0, 2.2, 0.53, 0.2));
-      [-1, 1].forEach(sd => { part(B, 'dome', GOLD, sd * 0.62, 2.48, 0, 0.42, 0.3, 0.42, 0, 0, -sd * 0.35); part(B, 'tor', GOLD, sd * 0.66, 2.38, 0, 0.36, 0.36, 1.4, Math.PI / 2, 0, -sd * 0.35); });
-      /* 망토: 어깨 뒤에서 양옆으로 넓게 펼쳐짐 */
-      const capes = [-1, 1].map(sd => { const C = pivot(B, sd * 0.55, 2.45, -0.3); C.rotation.set(0.15, -sd * 0.55, sd * 0.42);
-        part(C, 'box', CAPE, sd * 0.6, -0.95, 0, 1.1, 2.1, 0.05); part(C, 'box', GOLD, sd * 0.6, -1.98, 0.01, 1.12, 0.1, 0.06); part(C, 'box', CAPE2, sd * 1.12, -0.95, 0.01, 0.08, 2.1, 0.06);
-        sunMark(C, sd * 0.6, -1.15, 0.05, 0.5); return C; });
-      /* 벌린 두 팔: 금 팔찌, 펼친 손 */
-      const arms = [-1, 1].map(sd => { const A = pivot(B, sd * 0.78, 2.4, 0.05); A.rotation.set(0.15, 0, sd * 1.05);
-        part(A, 'cyl', CREAM, 0, -0.3, 0, 0.17, 0.6, 0.17); part(A, 'cyl', SKIN, 0, -0.8, 0, 0.14, 0.55, 0.14); part(A, 'tor', GOLD, 0, -0.78, 0, 0.17, 0.17, 2.2, Math.PI / 2); part(A, 'tor', GOLD, 0, -0.92, 0, 0.16, 0.16, 1.6, Math.PI / 2);
-        part(A, 'sph', SKIN, 0, -1.18, 0.04, 0.2, 0.22, 0.09); [-0.1, -0.03, 0.04, 0.11].forEach(x => part(A, 'cyl', SKIN, x, -1.38, 0.04, 0.035, 0.18, 0.035)); return A; });
-      /* 큰 머리: 얼굴, 빛나는 눈, 물결 머리칼, 금 머리띠와 가시 */
-      const H = pivot(B, 0, 3.15, 0.05);
-      part(H, 'sph', SKIN, 0, 0, 0, 0.62, 0.64, 0.58);
-      [-0.22, 0.22].forEach(x => nc(part(H, 'sph', EYE, x, 0.02, 0.52, 0.12, 0.07, 0.05))); part(H, 'box', ST('#a06a40'), 0, -0.28, 0.55, 0.12, 0.025, 0.02);
-      [-1, 1].forEach(sd => part(H, 'box', ST('#c8905a'), sd * 0.22, 0.17, 0.55, 0.2, 0.035, 0.02, 0, 0, sd * 0.25)); /* 짙은 눈썹 */
-      const hair = []; [[0, 0.32, -0.1, 0.62, 0.42, 0.58], [0, 0.05, -0.35, 0.66, 0.7, 0.4], [-0.55, -0.1, -0.05, 0.3, 0.55, 0.36], [0.55, -0.1, -0.05, 0.3, 0.55, 0.36], [-0.85, -0.45, -0.1, 0.36, 0.32, 0.3], [0.85, -0.45, -0.1, 0.36, 0.32, 0.3], [-1.15, -0.25, -0.15, 0.3, 0.26, 0.26], [1.15, -0.25, -0.15, 0.3, 0.26, 0.26], [-0.7, -0.75, 0.1, 0.24, 0.3, 0.22], [0.7, -0.75, 0.1, 0.24, 0.3, 0.22], [-0.3, 0.42, 0.3, 0.26, 0.2, 0.22], [0.3, 0.42, 0.3, 0.26, 0.2, 0.22]].forEach((p, k) => hair.push(part(H, 'sph', HAIR, p[0], p[1], p[2], p[3], p[4], p[5])));
-      part(H, 'tor', GOLD, 0, 0.36, 0.05, 0.6, 0.6, 1.6, Math.PI / 2 - 0.25); part(H, 'cone', GOLD, 0, 0.88, 0.42, 0.16, 0.7, 0.08); [-1, 1].forEach(sd => part(H, 'cone', GOLD, sd * 0.3, 0.75, 0.36, 0.12, 0.48, 0.07, 0, 0, -sd * 0.3)); nc(part(H, 'sph', ORB, 0, 0.5, 0.6, 0.13));
-      /* 등 뒤의 커다란 해 후광: 원판 + 여덟 가시, 둘레의 불꽃 조각 */
-      const HL = pivot(B, 0, 3.25, -0.55), SP = pivot(HL, 0, 0, 0);
-      nc(part(HL, 'cyl', GOLD, 0, 0, 0, 1.45, 0.12, 1.45, Math.PI / 2)); nc(part(HL, 'cyl', ORB, 0, 0, 0.07, 1.05, 0.05, 1.05, Math.PI / 2));
-      for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + Math.PI / 2, L = k % 2 ? 0.8 : 1.25; nc(part(SP, 'cone', GOLD, Math.cos(a) * (1.35 + L / 2), Math.sin(a) * (1.35 + L / 2), 0, 0.42, L, 0.12, 0, 0, a - Math.PI / 2)); }
-      const fl = []; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + 0.4; fl.push(nc(part(HL, 'ico', ORB, Math.cos(a) * 2.8, Math.sin(a) * 2.8, 0.1, 0.1, 0.18, 0.05, 0, 0, a))); }
-      const PH = { 1: ['#e8562a', '#ffc23a'], 2: ['#ff7a1a', '#ffb02a'], 3: ['#c8242a', '#ff8a3a'] }, cA = new T.Color();
+      /* 마름모(위아래 뾰족): 원뿔 둘을 맞댐 */
+      const dia = (par, m, x, y, z, w, h, rz, d) => { const p = pivot(par, x, y, z); p.rotation.z = rz || 0; part(p, 'cone', m, 0, h / 4, 0, w, h / 2, d || w * 0.6); part(p, 'cone', m, 0, -h / 4, 0, w, h / 2, d || w * 0.6, Math.PI); return p; };
+      const star = (par, m, x, y, z, s) => { const p = pivot(par, x, y, z); p.scale.setScalar(s); part(p, 'cyl', m, 0, 0, 0, 0.3, 0.05, 0.3, Math.PI / 2); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; part(p, 'cone', m, Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0, 0.12, k % 2 ? 0.26 : 0.4, 0.04, 0, 0, a - Math.PI / 2); } return p; };
+      /* 바닥까지 늘어진 옷자락: 빨강·흰 판을 번갈아 둥글게 */
+      const skirt = []; for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, P = pivot(B, Math.sin(a) * 0.42, 1.75, Math.cos(a) * 0.34); P.rotation.set(Math.cos(a) * 0.28, a, -Math.sin(a) * 0.0);
+        const red = k % 2 === 1, m = red ? RED : WHITE; part(P, 'box', m, 0, -0.85, 0, 0.66, 1.75, 0.06); part(P, 'box', GOLD, 0, -1.72, 0.01, 0.68, 0.1, 0.08);
+        if (Math.abs(Math.cos(a)) > 0.5 && Math.cos(a) > 0) star(P, GOLD, 0, -0.9, 0.05, 0.42); skirt.push(P); }
+      part(B, 'cone', WHITE, 0, 0.95, 0, 0.78, 1.7, 0.66); /* 옷자락 안쪽을 채움 */
+      /* 몸통·어깨·가슴의 해 별 */
+      part(B, 'ico1', WHITE, 0, 2.05, 0, 0.6, 0.55, 0.48); part(B, 'tor', GOLD, 0, 1.75, 0, 0.55, 0.48, 1.8, Math.PI / 2);
+      star(B, GOLD, 0, 2.05, 0.5, 0.75); nc(part(B, 'sph', ORB, 0, 2.05, 0.56, 0.2));
+      [-1, 1].forEach(sd => { part(B, 'tor', GOLD, sd * 0.5, 2.35, 0.05, 0.25, 0.25, 2.2, 0.3, 0, -sd * 0.6); part(B, 'dome', GOLD, sd * 0.56, 2.32, 0, 0.3, 0.22, 0.3, 0, 0, -sd * 0.4); });
+      /* 짧게 아래로 벌린 팔: 넓은 금 소매, 둥근 손 */
+      const arms = [-1, 1].map(sd => { const A = pivot(B, sd * 0.66, 2.25, 0.05); A.rotation.set(0.1, 0, sd * 0.75); part(A, 'cyl', WHITE, 0, -0.25, 0, 0.17, 0.5, 0.17); part(A, 'cyl', GOLD, 0, -0.52, 0, 0.21, 0.2, 0.21); part(A, 'sph', SKIN, 0, -0.72, 0, 0.17); return A; });
+      /* 망토: 어깨 뒤에서 아래로 넓게 퍼짐 */
+      const capes = [-1, 1].map(sd => { const C = pivot(B, sd * 0.5, 2.35, -0.25); C.rotation.set(0.25, -sd * 0.35, sd * 0.55);
+        part(C, 'box', RED, sd * 0.55, -0.85, 0, 1.0, 1.9, 0.05); part(C, 'box', GOLD, sd * 0.55, -1.82, 0.01, 1.04, 0.12, 0.07); part(C, 'box', GOLD, sd * 1.04, -0.85, 0.01, 0.08, 1.9, 0.07);
+        star(C, GOLD, sd * 0.55, -1.15, 0.05, 0.5); return C; });
+      /* 머리: 눈만 빛나는 얼굴, 크림빛 큰 물결 머리칼, 금 머리띠 */
+      const H = pivot(B, 0, 2.95, 0.05);
+      part(H, 'sph', SKIN, 0, 0, 0, 0.58, 0.58, 0.54);
+      [-1, 1].forEach(sd => nc(part(H, 'sph', EYE, sd * 0.2, 0.0, 0.5, 0.12, 0.08, 0.04, 0, 0, sd * 0.35)));
+      const hair = []; [[0, 0.3, -0.12, 0.64, 0.42, 0.6], [0, 0.0, -0.38, 0.68, 0.7, 0.42], [-0.58, -0.05, -0.05, 0.32, 0.5, 0.38], [0.58, -0.05, -0.05, 0.32, 0.5, 0.38], [-0.95, -0.35, -0.1, 0.42, 0.34, 0.32], [0.95, -0.35, -0.1, 0.42, 0.34, 0.32],
+        [-1.35, -0.15, -0.15, 0.34, 0.26, 0.26], [1.35, -0.15, -0.15, 0.34, 0.26, 0.26], [-1.25, -0.7, -0.05, 0.3, 0.3, 0.26], [1.25, -0.7, -0.05, 0.3, 0.3, 0.26], [-0.75, -0.85, 0.05, 0.28, 0.32, 0.24], [0.75, -0.85, 0.05, 0.28, 0.32, 0.24],
+        [-1.6, -0.5, -0.2, 0.22, 0.2, 0.2], [1.6, -0.5, -0.2, 0.22, 0.2, 0.2], [-0.32, 0.4, 0.28, 0.28, 0.2, 0.22], [0.32, 0.4, 0.28, 0.28, 0.2, 0.22]].forEach(p => hair.push(part(H, 'sph', HAIR, p[0], p[1], p[2], p[3], p[4], p[5])));
+      part(H, 'tor', GOLD, 0, 0.32, 0.05, 0.58, 0.58, 1.8, Math.PI / 2 - 0.3); dia(H, GOLD, 0, 0.78, 0.4, 0.14, 0.8); [-1, 1].forEach(sd => dia(H, GOLD, sd * 0.32, 0.66, 0.34, 0.11, 0.55, -sd * 0.3)); nc(part(H, 'sph', ORB, 0, 0.42, 0.58, 0.13));
+      /* 등 뒤: 금 고리와 마름모 가시 여덟, 떠 있는 마름모 */
+      const HL = pivot(B, 0, 3.05, -0.55), SP = pivot(HL, 0, 0, 0);
+      nc(part(HL, 'tor', GOLD, 0, 0, 0, 1.35, 1.35, 1.8));
+      for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + Math.PI / 2, L = k % 2 ? 0.7 : 1.05; nc(dia(SP, GOLD, Math.cos(a) * (1.5 + L / 2), Math.sin(a) * (1.5 + L / 2), 0, 0.22, L, a - Math.PI / 2, 0.12)); }
+      const fl = []; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + 0.5; fl.push(nc(dia(HL, GOLD, Math.cos(a) * 2.7, Math.sin(a) * 2.7, 0.1, 0.12, 0.34, a, 0.07))); }
+      const PH = { 1: ['#e2452f', '#ffa000'], 2: ['#f0702a', '#ff8a00'], 3: ['#b8202a', '#ff5a1a'] }, cA = new T.Color();
       return { g, legs: [], anim(a, t) {
         const p = PH[a.phase || 1], cast = a.mode === 'cast';
-        B.position.y = 0.2 + Math.sin(t * 1.3) * 0.15; SP.rotation.z = t * (cast ? 0.6 : 0.15);
-        capes.forEach((C, k) => { const sd = k ? 1 : -1; C.rotation.z = sd * (0.42 + Math.sin(t * 1.7 + k) * 0.06 + (cast ? 0.12 : 0)); });
-        arms.forEach((A, k) => { const sd = k ? 1 : -1, want = sd * (cast ? 1.6 : 1.05 + Math.sin(t * 1.2) * 0.05); A.rotation.z += (want - A.rotation.z) * 0.15; });
-        hair.forEach((o, k) => { o.position.y += Math.sin(t * 2 + k) * 0.002; });
-        fl.forEach((o, k) => { const a2 = k / 8 * 6.283 + 0.4 + t * 0.3, r = 2.8 + Math.sin(t * 2 + k) * 0.15; o.position.set(Math.cos(a2) * r, Math.sin(a2) * r, 0.1); o.rotation.z = a2; });
-        cA.set(p[0]); CAPE.color.lerp(cA, 0.05); cA.set(p[1]); GOLD.emissive.lerp(cA, 0.05); EYE.emissiveIntensity = cast ? 2.6 : 1.6;
+        B.position.y = 0.35 + Math.sin(t * 1.3) * 0.15; SP.rotation.z = t * (cast ? 0.6 : 0.15);
+        capes.forEach((C, k) => { const sd = k ? 1 : -1; C.rotation.z = sd * (0.55 + Math.sin(t * 1.7 + k) * 0.07 + (cast ? 0.15 : 0)); });
+        arms.forEach((A, k) => { const sd = k ? 1 : -1, want = sd * (cast ? 1.5 : 0.75 + Math.sin(t * 1.2) * 0.05); A.rotation.z += (want - A.rotation.z) * 0.15; });
+        skirt.forEach((P, k) => { const a2 = k / 10 * 6.283; P.rotation.x = Math.cos(a2) * (0.28 + Math.sin(t * 1.5 + k) * 0.05); });
+        fl.forEach((o, k) => { const a2 = k / 6 * 6.283 + 0.5 + t * 0.25, r = 2.7 + Math.sin(t * 2 + k) * 0.12; o.position.set(Math.cos(a2) * r, Math.sin(a2) * r, 0.1); o.rotation.z = a2; });
+        cA.set(p[0]); RED.color.lerp(cA, 0.05); cA.set(p[1]); GOLD.emissive.lerp(cA, 0.05); EYE.emissiveIntensity = cast ? 2.8 : 1.8;
       } };
     },
     af() { /* 덩굴 골렘: 덩굴·이끼로 덮인 나무 거인 */
@@ -6919,7 +6920,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-148';
+const VERSION = '2026-11-30-149';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
