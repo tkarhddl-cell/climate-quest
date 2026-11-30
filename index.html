@@ -933,7 +933,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>꾸미기</b><span>섬의 대왕을 물리치면 그 대왕 세트(모자·옷·무기·신발·탈것)에서 아직 없는 것이 하나씩 떨어져요(주워요). 대왕 세트의 무기·탈것은 이렇게만 얻고, 모자·옷·신발은 상점에서 코인으로도 살 수 있어요. "내 탐험가"에서 입혀요.</span></li>
       <li><b>아이템은 끝까지</b><span>탐험 중에 주운 아이템은 탐험에 성공해야 내 것이 돼요. 중간에 "새로 시작"을 누르면 주운 것은 사라져요("이어서 하기"에서는 남아 있어요).</span></li>
       <li><b>도감</b><span>한 번에(돋보기 없이) 맞힌 문제가 기후 카드에 모여요. 기후마다 문제를 모두 모으면 카드가 완성돼요(아래 기후 도감).</span></li>
-      <li><b>최종 결전</b><span>기후 카드 열 장을 모두 완성하면 처음 화면에 "☀ 최종 결전"이 열려요. 열 가지 기후를 만든 태양신의 시험을 받아요. 태양신의 빛은 일곱 칸 — 기후 여섯 칸이 꺼질 때마다 그 기후 문제가 나오고, 마지막 태양 칸까지 깎으면 통과예요. 부활은 없지만 하트가 자주 생겨요. 통과하면 엔딩과 기후 박사 인증서, 태양의 왕관, 상점 전용 아이템 하나를 받아요.</span></li>
+      <li><b>최종 결전</b><span>기후 카드 열 장을 모두 완성하면 처음 화면에 "☀ 최종 결전"이 열려요. 열 가지 기후를 만든 태양신의 시험을 받아요. 태양신의 빛은 일곱 칸 — 기후 여섯 칸이 꺼질 때마다 그 기후 문제가 나오고, 마지막 태양 칸까지 깎으면 통과예요. 부활은 없지만 하트가 자주 생겨요. 통과하면 엔딩과 「열 기후의 수호자」 증표, 태양의 왕관, 상점 전용 아이템 하나를 받아요.</span></li>
       <li><b>작은 지도</b><span>오른쪽 아래에 있어요. 땅의 색이 기후 구역이고, 내 자리(주황), 푼 문제(초록), 대왕의 섬(★)만 보여요. 아직 찾지 못한 문제, 물가·모닥불, 동물은 표시되지 않아요.</span></li>
       <li><b>보물상자</b><span>문제를 한 번에 맞히면 보물상자가 나와요. 열면 금화가 나오고, 하트가 모자라면 하트도 나와요. 돋보기는 3개까지만 들 수 있어요.</span></li>
       <li><b>아이템 능력</b><span>입은 아이템마다 힘이 있어요. 무기는 공격력(무기마다 달라요, 그 기후 대왕에게는 더 세게), 모자는 그 기후의 날씨 사건 막기(사막 터번 = 모래폭풍), 옷은 다칠 때 막아 주는 방어, 신발은 그 기후 땅에서 빨리 걷기, 탈것은 누르면 쓰는 스킬(공격 단추 왼쪽, 키보드 C: 포효·질주·물줄기·순간이동 등)이에요. 지도와 대왕에 맞춰 골라 입어 봐요.</span></li>
@@ -1062,7 +1062,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
         <h2 id="meName"></h2>
         <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
           <button id="btnMeEdit" class="btn" type="button">학교·닉네임·캐릭터 바꾸기</button>
-          <button id="btnCert" class="btn primary" type="button" hidden>🎓 기후 박사 인증서</button>
+          <button id="btnCert" class="btn primary" type="button" hidden>🛡️ 열 기후의 수호자</button>
         </div>
       </div>
     </div>
@@ -5043,9 +5043,9 @@ function certEl(o) {
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const c = el('div', 'cert'), d = new Date(o.t);
   const codes = el('div', 'cert-codes'); ZONES.forEach(z => { const s = el('span', '', z.code); s.style.background = z.color; codes.appendChild(s); });
-  c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), el('h2', '', '🎓 기후 박사 인증서'), el('p', 'cert-name', o.name || '탐험가'),
-    el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시험을 통과하여 세계의 기후를 깊이 이해했음을 증명하였기에 이 인증서를 드립니다.'), codes);
-  c.append(el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신'));
+  c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), el('h2', '', '🛡️ 열 기후의 수호자'), el('p', 'cert-name', o.name || '탐험가'),
+    el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시험을 통과하였기에, 열 수호신과 함께 세계의 기후를 지키는 수호자로 인정합니다.'), codes);
+  c.append(el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신과 열 수호신'));
   return c;
 }
 /* 내 탐험가에서 인증서 다시 보기 */
@@ -5078,11 +5078,11 @@ function endShow() {
   } else if (n <= ks.length) {
     const z = ZK[ks[n - 1]]; box.style.setProperty('--c', z.color);
     box.append(el('div', 'end-code', z.code), el('h2', '', z.name), el('p', 'end-g', '수호신 「' + BOSS[z.key].name + '」'), el('p', '', ZONE_LINE[z.key]), el('p', 'end-step', n + ' / ' + ks.length));
-    btn(n === ks.length ? (END.again ? '마치기 ›' : '인증서 받기 ›') : '다음 ›', 'primary', () => { END.n++; endShow(); }).focus();
+    btn(n === ks.length ? (END.again ? '마치기 ›' : '증표 받기 ›') : '다음 ›', 'primary', () => { END.n++; endShow(); }).focus();
     END.tm = setTimeout(() => { if (END && END.n === n && !$('endView').hidden) { END.n++; endShow(); } }, 3200); /* 가만히 있어도 넘어간다 */
   } else {
-    if (END.again) box.append(el('div', 'end-sun', '☀'), el('h2', '', '다시 한번 시험을 통과했어요'), el('p', '', END.prize), el('p', 'end-step', '🎓 인증서는 "내 탐험가"에서 볼 수 있어요'));
-    else box.appendChild(certEl(certGet() || { t: END.date.getTime(), name: '탐험가', prize: END.prize })).classList.add('pop'), box.appendChild(el('p', 'end-step', '🎓 인증서는 "내 탐험가"에 보관돼요'));
+    if (END.again) box.append(el('div', 'end-sun', '☀'), el('h2', '', '다시 한번 시험을 통과했어요'), el('p', '', END.prize), el('p', 'end-step', '🛡️ 수호자 증표는 "내 탐험가"에서 볼 수 있어요'));
+    else box.appendChild(certEl(certGet() || { t: END.date.getTime(), name: '탐험가', prize: END.prize })).classList.add('pop'), box.appendChild(el('p', 'end-step', '🛡️ 수호자 증표는 "내 탐험가"에 보관돼요'));
     btn('처음 화면으로', 'primary', () => { $('endView').hidden = true; END = null; FIN = false; toMenu(); }).focus();
   }
 }
@@ -7330,7 +7330,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-177';
+const VERSION = '2026-11-30-178';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
