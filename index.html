@@ -2451,6 +2451,7 @@ function buildWorld() {
   for (let j = 0; j < 24; j++) S.items.push({ k: 'coin', x: 0, y: 0, got: true, drop: 'coin', v: COIN_U }); /* 땅에 떨어진 금화 자리 (하나에 전체 금액) */
   for (let j = 0; j < 6; j++) S.items.push({ k: j < 4 ? 'heart' : 'hint', x: 0, y: 0, got: true, drop: 'loose' }); /* 상자에서 쏟아진 하트·돋보기 */
   [0, 1, 2].forEach(j => S.items.push({ k: 'heart', x: ISLE ? ISLE.x : 0, y: ISLE ? ISLE.y : 0, got: true, drop: 'boss' + j }));
+  if (FIN) for (let j = 0; j < 8; j++) S.items.push({ k: 'heart', x: 0, y: 0, got: true, drop: 'fin' }); /* 최종 결전의 하트 자리 */
   for (let j = 0; j < 14; j++) S.items.push({ k: 'chest', x: 0, y: 0, got: true, drop: 'chest' }); /* 보물상자 자리(문제·이벤트를 맞히면 나온다, 동시에 열넷까지) */
   S.items.forEach((it, i) => { if (oldLab[i] && it.k === 'coin') it.lab = oldLab[i]; });
 }
@@ -3280,7 +3281,7 @@ function init3d() {
     sun() { /* ☀ 태양신 (2026-11-30 선생님 디자인 가이드): 머리 : 상체 : 하체 = 1 : 1 : 1 (머리가 키의 약 30%), 어깨 폭은 머리 폭의 약 90%,
          역삼각형에 가까운 넉넉한 몸통(허리는 어깨보다 조금만 좁게 — 모래시계 금지), 골반은 허리와 비슷, 로브는 상체 아래에서 자연스럽게 퍼지고 그 밑에 두 발,
          짧고 튼튼한 팔. 장식(광륜·왕관·흰 머리·붉은 망토·가슴 해·금 포인트)은 몸을 다 만든 뒤 얹음. SUN_BODY_ONLY 가 참이면 몸만 (비율 확인용) */
-      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 0.45, 0); B.scale.setScalar(2.6); I.rotation.x = -0.15;
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 0.45, 0); B.scale.setScalar(2.2); /* 2026-11-30 선생님: 카메라는 원래대로, 태양신을 조금 작게 */ I.rotation.x = -0.15;
       const ST = (hex, o) => new T.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.5, flatShading: true }, o || {}));
       const GOLD = ST('#f5b82e', { metalness: 0.3, roughness: 0.32, emissive: '#ff9a00', emissiveIntensity: 0.28 }), CREAM = ST('#fff3e0', { emissive: '#fff3e0', emissiveIntensity: 0.12 });
       const SKIN = ST('#f6cdb0', { emissive: '#ffd6b8', emissiveIntensity: 0.1 }), HAIR = ST('#fbf5ec', { roughness: 0.6, emissive: '#fff8ee', emissiveIntensity: 0.18 }), RED = ST('#d8392b', { side: T.DoubleSide });
@@ -3507,9 +3508,9 @@ function init3d() {
     scene.add(bm.g);
     const mark = new T.Sprite(angryM); mark.position.y = top; mark.renderOrder = 998; mark.scale.set(2, 2, 1); bm.g.add(mark);
     const ring = new T.Mesh(dangerG, new T.MeshBasicMaterial({ color: '#ff3b30', transparent: true, opacity: 0, depthWrite: false })); ring.visible = false; scene.add(ring);
-    const barCv = document.createElement('canvas'); barCv.width = 128; barCv.height = 24;
+    const barCv = document.createElement('canvas'); barCv.width = 512; barCv.height = 128; /* 2026-11-30 선생님: 대왕 이름과 체력바는 머리 위에 */
     const tex = new T.CanvasTexture(barCv); tex.colorSpace = T.SRGBColorSpace;
-    const bar = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, fog: false })); bar.scale.set(3.2, 0.55, 1); bar.position.y = top + 1.1; bar.renderOrder = 999; bm.g.add(bar);
+    const bar = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, fog: false })); bar.scale.set(4.8, 4.8 * 64 / 256, 1); bar.position.y = z === 'sun' ? top - 0.6 : top + 0.8; bar.visible = false; /* 대왕 이름·체력바는 이 자리(머리 위)를 기준으로 화면에 그린다 — 태양신은 머리 바로 위, 광륜 앞 */ bar.renderOrder = 999; bm.g.add(bar);
     const stars = new T.Group(); stars.position.y = top - 0.4; stars.visible = false; bm.g.add(stars);
     for (let k = 0; k < 5; k++) { const st = new T.Sprite(starM); st.scale.set(0.7, 0.7, 1); st.position.set(Math.cos(k * 1.257) * 1.3, 0, Math.sin(k * 1.257) * 1.3); st.renderOrder = 999; stars.add(st); }
     const lane = new T.Mesh(laneG, new T.MeshBasicMaterial({ color: '#ff2d20', transparent: true, opacity: 0.45, depthTest: false, depthWrite: false, fog: false })); lane.visible = false; lane.renderOrder = 996; scene.add(lane);
@@ -3745,7 +3746,37 @@ function makeShots() {
 }
 
 /* 동물 머리 위 체력 게이지 */
+/* 태양신의 여섯 칸 체력: 수업의 기후 구분 순서대로 닳고, 한 칸이 끝날 때마다 그 기후 문제 하나 */
+const SUN_SEG = [['열대', '#ff7a59', ['af', 'aw']], ['건조', '#ffbe4d', ['bw', 'bs']], ['온대', '#86d45f', ['cs', 'cb', 'cm']], ['냉대', '#45ade6', ['d']], ['한대', '#dff0ff', ['e']], ['고산', '#b79cff', ['h']]];
+const SUN_HP = 120; /* 한 칸 20 */
+function drawBossBar(a) {
+  const cv = a.barCv, c = cv.getContext('2d'), w = 256, h = cv.height / 2, sun = a.kind === 'sun';
+  const box = (x, y, ww, hh, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, ww, hh, r) : c.rect(x, y, ww, hh); };
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(2, 0, 0, 2, 0, 0); /* 글씨가 또렷하게 두 배로 그린다 */
+  const sg = sun ? Math.min(5, a.seg || 0) : 0, name = sun ? '☀ 태양신 · ' + SUN_SEG[sg][0] : a.cfg.name + (a.ph2 ? ' (화남!)' : '');
+  c.font = '25px ' + FD; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  c.lineWidth = 7; c.strokeStyle = 'rgba(7,16,30,.92)'; c.strokeText(name, w / 2, 15);
+  c.fillStyle = !sun && a.ph2 ? '#ff9a8a' : '#ffe27a'; c.fillText(name, w / 2, 15);
+  const y0 = 31, bh = sun ? 32 : 28;
+  c.fillStyle = 'rgba(7,16,30,.88)'; box(0, y0, w, bh, 10); c.fill();
+  const ix = 5, iy = y0 + 5, iw = w - 10, ih = bh - 10;
+  if (sun) {
+    const sh = a.hpMax / 6, f = clamp((a.hp - (5 - sg) * sh) / sh, 0, 1);
+    const mh = ih - 8; /* 위: 지금 칸 (다음 칸 색이 뒤에 비친다) · 아래 가는 줄: 여섯 칸 (지나간 칸은 회색) */
+    if (sg < 5) { c.fillStyle = SUN_SEG[sg + 1][1]; c.globalAlpha = 0.45; box(ix, iy, iw, mh, 5); c.fill(); c.globalAlpha = 1; }
+    c.fillStyle = SUN_SEG[sg][1]; if (f > 0) { box(ix, iy, iw * f, mh, 5); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.35)'; if (f > 0) { box(ix + 3, iy + 2, Math.max(0, iw * f - 6), 3, 2); c.fill(); }
+    const pw = (iw - 5 * 3) / 6; for (let k = 0; k < 6; k++) { c.fillStyle = k < sg || a.hp <= 0 ? 'rgba(150,160,175,.5)' : SUN_SEG[k][1]; box(ix + k * (pw + 3), iy + mh + 3, pw, 5, 2); c.fill(); }
+  } else {
+    const f = Math.max(0, a.hp) / a.hpMax;
+    c.fillStyle = 'rgba(255,255,255,.12)'; box(ix, iy, iw, ih, 6); c.fill();
+    c.fillStyle = f > 0.6 ? '#4ad98a' : f > 0.3 ? '#ffc53d' : '#ff5a4a'; if (f > 0) { box(ix, iy, iw * f, ih, 6); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.3)'; if (f > 0) { box(ix + 3, iy + 2, Math.max(0, iw * f - 6), 4, 2); c.fill(); }
+  }
+  a.bar.material.map.needsUpdate = true;
+}
 function drawBar(a) {
+  if (a.boss) { drawBossBar(a); return; }
   const c = a.barCv.getContext('2d'), w = 128, h = 24, f = Math.max(0, a.hp) / a.hpMax;
   c.clearRect(0, 0, w, h);
   c.fillStyle = 'rgba(7,16,30,.8)'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, w, h, 8) : c.rect(0, 0, w, h); c.fill();
@@ -3827,7 +3858,7 @@ function render3d(dt) {
     a.g.visible = true;
     if (a.angry) {
       if (a.barHp !== a.hp) { a.barHp = a.hp; drawBar(a); }
-      a.bar.visible = S.state !== 'win';
+      a.bar.visible = S.state !== 'win' && !a.boss; /* 대왕은 draw() 에서 화면에 그린다 */
       a.stars.visible = a.mode === 'dizzy' || a.mode === 'dazed'; if (a.stars.visible) a.stars.rotation.y = t * 5;
       a.lane.visible = a.mode === 'wind' || a.mode === 'lunge';
       if (a.lane.visible) {
@@ -3885,7 +3916,7 @@ function render3d(dt) {
   } else {
     R.here.visible = false; /* 발밑 고리는 거슬린다고 하셔서 끔 */
     /* 반 박자 늦게 따라오고, 꽝일 때는 잠깐 흔들린다 */
-    let fx = px, fz = pz; { const B = FIN && !S.bossBeat ? boss() : null; if (B && B.mode !== 'gone' && B.mode !== 'sleep') { const bx = B.x * K, bz = B.y * K, d = Math.hypot(bx - px, bz - pz), w = 1.25 * Math.min(1, 26 / Math.max(26, d)); /* 태양신이 화면 가운데 쪽에 오게 */ fx = px + (bx - px) * w; fz = pz + (bz - pz) * w; } } /* 최종 결전: 캐릭터와 태양신 사이를 본다 */
+    let fx = px, fz = pz; { const B = FIN && !S.bossBeat ? boss() : null; if (B && B.mode !== 'gone' && B.mode !== 'sleep') { const bx = B.x * K, bz = B.y * K, d = Math.hypot(bx - px, bz - pz), w = 0.38 * Math.min(1, 22 / Math.max(22, d)); /* 태양신이 화면 가운데 쪽에 오게 */ fx = px + (bx - px) * w; fz = pz + (bz - pz) * w; } } /* 최종 결전: 캐릭터와 태양신 사이를 본다 */
     if (Math.hypot(fx - R.cx, fz - R.cz) > 12) { R.cx = fx; R.cz = fz; }
     R.cx += (fx - R.cx) * Math.min(1, dt * 5); R.cz += (fz - R.cz) * Math.min(1, dt * 5);
     R.shake = Math.max(0, R.shake - dt * 2.2);
@@ -3985,14 +4016,11 @@ function draw(dt) {
     }
     if (tutAt === 6) { const d = dashBtn(), k = 0.5 + 0.5 * Math.sin(S.clock * 6); ctx.strokeStyle = 'rgba(123,223,242,' + (0.5 + 0.5 * k) + ')'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(d[0], d[1], d[2] + 8 + k * 8, 0, 7); ctx.stroke(); }
   }
-  /* 대왕의 체력 (섬에 있을 때) */
+  /* 대왕의 이름·체력은 머리 위에 (2026-11-30 선생님: 화면 위 막대 대신) — 머리가 화면 위로 나가면 위 칸 바로 아래에 붙여 둔다 */
   { const B = boss();
-    if (B && BAR_OPEN && S.onIsle && B.mode !== 'gone') {
-      const w = Math.min(320, VW - 60), x0 = (VW - w) / 2, y0 = VH > VW ? 222 : FIN ? 50 : 40, f = B.hp / B.hpMax; /* 최종 결전도 위에 (2026-11-30 선생님: 체력바는 위로) — 대신 카메라가 태양신을 더 아래에 둠 */ /* 세로 화면에서는 칩 세 줄과 알림 글 아래로 */
-      ctx.fillStyle = 'rgba(7,16,30,.78)'; rr(x0 - 10, y0 - 6, w + 20, 38, 10);
-      ctx.fillStyle = '#ffe27a'; ctx.font = '15px ' + FD; ctx.textAlign = 'center'; ctx.fillText(B.cfg.name + (B.ph2 ? ' (화남!)' : ''), VW / 2, y0 + 11);
-      ctx.fillStyle = 'rgba(255,255,255,.15)'; rr(x0, y0 + 17, w, 10, 5);
-      ctx.fillStyle = f > 0.6 ? '#4ad98a' : f > 0.3 ? '#ffc53d' : '#ff5a4a'; if (f > 0) rr(x0, y0 + 17, w * f, 10, 5);
+    if (B && B.barCv && BAR_OPEN && S.onIsle && B.mode !== 'gone' && B.g.visible && S.state !== 'win') {
+      const p = project(B.x, B.y, B.bar.position.y * (B.bs || 1)), bw = B.kind === 'sun' ? Math.min(220, VW * 0.34) : Math.min(180, VW * 0.3), bh = bw * B.barCv.height / B.barCv.width;
+      if (p[2]) ctx.drawImage(B.barCv, clamp(p[0] - bw / 2, 6, VW - bw - 6), clamp(p[1] - bh, VH > VW ? 172 : 48, VH - bh - 90), bw, bh);
     }
     /* 길잡이: 모래톱이 열리면 섬 쪽을 가리키는 화살표 */
     if (B && ISLE && S.barStarted && !S.onIsle && !IN_CAVE && B.mode !== 'gone') {
@@ -4260,6 +4288,7 @@ function update(dt) {
 
   /* 섬에 들어서고 나가기 (육계사주가 열린 뒤에는 대왕 음악) */
   { const on = FIN || (!!ISLE && inIsle(S.x, S.y, 1.02)); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast(FIN ? '☀ 태양신의 시련! 해가 움직일 때마다 기후 문제가 나와요' : '「' + bossName() + '」(' + stars(ISLE.boss) + ')의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
+  if (FIN && !S.bossBeat && S.state === 'play') { S.finHT -= dt; if (S.finHT <= 0) { S.finHT = 20; if (S.hearts < MAX_HEARTS && S.items.filter(it => it.drop === 'fin' && !it.got).length < 2) finHeart(false); } } /* 싸우는 동안 20초마다 하트 (하트가 모자랄 때) */
   if ((BAR_OPEN || IN_CAVE) && S.haz && S.haz.length) { hazStep(dt); if (S.state !== 'play') return; }
   if (S.barStarted && BAR_RISE < 1) {
     BAR_RISE = Math.min(1, BAR_RISE + dt / 3.6); setBarMesh();
@@ -4415,9 +4444,9 @@ const GRADE_K = { 1: { hp: 0.85, spd: 1, rest: 1.05 }, 2: { hp: 1, spd: 1.05, re
 function stars(z) { return '★'.repeat(GRADE[z] || 1); }
 /* ☀ 최종 결전 태양신: 해의 높이(위도)가 바뀌는 세 단계. 공격은 섬의 대왕들과 같은 판을 쓰고, 단계가 넘어갈 때마다 그 위도의 기후 문제가 나온다 */
 const SUN_PH = {
-  1: { name: '태양신', hp: 30, spd: 80, body: 150, top: 9.6, atk: ['rain', 'nova', 'hunt'], fx: 'sun', fx2: 'fire', rainN: 8, rainR: 100, stompR: 240, ttl: '적도의 해', line: '해가 머리 위에서 이글거려요! 하늘에서 떨어지는 빛을 피해요' },
-  2: { name: '태양신', hp: 30, spd: 90, body: 150, top: 9.6, atk: ['fan', 'rain', 'spiral'], fx: 'sun', fx2: 'fire', rainN: 7, rainR: 95, stompR: 240, ttl: '중위도의 해', line: '해의 높이가 오르내리며 여름과 겨울이 번갈아 와요' },
-  3: { name: '태양신', hp: 30, spd: 95, body: 150, top: 9.6, atk: ['beam', 'spiral', 'tornado', 'hunt'], fx: 'ice', fx2: 'ice', rainN: 7, rainR: 95, stompR: 240, beam: { len: 760, w: 120, col: '#ff8a5a', word: '쨍!' }, tor: '#ffffff', ttl: '극지의 낮은 해', line: '해가 낮게 비스듬히 비춰요! 길게 깔리는 빛과 눈보라를 피해요' }
+  1: { name: '태양신', hp: 30, spd: 80, body: 150, top: 8.2, atk: ['rain', 'nova', 'hunt'], fx: 'sun', fx2: 'fire', rainN: 8, rainR: 100, stompR: 240, ttl: '적도의 해', line: '해가 머리 위에서 이글거려요! 하늘에서 떨어지는 빛을 피해요' },
+  2: { name: '태양신', hp: 30, spd: 90, body: 150, top: 8.2, atk: ['fan', 'rain', 'spiral'], fx: 'sun', fx2: 'fire', rainN: 7, rainR: 95, stompR: 240, ttl: '중위도의 해', line: '해의 높이가 오르내리며 여름과 겨울이 번갈아 와요' },
+  3: { name: '태양신', hp: 30, spd: 95, body: 150, top: 8.2, atk: ['beam', 'spiral', 'tornado', 'hunt'], fx: 'ice', fx2: 'ice', rainN: 7, rainR: 95, stompR: 240, beam: { len: 760, w: 120, col: '#ff8a5a', word: '쨍!' }, tor: '#ffffff', ttl: '극지의 낮은 해', line: '해가 낮게 비스듬히 비춰요! 길게 깔리는 빛과 눈보라를 피해요' }
 };
 const SUN_Q = { 1: ['af', 'aw', 'bw', 'bs'], 2: ['cs', 'cb', 'cm'], 3: ['d', 'e', 'h'] }; /* 단계를 넘길 때 나오는 문제: 열대·건조 → 온대 → 냉대·한대·고산 (마지막은 태양신을 이긴 뒤) */
 const BOSS = {
@@ -4429,7 +4458,7 @@ const BOSS = {
   cb: { name: '안개 유령', hp: 28, spd: 125, body: 110, top: 7.4, atk: ['ambush', 'rain'], ex: ['hunt', 'spiral'], fx2: 'drizzle', rainN: 10, rainR: 70, fx: 'drizzle' },
   cm: { name: '장마 이무기', hp: 30, spd: 140, body: 115, top: 5.4, atk: ['charge', 'rain'], ex: ['spiral', 'charge2'], fx2: 'rain', len: 640, rainN: 7, rainR: 90, fx: 'rain' },
   d: { name: '가문비 엘크', hp: 30, spd: 150, body: 130, top: 8, atk: ['charge', 'rain'], ex: ['fan', 'charge2'], fx2: 'cone', len: 560, rainN: 6, rainR: 85, fx: 'cone' },
-  e: { name: '빙하 거인', hp: 32, spd: 95, body: 150, top: 9.6, atk: ['stomp', 'rain', 'beam'], ex: ['nova', 'hunt'], fx2: 'ice', stompR: 230, rainN: 6, rainR: 95, fx: 'ice', beam: { len: 420, w: 160, col: '#bfe6fa', word: '쩌억!' } },
+  e: { name: '빙하 거인', hp: 32, spd: 95, body: 150, top: 8.2, atk: ['stomp', 'rain', 'beam'], ex: ['nova', 'hunt'], fx2: 'ice', stompR: 230, rainN: 6, rainR: 95, fx: 'ice', beam: { len: 420, w: 160, col: '#bfe6fa', word: '쩌억!' } },
   h: { name: '콘도르 산신', hp: 30, spd: 160, body: 120, top: 8, atk: ['dive', 'rain'], ex: ['hunt', 'spiral'], fx2: 'rock', len: 680, rainN: 6, rainR: 95, fx: 'rock' }
 };
 /* 하늘에서 떨어지는 것들: [색, 둘째 색, 맞았을 때 말] */
@@ -4621,35 +4650,69 @@ function bossStep(a, dt, dx, dy, d) {
 }
 /* 대왕을 맞혔을 때: 체력이 3/4, 1/2, 1/4 아래로 내려가면 하트를 하나씩 떨어뜨린다. 반 아래면 화가 난다 */
 function bossHit(a) {
+  if (a.kind === 'sun') { sunSegHit(a); return; }
   const f = a.hp / a.hpMax, want = f <= 0.25 ? 3 : f <= 0.5 ? 2 : f <= 0.75 ? 1 : 0; /* 대왕 체력 3/4·1/2·1/4에서 하트 하나씩 */
   while (a.dropped < want) {
     const slot = S.items.filter(it => it.drop === 'boss' + a.dropped)[0];
     if (slot) { const an = Math.random() * 6.283; slot.x = ISLE.x + Math.cos(an) * ISLE.rx * 0.5; slot.y = ISLE.y + Math.sin(an) * ISLE.ry * 0.5; slot.got = false; slot.told = false; pop(slot.x, slot.y, '하트!', '#ff8a9c'); }
     a.dropped++;
   }
-  if (a.kind === 'sun') { const ph = f <= 1 / 3 ? 3 : f <= 2 / 3 ? 2 : 1; if (ph > (a.phase || 1) && a.hp > 0) { const done = a.phase || 1; a.phase = ph; a.ph2 = ph === 3; a.cfg = SUN_PH[ph]; R.shake = 0.6; beep(120, 60, 0.8, 'sawtooth', 0.1); pop(a.x, a.y, '☀ 해가 움직인다!', '#ffb347'); bossQuiz(a, done); return; } if (a.mode === 'sleep' || a.mode === 'wake') a.mode = 'chase'; return; }
   if (!a.ph2 && f <= 0.5) { a.ph2 = true; R.shake = 0.45; beep(120, 60, 0.8, 'sawtooth', 0.1); pop(a.x, a.y, '크아앙! 화났다!', '#ff4a3d'); if (a.hp > 0 && !TUT_WORLD) { bossQuiz(a); return; } }
   if (a.mode === 'sleep' || a.mode === 'wake') a.mode = 'chase';
+}
+/* 태양신 한 칸이 다 닳으면: 남은 피해는 다음 칸으로 넘기지 않고, 하트 하나를 떨어뜨린 뒤 그 기후 문제 하나 (2026-11-30 선생님) */
+function sunSegHit(a) {
+  const sh = a.hpMax / 6, s = Math.min(5, Math.floor((a.hpMax - a.hp) / sh + 1e-6));
+  if (s > (a.seg || 0) && a.hp > 0) {
+    a.seg = s; a.hp = a.hpMax - s * sh; a.barHp = -1;
+    const ph = s < 2 ? 1 : s < 3 ? 2 : 3; a.phNew = ph !== (a.phase || 1); if (a.phNew) { a.phase = ph; a.ph2 = ph === 3; a.cfg = SUN_PH[ph]; }
+    R.shake = 0.6; beep(120, 60, 0.8, 'sawtooth', 0.1); pop(a.x, a.y, '☀ ' + SUN_SEG[s - 1][0] + '의 빛이 꺼졌다!', SUN_SEG[s - 1][1]);
+    finHeart(true);
+    bossQuiz(a, s); return;
+  }
+  if (a.mode === 'sleep' || a.mode === 'wake') a.mode = 'chase';
+}
+/* 최종 결전의 하트: 칸이 끝날 때, 그리고 싸우는 동안 가끔 바닥에 생긴다 */
+function finHeart(seg) {
+  if (!FIN || !ISLE) return;
+  const slot = S.items.filter(it => it.drop === 'fin' && it.got)[0]; if (!slot) return;
+  const an = Math.random() * 6.283, r = 0.3 + Math.random() * 0.35;
+  slot.x = ISLE.x + Math.cos(an) * ISLE.rx * r; slot.y = ISLE.y + Math.sin(an) * ISLE.ry * r; slot.got = false; slot.told = false;
+  pop(slot.x, slot.y, seg ? '하트!' : '하트가 생겼어요', '#ff8a9c');
+}
+/* 최종 결전에서 하트를 다 잃으면: 부활 없이 실패 (2026-11-30 선생님) */
+function finFail() {
+  S.state = 'ending'; stopMoving(); musicStop(); S.haz = []; S.hearts = 0; renderHud(); sadSound();
+  const B = boss(), left = B && B.hpMax ? Math.max(1, Math.ceil(B.hp / (B.hpMax / 6) - 1e-6)) : 6;
+  const box = $('endSlide'), bar = $('endBar'); box.className = 'end-slide'; void box.offsetWidth; box.classList.add('in'); box.innerHTML = ''; bar.innerHTML = '';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
+  box.append(el('div', 'end-sun', '☀'), el('h2', '', '태양신의 빛에 쓰러졌어요'), el('p', '', '태양신의 체력이 ' + left + '칸 남았어요. 바닥에 생기는 하트를 챙기며 다시 도전해요!'));
+  const btn = (txt, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', () => fn(b)); bar.appendChild(b); return b; };
+  btn('☀ 다시 도전', 'primary', b => { $('endView').hidden = true; launch(b, null, null, true); }).focus();
+  btn('처음 화면으로', '', () => { $('endView').hidden = true; FIN = false; toMenu(); });
+  $('endView').hidden = false;
 }
 /* 대왕 공략 덱: 대왕이 화가 나는 순간(체력 절반) 싸움을 멈추고, 그 대왕이 사는 기후의 문제 3개를 하나씩 낸다(문제마다 8초).
    맞힌 만큼 대왕이 오래 비틀거린다(0개 0초 · 1개 3초 · 2개 4.5초 · 3개 6초). 틀리거나 시간이 지나도 하트는 잃지 않는다.
    문제는 기후 카드 문제 은행에서 그래프 문제를 뺀 것 — 새로 지어낸 글이 아니다. */
-const BQ_N = 3, BQ_TOTAL = 20, BQ_STUN = [0, 1.5, 2, 3]; /* 2026-11-30 선생님: 문제마다 따로가 아니라 세 문제 전체에 시간 하나(넉넉히 20초) — 두근두근하게 */
+const BQ_N = 3, BQ_TOTAL = 20, BQ_STUN = [0, 1.5, 2, 3], SUN_QT = 12; /* 태양신 문제는 하나에 12초 */ /* 2026-11-30 선생님: 문제마다 따로가 아니라 세 문제 전체에 시간 하나(넉넉히 20초) — 두근두근하게 */
 let BQ = null;
 function bossQuiz(a, sunSt) {
   let list = [], title, tag;
-  if (a.kind === 'sun') { /* 태양신의 시험: 그 위도의 여러 기후에서 섞어 셋 */
-    SUN_Q[sunSt].forEach(k => ZK[k].quizzes.forEach((q, i) => { if (!q.graph) list.push({ z: ZK[k], i: i }); }));
-    title = '☀ 태양신의 시험 · ' + SUN_PH[sunSt].ttl; tag = SUN_Q[sunSt].map(k => ZK[k].short).join('·') + ' 문제 셋 · ' + BQ_TOTAL + '초 안에 · ' + (sunSt === 3 ? '마지막 시험이에요' : '맞힐수록 태양신이 오래 비틀거려요');
+  const sun = a.kind === 'sun', tot = sun ? SUN_QT : BQ_TOTAL;
+  if (sun) { /* 태양신의 시험: 방금 꺼진 기후 칸의 문제 하나 */
+    const sg = SUN_SEG[sunSt - 1];
+    sg[2].forEach(k => ZK[k].quizzes.forEach((q, i) => { if (!q.graph) list.push({ z: ZK[k], i: i }); }));
+    title = '☀ 태양신의 시험 · ' + sg[0]; tag = sg[0] + ' 문제 하나 · ' + tot + '초 안에 · ' + (sunSt === 6 ? '마지막 문제예요' : '맞히면 태양신이 비틀거리고 아이템을 받아요');
   } else {
     const z = ZK[ISLE.boss]; if (!z) return;
     z.quizzes.forEach((q, i) => { if (!q.graph) list.push({ z: z, i: i }); });
     title = '「' + a.cfg.name + '」 공략 덱'; tag = z.name + ' 문제 셋 · ' + BQ_TOTAL + '초 안에 · 맞힐수록 대왕이 오래 비틀거려요';
   }
-  list = list.sort(() => Math.random() - 0.5).slice(0, BQ_N);
+  list = list.sort(() => Math.random() - 0.5).slice(0, sun ? 1 : BQ_N);
   if (!list.length) return;
   S.state = 'bossq'; stopMoving(); S.haz = []; if (a.mode !== 'gone') { a.mode = 'rest'; a.t = 0.6; }
-  BQ = { a: a, list: list, fin: a.kind === 'sun' && sunSt === 3, n: 0, good: 0, res: [], t: BQ_TOTAL, done: false, run: false, lastSec: BQ_TOTAL };
+  BQ = { a: a, list: list, fin: sun && sunSt === 6, n: 0, good: 0, res: [], t: tot, tot: tot, done: false, run: false, lastSec: tot };
   $('bqTitle').textContent = title;
   $('bqTag').textContent = tag;
   $('bqTime').style.width = '100%'; $('bqTime').classList.remove('hurry');
@@ -4661,7 +4724,7 @@ function bossQuizDots() { $('bqDots').textContent = BQ.list.map((x, i) => i < BQ
 function bossQuizTick() {
   if (!BQ) return clearInterval(bossQuiz.iv);
   if (!BQ.run) return;
-  BQ.t -= 0.1; $('bqTime').style.width = Math.max(0, BQ.t / BQ_TOTAL * 100) + '%';
+  BQ.t -= 0.1; $('bqTime').style.width = Math.max(0, BQ.t / BQ.tot * 100) + '%';
   const sec = Math.ceil(BQ.t); if (sec !== BQ.lastSec) { BQ.lastSec = sec; bossQuizDots(); if (sec <= 5 && sec > 0) { beep(880, 880, 0.06, 'square', 0.05); $('bqTime').classList.add('hurry'); } }
   if (BQ.t <= 0) bossQuizPick(-1);
 }
@@ -4683,7 +4746,12 @@ function bossQuizEnd() {
   $('bq').hidden = true; BQ = null;
   if (S.state !== 'bossq') return;
   if (fin) { S.state = 'play'; finalWin(c); return; } /* 태양신의 마지막 시험 → 엔딩 */
-  if (a.kind === 'sun') { note('☀ ' + a.cfg.ttl + ': ' + a.cfg.line); renderHud(); }
+  if (a.kind === 'sun') { /* 맞히면 비틀거리고 방패나 강타 하나, 틀려도 하트는 그대로 */
+    S.state = 'play'; if (a.phNew) { a.phNew = false; note('☀ ' + a.cfg.ttl + ': ' + a.cfg.line); }
+    if (c > 0) { const k = toolN('shield') < TOOL_MAX ? 'shield' : toolN('smash') < TOOL_MAX ? 'smash' : ''; S.tools = S.tools || {}; if (k) S.tools[k] = toolN(k) + 1; /* 없는 것부터 하나 */ a.mode = 'dazed'; a.t = 3.5; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); fanfare(); toast('정답! ' + (k ? (k === 'shield' ? '🛡️ 방패' : '💥 강타') + ' +1 · ' : '') + '지금 때려요'); }
+    else { a.mode = 'chase'; a.cool = 0.8; toast('아쉬워요! 피하면서 빈틈을 노려요'); }
+    renderHud(); return;
+  }
   S.state = 'play'; S.bqGood = c;
   if (st > 0) { a.mode = 'dazed'; a.t = st; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); if (c === BQ_N) fanfare(); toast(c + '/3 정답! 지금 때려요'); }
   else { a.mode = 'chase'; a.cool = 0.8; note('공략 실패! 피하면서 빈틈을 노려요'); }
@@ -4853,7 +4921,7 @@ function bossDown(a) {
     a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = []; S.bossBeat = true;
     ['#ffffff', '#fff3b0', '#ffd34d', '#ff9a3c'].forEach(cc => puff(a.x, a.y, 3, cc, 22, 7, 0.8, 1.6, 4, -0.5));
     pop(a.x, a.y, '태양신이 빛을 거두어요…', '#ffe14d'); fanfare(); R.shake = 0.6; musicStop();
-    setTimeout(() => { if (FIN && S.state === 'play') bossQuiz(a, 3); }, 1600);
+    setTimeout(() => { if (FIN && S.state === 'play') bossQuiz(a, 6); }, 1600); /* 마지막 고산 칸 문제 → 엔딩 */
     return;
   }
   a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = [];
@@ -4953,6 +5021,7 @@ function calmAnimals() {
 }
 /* 돌아다니다가 하트가 다 떨어졌을 때: 베이스캠프에서 다시 출발 */
 function faintField() {
+  if (FIN) { finFail(); return; } /* 최종 결전은 부활 없이 실패 화면 */
   if (IN_CAVE) { /* 동굴 안에서 쓰러지면 들어온 자리에서 다시 (먼 베이스캠프까지 가지 않게) */
     S.faint++; S.hearts = MAX_HEARTS; S.temp = 50; S.tempGrace = 2;
     S.x = CAVE.start[0]; S.y = CAVE.start[1]; S.exitArm = [false, false]; S.haz = []; S.dripT = 3; stopMoving(); S.dashT = 0;
@@ -6665,7 +6734,7 @@ function startGame(run, tut, fin) {
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
   S.haz = [];
   { const B = boss(); if (B && ISLE) { B.hpMax = Math.round(B.cfg.hp * BOSS_HP_K * GRADE_K[GRADE[ISLE.boss] || 1].hp * (S.mod === 'king' ? 1.3 : 1)); /* 대왕 등급에 따라 체력 */ B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
-  if (FIN) { const B = boss(); if (B) { B.phase = 1; B.season = false; B.cfg = SUN_PH[1]; B.hpMax = Math.round(30 * BOSS_HP_K * GRADE_K[3].hp * 1.5); B.hp = B.hpMax; B.barHp = -1; B.ph2 = false; B.dropped = 0; } }
+  if (FIN) { S.finHT = 20; const B = boss(); if (B) { B.phase = 1; B.season = false; B.cfg = SUN_PH[1]; B.hpMax = SUN_HP; B.hp = B.hpMax; B.barHp = -1; B.ph2 = false; B.dropped = 0; B.seg = 0; B.phNew = false; } }
   if (run) {
     /* 저장해 둔 탐험을 이어서 한다 */
     S.x = clamp(run.x, 50, WW - 50); S.y = clamp(run.y, 60, WH - 50);
@@ -6983,7 +7052,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-157';
+const VERSION = '2026-11-30-158';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
