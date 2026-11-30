@@ -3988,7 +3988,7 @@ function draw(dt) {
   /* 대왕의 체력 (섬에 있을 때) */
   { const B = boss();
     if (B && BAR_OPEN && S.onIsle && B.mode !== 'gone') {
-      const w = Math.min(320, VW - 60), x0 = (VW - w) / 2, y0 = VH > VW ? 222 : 40, f = B.hp / B.hpMax; /* 세로 화면에서는 칩 세 줄과 알림 글 아래로 */
+      const w = Math.min(320, VW - 60), x0 = (VW - w) / 2, y0 = FIN ? VH - 54 : VH > VW ? 222 : 40, f = B.hp / B.hpMax; /* 최종 결전: 체력 막대는 아래 가운데 (2026-11-30 선생님: 광륜·왕관이 가림) */ /* 세로 화면에서는 칩 세 줄과 알림 글 아래로 */
       ctx.fillStyle = 'rgba(7,16,30,.78)'; rr(x0 - 10, y0 - 6, w + 20, 38, 10);
       ctx.fillStyle = '#ffe27a'; ctx.font = '15px ' + FD; ctx.textAlign = 'center'; ctx.fillText(B.cfg.name + (B.ph2 ? ' (화남!)' : ''), VW / 2, y0 + 11);
       ctx.fillStyle = 'rgba(255,255,255,.15)'; rr(x0, y0 + 17, w, 10, 5);
@@ -4767,10 +4767,17 @@ function finArena() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const c = cv.getContext('2d'), M = 512;
   /* 다섯 기후대 고리: 가운데 열대 → 바깥 한대, 따뜻한 색 → 차가운 색. 맑고 화사하게: 회색 돌결·그늘 없이 깨끗한 색, 고리 사이는 얇은 흰 선
      (2026-11-30 선생님: 탁하고 칙칙함 → 밝고 화사하게) */
-  const BANDS = [['#ff7a59', '#ff9e7c', 0, 0.26], ['#ffbe4d', '#ffd47e', 0.26, 0.42], ['#86d45f', '#a6e386', 0.42, 0.58], ['#45ade6', '#74c5f0', 0.58, 0.75], ['#dff0ff', '#ffffff', 0.75, 1.0]]; /* 한대는 가장자리 끝까지 (바깥 파란 줄 없게) */
+  const BANDS = [['#ff7a59', '#ff9e7c', 0, 0.28], ['#ffbe4d', '#ffd47e', 0.28, 0.45], ['#86d45f', '#a6e386', 0.45, 0.63], ['#45ade6', '#74c5f0', 0.63, 0.82], ['#dff0ff', '#ffffff', 0.82, 1.0]]; /* 2026-11-30 선생님: 바깥 흰 테두리 조금 얇게 */ /* 한대는 가장자리 끝까지 (바깥 파란 줄 없게) */
   c.fillStyle = '#dff0ff'; c.fillRect(0, 0, 1024, 1024);
   BANDS.slice().reverse().forEach(b => { const r0 = M * b[2], r1 = M * b[3], gr = c.createRadialGradient(M, M, r0, M, M, r1); gr.addColorStop(0, b[0]); gr.addColorStop(0.5, b[1]); gr.addColorStop(1, b[0]); c.fillStyle = gr; c.beginPath(); c.arc(M, M, r1, 0, 7); c.fill(); });
-  { const gr = c.createRadialGradient(M, M, 0, M, M, M * 0.26); gr.addColorStop(0, '#ffc2a3'); gr.addColorStop(1, '#ff7a59'); c.fillStyle = gr; c.beginPath(); c.arc(M, M, M * 0.26, 0, 7); c.fill(); }
+  { const gr = c.createRadialGradient(M, M, 0, M, M, M * 0.28); gr.addColorStop(0, '#ffc2a3'); gr.addColorStop(1, '#ff7a59'); c.fillStyle = gr; c.beginPath(); c.arc(M, M, M * 0.28, 0, 7); c.fill(); }
+  /* 2. 가운데 열대 바닥: 태양신을 중심으로 퍼지는 은은한 해 문양 (바닥 색은 그대로, 밝은 결만 살짝) */
+  { c.save(); c.translate(M, M); c.fillStyle = 'rgba(255,236,200,.17)';
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, L = M * (k % 2 ? 0.2 : 0.265), w2 = M * (k % 2 ? 0.022 : 0.034); c.beginPath(); c.moveTo(Math.cos(a) * M * 0.07 - Math.sin(a) * w2, Math.sin(a) * M * 0.07 + Math.cos(a) * w2); c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.lineTo(Math.cos(a) * M * 0.07 + Math.sin(a) * w2, Math.sin(a) * M * 0.07 - Math.cos(a) * w2); c.closePath(); c.fill(); }
+    c.strokeStyle = 'rgba(255,236,200,.22)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, M * 0.065, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, M * 0.15, 0, 7); c.stroke(); c.restore(); }
+  /* 3. 고리 경계마다 아주 얇고 은은한 금선 · 4. 바깥 가장자리에 얇은 금 장식(두 줄) */
+  c.strokeStyle = 'rgba(232,186,80,.55)'; c.lineWidth = 2.5; [0.28, 0.45, 0.63, 0.82].forEach(r => { c.beginPath(); c.arc(M, M, M * r, 0, 7); c.stroke(); });
+  c.strokeStyle = 'rgba(226,170,60,.85)'; c.lineWidth = 4; c.beginPath(); c.arc(M, M, M * 0.975, 0, 7); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(M, M, M * 0.945, 0, 7); c.stroke();
   /* 고리 사이 구분선 없음 (2026-11-30 선생님) */
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
   const top = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6, metalness: 0 })); /* 우주에서도 밝게 보이게 스스로 조금 빛남 */ top.scale.set(rx, 1, rz); top.position.y = 0.01; top.receiveShadow = true; g.add(top);
@@ -4779,10 +4786,11 @@ function finArena() {
   const rim = new T.Mesh(new T.TorusGeometry(1, 0.006, 8, 160), new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.25, roughness: 0.5 })); rim.visible = false; /* 테두리 줄 없음 (2026-11-30 선생님: 바깥 파란 선 왜 있어) */ rim.rotation.x = Math.PI / 2; rim.scale.set(rx, rz, rx); rim.position.y = 0.08; g.add(rim);
   const add = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false });
   const pil = new T.MeshStandardMaterial({ color: '#3a3060', roughness: 0.7, flatShading: true }), oct = new T.OctahedronGeometry(1, 0);
+  const beams = [], bwp = new T.Vector3();
   const crys = ZONES.map((z, i) => { const a = i / ZONES.length * 6.283 - Math.PI / 2, pg = new T.Group(); pg.position.set(Math.cos(a) * rx * 1.04, 0, Math.sin(a) * rz * 1.04); g.add(pg);
     const p = new T.Mesh(new T.CylinderGeometry(1.7, 2.1, 3.4, 8), pil); p.position.y = 1.7; p.castShadow = true; pg.add(p); /* 수호신이 서는 기둥 (2026-11-30 선생님: 기둥 위에 각 보스) */
-    const cap = new T.Mesh(new T.CylinderGeometry(2.0, 1.8, 0.3, 8), new T.MeshStandardMaterial({ color: '#4a4270', emissive: z.color, emissiveIntensity: 0.22, roughness: 0.5, flatShading: true })); cap.position.y = 3.5; /* 머리판은 돌빛에 그 기후 색이 은은하게 */ pg.add(cap);
-    const beam = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 40, 8, 1, true), add(z.color, 0.1)); beam.position.y = 24; pg.add(beam);
+    const cap = new T.Mesh(new T.CylinderGeometry(2.0, 1.8, 0.3, 8), new T.MeshStandardMaterial({ color: z.color, emissive: z.color, emissiveIntensity: 0.45, roughness: 0.45, flatShading: true })); cap.position.y = 3.5; /* 2026-11-30 선생님: 기둥 색과 빛줄기가 또렷하게 */ /* 머리판은 돌빛에 그 기후 색이 은은하게 */ pg.add(cap);
+    [[0.16, 0.22, 0.5], [0.45, 0.55, 0.12]].forEach(b => { const m2 = new T.Mesh(new T.CylinderGeometry(b[0], b[1], 44, 8, 1, true), add(z.color, b[2])); m2.position.y = 3.65 + 22; pg.add(m2); beams.push({ m: m2, pg: pg }); }); /* 곧게 위로 뻗는 빛줄기 (카메라 가까이 오면 잠깐 숨김) */ /* 가늘고 진한 빛줄기 + 은은한 바깥 빛 */
     let mm = null; try { mm = R.BOSSMAKE[z.key](); mm.g.scale.setScalar(0.4); mm.g.position.y = 3.65; /* 2026-11-30 선생님: 대왕들이 너무 큼 */ mm.g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); pg.add(mm.g); } catch (e) { mm = null; } /* 그 기후의 수호신이 가운데를 바라본다 */
     return { m: mm, k: i, fa: { mv: false, mode: 'idle', ph: 0, phase: 1, cfg: BOSS[z.key], t: 0, lang: 0, kind: z.key } }; });
   /* 물가(분수)와 모닥불(화로): 체온을 식히고 녹이는 자리 */
@@ -4799,7 +4807,7 @@ function finArena() {
   const neb = (col, x, y, z, s) => { const nc = document.createElement('canvas'); nc.width = nc.height = 128; const n = nc.getContext('2d'), gr = n.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(0, 0, 128, 128);
     const nt = new T.CanvasTexture(nc); const sp = new T.Sprite(new T.SpriteMaterial({ map: nt, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending })); sp.position.set(x, y, z); sp.scale.set(s, s, 1); g.add(sp); };
   neb('rgba(150,80,255,.55)', -180, 60, -260, 340); neb('rgba(60,140,255,.45)', 220, 20, -220, 300); neb('rgba(255,150,60,.4)', 0, 110, -330, 380); neb('rgba(255,90,160,.3)', -260, -30, 120, 260); neb('rgba(80,220,200,.3)', 280, 40, 180, 260);
-  g.userData.anim = tt => { crys.forEach(q => { if (q.m && q.m.anim) { try { q.m.anim(q.fa, tt + q.k); } catch (e) { q.m.anim = null; } } }); stars.rotation.y = tt * 0.004; fires.forEach((o, k) => { o.scale.y = 1 + 0.18 * Math.sin(tt * 10 + k * 2); }); };
+  g.userData.anim = tt => { beams.forEach(b => { b.pg.getWorldPosition(bwp); b.m.visible = Math.hypot(bwp.x - R.cam.position.x, bwp.z - R.cam.position.z) > 30; }); /* 카메라 바로 앞 기둥의 빛줄기는 싸움 화면을 가리지 않게 숨김 */ crys.forEach(q => { if (q.m && q.m.anim) { try { q.m.anim(q.fa, tt + q.k); } catch (e) { q.m.anim = null; } } }); stars.rotation.y = tt * 0.004; fires.forEach((o, k) => { o.scale.y = 1 + 0.18 * Math.sin(tt * 10 + k * 2); }); };
   R.arena = g;
   /* 감출 것: 결전장·캐릭터·대왕·공격 표시·효과·아이템·빛을 뺀 세상 전부 */
   const keep = new Set([g, R.pl, R.slash, R.here]); const B = boss(); if (B) { keep.add(B.g); keep.add(B.lane); keep.add(B.ring); }
@@ -6941,7 +6949,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-153';
+const VERSION = '2026-11-30-154';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
