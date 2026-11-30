@@ -493,6 +493,8 @@ p { margin: 0; }
 .tut-card { position: fixed; width: min(400px, calc(100vw - 20px)); max-height: calc(100vh - 16px); overflow: auto; display: grid; gap: 8px; padding: 14px 16px 12px; border-radius: 16px; background: #14283f; border: 2px solid var(--accent); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); color: var(--fg); }
 .tut-card h2 { font-size: 21px; line-height: 1.35; text-wrap: balance; } /* 제목 줄을 고르게 (2026-11-30 선생님: 줄바꿈이 저게 뭐니) */
 .nw { white-space: nowrap; }
+.dress-btn { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; min-height: 44px; padding: 6px 18px; border-radius: 999px; background: rgba(7, 16, 30, .78); border: 2px solid #ffe17a; color: #fff; font-weight: 800; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); } /* 베이스캠프에 있을 때만 */
+body:not(.playing) .dress-btn { display: none; }
 .tut-body p { text-wrap: pretty; }
 .tut-body { font-size: 15px; line-height: 1.55; display: grid; gap: 6px; }
 .tut-body p { margin: 0; }
@@ -773,6 +775,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <div id="stageBox" class="stage">
       <canvas id="game" role="img" aria-label="기후 지도 탐험 화면"></canvas>
       <canvas id="ui" width="800" height="450" aria-hidden="true"></canvas>
+      <button id="btnDress" class="btn dress-btn" type="button" hidden>👕 옷 갈아입기</button>
       <div id="gotBox" class="got" hidden role="status"><img id="gotPic" alt=""><b id="gotHead"></b><strong id="gotName"></strong><span id="gotSub"></span></div>
     </div>
     <p class="turn">휴대폰을 가로로 돌리면 화면이 크게 보여요</p>
@@ -857,7 +860,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>등록</b><span>학교와 닉네임을 정하고 들어가요. 탐험에 성공하면 기록이 랭킹에 저절로 올라가요. 비밀번호(숫자 4자리)를 기억해 두면 다른 기기(학교 컴퓨터·새 휴대폰)에서도 같은 닉네임과 비밀번호를 적어 두 기기에서 기록·도감·아이템을 같이 써요. 닉네임과 비밀번호는 "내 탐험가"에서 바꿀 수 있어요. 쓸 수 없는 말이 들어간 닉네임은 안 돼요.</span></li>
       <li><b>움직이기</b><span>컴퓨터는 방향키(또는 W A S D), 휴대폰은 화면을 누른 채 가고 싶은 쪽으로 끌어요. 휴대폰은 가로로 돌려서 하면 편해요.</span></li>
       <li><b>빛나는 곳</b><span>밑동이 노랗게 빛나는 나무·바위에 닿으면 숨은 것이 드러나요. 기후마다 빛나는 곳이 셋: 하나는 문제, 둘은 단서예요. 단서 둘을 모두 찾으면 그 기후 문제의 틀린 보기 하나가 미리 지워져 있어요. 틀리면 하트를 하나 잃지만 몇 번이든 다시 풀 수 있고, 한 번에 맞히면 보물상자가 나와요.</span></li>
-      <li><b>하트</b><span>문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 떨어지면 베이스캠프에서 다시 출발해요(푼 문제는 그대로). 화난 동물을 물리치면 나오는 하트를 주우면 하나 회복해요.</span></li>
+      <li><b>하트</b><span>문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 떨어지면 베이스캠프에서 다시 출발해요(푼 문제는 그대로). 베이스캠프에 들르면 하트가 가득 차고, 옷·무기·탈것을 갈아입을 수 있어요. 화난 동물을 물리치면 나오는 하트를 주우면 하나 회복해요.</span></li>
       <li><b><i class="gold" aria-hidden="true"></i> 코인 · 상점</b><span>보물상자·맹수·대왕에게서 코인이 떨어져요. 주워야 내 것이에요. "내 탐험가 → 아이템"에서 모자·옷·신발과 상점 전용 세트(번개·오로라, 무기·탈것까지)를 사요. 대왕 세트의 무기·탈것은 대왕을 물리쳐야 나와요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
       <li><b>체온</b><span>더운 기후에서는 체온이 오르고 추운 기후에서는 내려가요. 끝까지 가면 하트를 잃어요. 더우면 물가에서, 추우면 모닥불 곁에서 되돌려요.</span></li>
       <li><b>공격</b><span>스페이스를 누르거나 화면 오른쪽 아래 "공격" 단추를 누르면 탐험 막대를 휘둘러요.</span></li>
@@ -4065,6 +4068,11 @@ function pick(it) {
 function update(dt) {
   if (rotOn || (tutOn && tutPause)) return; /* "가로로 돌려 주세요"나 튜토리얼 카드가 떠 있는 동안은 멈춘다 */
   if (S.introT > 0) { S.introT -= dt; S.clock += dt; S.moving = false; return; } /* 시작 연출 중에는 시간도 움직임도 멈춘다 */
+  { /* 베이스캠프: 들르면 하트가 가득 차고, 옷을 갈아입을 수 있다 (2026-11-30 선생님) */
+    const atCamp = !IN_CAVE && !tutOn && Math.hypot(S.x - CAMP[0], S.y - CAMP[1]) < 130;
+    if (atCamp && !S.atCamp && S.hearts < MAX_HEARTS) { S.hearts = MAX_HEARTS; pop(S.x, S.y - 10, '❤ 베이스캠프에서 쉬었어요', '#ff8fa3'); chime([72, 76, 79]); puff(S.x, S.y, 1, '#ff8fa3', 14, 2.4, 0.2, 0.7, 2, 0); renderHud(); }
+    if (atCamp !== !!S.atCamp) { S.atCamp = atCamp; $('btnDress').hidden = !(atCamp && who); }
+  }
   S.clock += dt; if (!tutOn) S.time += dt; /* 튜토리얼을 하는 동안은 시간이 흐르지 않는다 */
   S.saveT = (S.saveT || 0) + dt; if (S.saveT > 2) { S.saveT = 0; saveRun(); }
   if (S.notes) { S.notes.forEach(n => { n.life -= dt; }); S.notes = S.notes.filter(n => n.life > 0); }
@@ -5844,12 +5852,12 @@ const GEAR = {
   '번개 창': { atk: 1.45 }, '오로라 지팡이': { atk: 1.55 }, '아기 천둥 구름': { sk: 'storm' }, '아기 오로라 고래': { sk: 'aurora' }
 };
 /* 탈것 스킬: 누르면 쓰고(스킬 단추·C 키), 다시 차오를 때까지 기다린다 (2026-11-30 선생님: 가만히 붙는 능력은 갖고 싶지 않음 → 쓰는 스킬로) */
-const SKILLS = {
-  lion: ['📢', '포효', 30, '둘레 동물을 3초 기절시켜요'], horse: ['💨', '질주', 26, '5초 동안 아주 빨리 달려요'], turtle: ['🛡️', '등껍질', 32, '3초 동안 다치지 않아요'],
-  elk: ['💥', '돌진', 20, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🌊', '물줄기', 20, '앞쪽을 길게 공격해요'], giant: ['❄️', '얼음 땅', 32, '둘레의 적이 4초 동안 느려져요'],
-  golem: ['🌿', '덩굴 묶기', 26, '가까운 적 하나를 4초 묶어요'], ghost: ['🌫️', '안개 숨기', 35, '5초 동안 안개 속으로 사라져요: 맹수·대왕이 나를 놓치고 공격도 안 맞아요'], scorp: ['🌀', '땅속 이동', 15, '보는 방향으로 순간이동해요'],
-  condor: ['👁️', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['💢', '몸통 박치기', 22, '둘레의 적을 크게 밀쳐 내요'],
-  storm: ['⚡', '벼락', 24, '둘레의 적 모두에게 벼락이 떨어져요'], aurora: ['🌌', '오로라 장막', 34, '5초 동안 다치지 않고 빨리 달려요']
+const SKILLS = { /* [그림, 이름, 다시 쓰기까지 초, 설명] — 2026-11-30 선생님: 쿨이 살짝 길다 → 하늘 눈만 빼고 20% 줄임 */
+  lion: ['📢', '포효', 24, '둘레 동물을 3초 기절시켜요'], horse: ['💨', '질주', 21, '5초 동안 아주 빨리 달려요'], turtle: ['🛡️', '등껍질', 26, '3초 동안 다치지 않아요'],
+  elk: ['💥', '돌진', 16, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🌊', '물줄기', 16, '앞쪽을 길게 공격해요'], giant: ['❄️', '얼음 땅', 26, '둘레의 적이 4초 동안 느려져요'],
+  golem: ['🌿', '덩굴 묶기', 21, '가까운 적 하나를 4초 묶어요'], ghost: ['🌫️', '안개 숨기', 28, '5초 동안 안개 속으로 사라져요: 맹수·대왕이 나를 놓치고 공격도 안 맞아요'], scorp: ['🌀', '땅속 이동', 12, '보는 방향으로 순간이동해요'],
+  condor: ['👁️', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['💢', '몸통 박치기', 18, '둘레의 적을 크게 밀쳐 내요'],
+  storm: ['⚡', '벼락', 19, '둘레의 적 모두에게 벼락이 떨어져요'], aurora: ['🌌', '오로라 장막', 27, '5초 동안 다치지 않고 빨리 달려요']
 };
 function gearOf(slot) { const i = LOOK[slot]; return i >= 0 && lookHave(i) ? GEAR[LOOKS[i].name] || {} : {}; }
 function gearAtk(a) { let m = gearOf('weapon').atk || 1; if (a.boss && LOOK.weapon >= 0 && LOOKS[LOOK.weapon].from === a.kind) m *= 1.15; return m; }
@@ -5993,6 +6001,7 @@ function itemPop(i) {
   box.append(big, h, sub, ab);
   const b = document.createElement('button'); b.type = 'button';
   if (have) { b.className = 'btn primary'; b.textContent = on ? '벗기' : '입기'; b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); $('itemPop').hidden = true; }); }
+  else if (p > 0 && S.state === 'dress') { b.className = 'btn'; b.disabled = true; b.textContent = '상점은 처음 화면에서 살 수 있어요'; }
   else if (p > 0) { b.className = 'btn primary'; b.innerHTML = '🛒 상점에서 보기 · <i class="gold"></i> '; b.append(String(p)); b.addEventListener('click', () => { $('itemPop').hidden = true; $('meView').hidden = true; shopTab = 'all'; openShop(); shopSel = i; renderShop(); }); }
   else { b.className = 'btn'; b.disabled = true; b.textContent = l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : '동굴 괴물이 가끔 떨어뜨려요') : '대왕을 물리치면 나와요'; }
   box.appendChild(b);
@@ -6353,7 +6362,7 @@ function startGame(run, tut) {
   S.x = CAMP[0] - 70; S.y = CAMP[1] + 40; S.face = 1; S.ang = 0; S.walk = 0;
   S.hearts = MAX_HEARTS; S.retry = 0; S.hint = 0; S.score = 0; S.time = 0; S.wrong = 0; S.faint = 0; S.duds = 0; S.hurt = 0;
   S.pops = []; S.q = null; S.zonePend = null; stopMoving();
-  S.dashT = 0; S.dashCd = 0; S.atkCd = 0; S.atkT = 0; S.beat = 0; S.toldBeat = false; S.toldDodge = false; S.toldHip = false; S.hipRoll = false; S.minis = 0; MS = null; $('mini').hidden = true; S.pend = null; S.stepT = 0;
+  S.atCamp = false; $('btnDress').hidden = true; S.dashT = 0; S.dashCd = 0; S.atkCd = 0; S.atkT = 0; S.beat = 0; S.toldBeat = false; S.toldDodge = false; S.toldHip = false; S.hipRoll = false; S.minis = 0; MS = null; $('mini').hidden = true; S.pend = null; S.stepT = 0;
   S.temp = 50; S.tempGrace = 0; S.told = {}; S.warnH = false; S.warnC = false;
   if (R) R.animals.forEach(a => { a.dead = false; if (a.angry && !a.boss && !a.cave) { a.t = 0; } }); /* 새 판: 맹수 다시 */
   S.zBan = null; S.zSeen = {}; S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toast = null; S.toastQ = []; S.notes = []; S.skfx = []; S.evOk = 0; S.tools = {}; S.coinsRun = 0; S.skCd = 0; S.sprintT = 0; S.hideT = 0; S.eyeT = 0; S.chargeT = 0; S.chargeHit = []; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
@@ -6501,6 +6510,7 @@ window.addEventListener('blur', stopMoving);
 function ptr(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * VW / r.width, (e.clientY - r.top) * VH / r.height]; }
 stageBox.addEventListener('pointerdown', e => {
   if (S.state !== 'play') return;
+  if (e.target.closest && e.target.closest('#btnDress')) return; /* 옷 갈아입기 단추는 그대로 눌리게 */
   if (S.introT > 0.3) { e.preventDefault(); S.introT = 0.3; return; } /* 시작 연출은 누르면 넘어간다 */
   e.preventDefault();
   const p = ptr(e), db = dashBtn();
@@ -6563,6 +6573,7 @@ $('btnCharM').addEventListener('click', () => setChar('m'));
 $('recSchool').addEventListener('change', () => charUI());
 $('btnMe').addEventListener('click', () => openMe());
 $('btnMeClose').addEventListener('click', () => { $('meView').hidden = true; });
+$('btnDress').addEventListener('click', () => { if (S.state !== 'play' || !who) return; stopMoving(); S.state = 'dress'; openMe('look'); $('btnMeEdit').hidden = true; const g = $('lookGrid'); if (g) setTimeout(() => { g.scrollIntoView({ block: 'start' }); $('meView').querySelector('.xclose').focus({ preventScroll: true }); }, 30); }); /* 아이템 칸부터 보이게 */ /* 갈아입는 동안은 시간이 멈춘다 */
 $('btnTurnL').addEventListener('click', () => stageTurn(-Math.PI / 4));
 $('btnTurnR').addEventListener('click', () => stageTurn(Math.PI / 4));
 $('btnZoomIn').addEventListener('click', () => stageZoom(1.35));
@@ -6633,6 +6644,7 @@ function frame(ts) {
       R.slowSum = 0; R.slowN = 0;
     }
   }
+  if (S.state === 'dress' && $('meView').hidden) { S.state = 'play'; $('btnMeEdit').hidden = false; applyLook(); renderHud(); fit(); } /* 베이스캠프에서 갈아입고 창을 닫으면(어떻게 닫든) 탐험을 이어 간다 */
   if (S.state === 'play') { if (S.hitStop > 0) S.hitStop -= dt; else update(dt); }
   else if (S.state === 'quiz' || S.state === 'win') S.clock += dt;
   else if (S.state === 'mini') { S.clock += dt; if (!tutOn) S.time += dt; miniStep(dt); }
@@ -6655,7 +6667,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-136';
+const VERSION = '2026-11-30-137';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
