@@ -1916,7 +1916,7 @@ function lookGain(i) { const isNew = dexAdd('it:' + i); if (isNew && LOOK[LOOKS[
 function lookSave() { try { localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK)); } catch (e) { /* 무시 */ } bestTouch(); }
 /* 세트 오오라 색 [바깥, 안쪽(위로 갈수록)] — 대왕마다 그 대왕을 닮은 색, 상점 전용은 천둥 번개(금빛 번쩍)·오로라(초록→보라) */
 const AURA_COL = { af: ['#22e86a', '#d4ffb8'], aw: ['#ff5a1f', '#ffd35a'], bw: ['#ffae1a', '#fff1b8'], bs: ['#e8f4ff', '#9fe3ff'], cs: ['#a6e22e', '#f4ffc0'], cb: ['#b9b0e8', '#ffffff'],
-  cm: ['#2f7bff', '#bfe2ff'], d: ['#14c99a', '#d0fff0'], e: ['#55ccff', '#eefbff'], h: ['#9a3dff', '#efd8ff'], thunder: ['#ffd21a', '#ffffff'], aurora: ['#2dffa8', '#c07cff'] };
+  cm: ['#2f7bff', '#bfe2ff'], d: ['#14c99a', '#d0fff0'], e: ['#55ccff', '#eefbff'], h: ['#9a3dff', '#efd8ff'], thunder: ['#ffd21a', '#ffffff'], aurora: ['#4326a8', '#ff9cf0'] }; /* 오로라: 짙은 남보라 바탕 + 형광 여러 색 선 (2026-11-30 선생님: 민트 한 색 말고 진짜 오로라처럼) */
 /* 지금 입은 다섯 가지가 한 세트인가: 대왕 키, 'thunder'·'aurora', 아니면 null */
 function auraKey() {
   const ls = SLOTS.map(k => LOOK[k] >= 0 ? LOOKS[LOOK[k]] : null); if (ls.some(l => !l)) return null;
@@ -1927,7 +1927,8 @@ let auraLast; /* 처음 불러올 때는 터지지 않게 */
 function auraSet() {
   if (!R || !R.aura) return; const A = R.aura, k = auraKey();
   A.key = k; A.g.visible = !!k;
-  if (k) { const c = AURA_COL[k]; [A.outer, A.core].forEach((o, i) => { o.material.uniforms.cA.value.set(i ? c[1] : c[0]); o.material.uniforms.cB.value.set(k === 'aurora' ? c[1] : i ? '#ffffff' : c[1]); }); A.ring.material.uniforms.c.value.set(c[0]); A.pts.material.color.set(c[1]); A.halo.material.color.set(k === 'aurora' ? '#8a6cff' : c[0]); } /* 오로라는 뒤 후광을 보라로: 초록 불꽃과 섞여 보인다 */
+  if (k) { const c = AURA_COL[k]; [A.outer, A.core].forEach((o, i) => { o.material.uniforms.cA.value.set(i ? c[1] : c[0]); o.material.uniforms.cB.value.set(k === 'aurora' ? c[1] : i ? '#ffffff' : c[1]); }); A.ring.material.uniforms.c.value.set(c[0]); A.pts.material.color.set(c[1]); A.halo.material.color.set(c[0]); [A.outer, A.core].forEach(o => { o.material.uniforms.uM.value = k === 'aurora' ? 1 : 0; }); if (k === 'aurora') A.ring.material.uniforms.c.value.set('#7a4dff');
+    const pc = A.pts.geometry.attributes.color, PAL = ['#5dff9a', '#5ee8ff', '#b47cff', '#ff6fd8']; for (let n = 0; n < pc.count; n++) { const cc = new R.T.Color(k === 'aurora' ? PAL[n % 4] : '#ffffff'); pc.setXYZ(n, cc.r, cc.g, cc.b); } pc.needsUpdate = true; if (k === 'aurora') A.pts.material.color.set('#ffffff'); }
   if (!LOOK_ANY) { if (auraLast !== undefined && k && k !== auraLast) { A.burst = 1; beep(220, 880, 0.5, 'sawtooth', 0.06); setTimeout(() => beep(660, 1320, 0.35, 'triangle', 0.06), 120); } auraLast = k; } /* 다섯 번째를 입는 순간 '파앗' */
 }
 /* 매 장면: 불꽃이 일렁이고 알갱이가 솟는다. big = '내 탐험가' 무대(게임 안에서는 조금 작고 옅게) */
@@ -2896,17 +2897,22 @@ function init3d() {
   const aura = (() => {
     const g = new T.Group(), body = new T.Group(); g.add(body); g.visible = false;
     const VS = 'varying vec2 vU; varying vec3 vN; varying vec3 vV; void main() { vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }';
-    const FS = 'uniform float uT; uniform float uA; uniform vec3 cA; uniform vec3 cB; uniform float uH; varying vec2 vU; varying vec3 vN; varying vec3 vV;' +
+    const FS = 'uniform float uT; uniform float uA; uniform vec3 cA; uniform vec3 cB; uniform float uH; uniform float uM; varying vec2 vU; varying vec3 vN; varying vec3 vV;' +
       'void main() { float a = vU.x * 6.2832, y = vU.y;' +
       ' float n = sin(a * 5.0 + uT * 2.3) * 0.5 + sin(a * 9.0 - uT * 3.7) * 0.3 + sin(a * 3.0 + uT * 1.3) * 0.2;' +
       ' float h = uH + 0.26 * n;' +
       ' float bodyA = (1.0 - smoothstep(h - 0.3, h, y)) * smoothstep(0.0, 0.1, y);' +
       ' float streak = 0.62 + 0.38 * sin(a * 13.0 + y * 9.0 - uT * 7.0);' +
       ' float fr = smoothstep(0.25, 0.95, 1.0 - abs(dot(normalize(vN), normalize(-vV))));' +
+      ' vec3 col = mix(cA, cB, clamp(y * 1.1, 0.0, 1.0));' +
+      /* 오로라: 여러 형광색(초록·하늘·보라·분홍) 가는 선이 커튼처럼 물결치며 흐른다 */
+      ' if (uM > 0.5) { float s = 0.5 + 0.5 * sin(a * 2.0 + y * 2.5 + uT * 0.7), s2 = 0.5 + 0.5 * sin(a * 3.0 - uT * 0.5 + 1.7);' +
+      '   col = mix(mix(vec3(0.2, 1.0, 0.55), vec3(0.25, 0.85, 1.0), s), mix(vec3(0.68, 0.4, 1.0), vec3(1.0, 0.35, 0.82), s), clamp(s2 + y * 0.5 - 0.2, 0.0, 1.0));' +
+      '   float ln = pow(0.5 + 0.5 * sin(a * 18.0 + sin(y * 4.0 + uT * 1.1) * 2.0 - uT * 0.9), 3.5); streak = 0.25 + 1.7 * ln; }' +
       ' float al = bodyA * streak * fr * uA;' +
-      ' gl_FragColor = vec4(mix(cA, cB, clamp(y * 1.1, 0.0, 1.0)), clamp(al, 0.0, 1.0)); }';
+      ' gl_FragColor = vec4(col, clamp(al, 0.0, 1.0)); }';
     const shell = (rb, rt, hgt, y, add) => { const m = new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: T.DoubleSide, blending: add ? T.AdditiveBlending : T.NormalBlending,
-        uniforms: { uT: { value: 0 }, uA: { value: 1 }, uH: { value: add ? 0.66 : 0.78 }, cA: { value: new T.Color() }, cB: { value: new T.Color() } } });
+        uniforms: { uT: { value: 0 }, uA: { value: 1 }, uH: { value: add ? 0.66 : 0.78 }, uM: { value: 0 }, cA: { value: new T.Color() }, cB: { value: new T.Color() } } });
       const o = new T.Mesh(new T.CylinderGeometry(rt, rb, hgt, 40, 1, true), m); o.position.y = y; o.renderOrder = 990; body.add(o); return o; };
     const outer = shell(1.05, 0.56, 2.9, 1.3, false), core = shell(0.7, 0.4, 2.3, 1.06, true);
     /* 발밑 빛 고리: 가만히 빛난다 (맥박 없음) */
@@ -2917,8 +2923,8 @@ function init3d() {
     /* 위로 날아오르는 빛 알갱이 */
     const dc = document.createElement('canvas'); dc.width = dc.height = 64; { const c = dc.getContext('2d'), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
     const NP = 30, pos = new Float32Array(NP * 3), seed = []; for (let k = 0; k < NP; k++) seed.push([Math.random() * 6.283, 0.45 + Math.random() * 0.45, Math.random(), 0.6 + Math.random() * 0.7]);
-    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
-    const pm = new T.PointsMaterial({ map: new T.CanvasTexture(dc), size: 0.2, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: '#ffffff' });
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3)); pg.setAttribute('color', new T.BufferAttribute(new Float32Array(NP * 3).fill(1), 3));
+    const pm = new T.PointsMaterial({ map: new T.CanvasTexture(dc), size: 0.2, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: '#ffffff', vertexColors: true });
     const pts = new T.Points(pg, pm); pts.renderOrder = 991; pts.frustumCulled = false; body.add(pts);
     /* 몸 뒤의 큰 후광: 몸이 앞을 가리므로 얼굴은 덮지 않는다 */
     const hc = document.createElement('canvas'); hc.width = hc.height = 128; { const c = hc.getContext('2d'), gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.75)'); gr.addColorStop(0.75, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); }
@@ -7204,7 +7210,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-169';
+const VERSION = '2026-11-30-170';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
