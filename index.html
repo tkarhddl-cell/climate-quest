@@ -1932,7 +1932,7 @@ const THEME = {
   sh5: { fit: ['#f7f4ec', '#f2c14e', '#e6dfcf', '#d9b45a'], shoe: '#f7f4ec' }, sh6: { fit: ['#16203f', '#4dffb0', '#0f1830', '#3fe0d0'], shoe: '#4dffb0' }
 };
 /* 탈것: 그 기후 대왕의 아기 모습 [크기, 앉는 높이] — 모습만 바뀌고 빠르기는 그대로 */
-const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32], sh5: [0.6, 2.1, 0], sh6: [0.6, 2.28, 0.15], sun: [0.85, 2.6, 0.05] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
+const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32], sh5: [0.6, 2.1, 0], sh6: [0.6, 2.28, 0.15], sun: [0.7, 2.25, 0.05] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
 /* 등에 얹는 안장 담요 [높이, 너비, 길이] (탈것 모형의 눈금) */
 const SADDLE = { af: [3.6, 2.3, 1.5], e: [3.5, 2.3, 1.4], aw: [3.34, 1.95, 1.5], bs: [3.7, 1.5, 1.4], d: [4.76, 1.8, 1.5], bw: [1.8, 1.7, 1.0] };
 const LEGEND = { lc: 10, lv: 12, hp: 53 }, LEGEND_RATE = 0.3; /* 동굴 전설 무기가 나올 확률 */
@@ -3421,7 +3421,7 @@ function init3d() {
       for (let k = 0; k < 4; k++) { const st = new T.Sprite(starM); st.scale.set(0.42, 0.42, 1); st.position.set(Math.cos(k * 1.571) * 0.75, 0, Math.sin(k * 1.571) * 0.75); st.renderOrder = 999; stars.add(st); }
     }
     const hpMax = ANGRY_HP[a[0]] || 3;
-    return { angry: !!top, lane: lane, kind: a[0], bs: a[0] === 'hippo' ? 1.45 : undefined, chief: a[0] === 'hippo', hp: hpMax, hpMax: hpMax, bar: bar, barCv: barCv, stars: stars, stun: 0, hitT: 0, mode: 'idle', top: top, mark: mark, ring: ring, cool: 0, g: m.g, ig: m.ig, legs: m.legs, spd: m.spd, rad: m.rad, wad: m.wad, hop: m.hop, hx: a[1], hy: a[2], x: a[1], y: a[2], tx: a[1], ty: a[2], ang: i * 1.7, tang: i * 1.7, wait: (i * 0.77) % 3, ph: 0 };
+    return { angry: !!top, lane: lane, kind: a[0], bs: a[0] === 'hippo' ? 1.9 : top ? 1.6 : undefined, /* 맹수는 1.6배·하마 대장 1.9배 (2026-11-30 선생님: 맹수가 너무 작음) */ chief: a[0] === 'hippo', hp: hpMax, hpMax: hpMax, bar: bar, barCv: barCv, stars: stars, stun: 0, hitT: 0, mode: 'idle', top: top, mark: mark, ring: ring, cool: 0, g: m.g, ig: m.ig, legs: m.legs, spd: m.spd, rad: m.rad, wad: m.wad, hop: m.hop, hx: a[1], hy: a[2], x: a[1], y: a[2], tx: a[1], ty: a[2], ang: i * 1.7, tang: i * 1.7, wait: (i * 0.77) % 3, ph: 0 };
   });
 
   /* --- 섬의 대왕(보스) 10종: 기후 특색을 살린 괴물 (앞쪽이 +z) --- */
@@ -3613,34 +3613,31 @@ function init3d() {
       const tail = pivot(I, 0, 3.1, -2.0); part(tail, 'ico', LF, 0, 0.2, -0.5, 0.45, 0.2, 0.8); part(tail, 'ico', MO, 0, 0.45, -1.1, 0.3, 0.15, 0.55);
       return { g, legs, anim(a, t) { H.rotation.x = a.mv ? Math.sin(t * 5) * 0.06 : 0; tail.rotation.y = Math.sin(t * 2.5) * 0.3; } };
     },
-    sun() { /* 아기 불새 (태양신 세트) — 불사조처럼 (2026-11-30 선생님: 참새 얼굴·불뚝한 배 말고): 날씬한 몸, 앞으로 솟은 긴 목, 작은 머리에 갈고리 부리와 매서운 눈, 뒤로 휘날리는 볏, 크게 뒤로 젖힌 날개, 길게 늘어지는 불꽃 꼬리깃 */
-      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.5, 0);
-      const em2 = (hex, k) => new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: k, roughness: 0.4, flatShading: true });
+    sun() { /* 아기 불새 (태양신 세트) — 통통한 아기 불사조 (2026-11-30 선생님: 날씬한 건 너무 어른 같음, 통통한 게 낫되 얼굴은 귀엽게, 배 불뚝은 빼고)
+         동글동글한 몸·큰 머리, 크고 반짝이는 눈·작은 금빛 부리·볼터치, 머리의 불꽃 볏, 끝에 빛 방울 달린 긴 꼬리깃, 불꽃 날개 */
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.35, 0);
+      const em2 = (hex, k) => new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: k, roughness: 0.45, flatShading: true });
       const addM = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
-      const RD = em2('#d8321f', 0.3), OR = em2('#ff7a1a', 0.8), YL = em2('#ffc531', 1.2), WH = em2('#fff1b0', 1.6), GD = new T.MeshStandardMaterial({ color: '#f5b82e', metalness: 0.4, roughness: 0.28, emissive: '#ff9a00', emissiveIntensity: 0.35 });
-      /* 몸: 앞뒤로 길고 날씬하게 (배 불룩 없음), 가슴 쪽만 살짝 밝게 */
-      part(B, 'sph', RD, 0, 0, 0, 0.66, 0.6, 1.65); part(B, 'sph', OR, 0, -0.05, 0.95, 0.4, 0.38, 0.55);
-      /* 긴 목: 앞으로 비스듬히 솟음 */
-      const N = pivot(B, 0, 0.3, 1.2); N.rotation.x = 0.62; part(N, 'cyl', RD, 0, 0.55, 0, 0.26, 1.15, 0.26); part(N, 'cyl', OR, 0, 0.5, 0.12, 0.17, 1.0, 0.12);
-      /* 작은 머리: 갈고리 부리, 가늘고 치켜 올라간 빛나는 눈 */
-      const H = pivot(N, 0, 1.15, 0); H.rotation.x = -0.62;
-      part(H, 'sph', RD, 0, 0, 0, 0.36, 0.34, 0.46);
-      part(H, 'cone', GD, 0, -0.02, 0.6, 0.12, 0.5, 0.15, Math.PI / 2 + 0.25); part(H, 'cone', GD, 0, -0.14, 0.78, 0.05, 0.16, 0.06, Math.PI); /* 갈고리 부리 */
-      [-1, 1].forEach(s => { const e = part(H, 'box', glow('#fff6a0'), s * 0.2, 0.08, 0.3, 0.16, 0.045, 0.06, 0, -s * 0.5, s * 0.35); e.castShadow = false; part(H, 'box', '#3a0a02', s * 0.21, 0.13, 0.3, 0.2, 0.03, 0.05, 0, -s * 0.5, s * 0.5); }); /* 매서운 눈과 눈썹 */
-      /* 볏: 뒤로 길게 휘날리는 불꽃 깃 셋 */
-      const crest = [[0, 0.3, YL, 1.05], [0.12, 0.2, OR, 0.8], [-0.12, 0.2, OR, 0.8]].map((q, k) => { const o = part(H, 'cone', q[2], q[0], q[1] + 0.1, -0.35, 0.07, q[3], 0.04, -Math.PI / 2 - 0.55, 0, q[0] * 1.2); o.userData.k = k; return o; });
-      /* 날개: 크고 뒤로 젖힌 깃털 날 — 안쪽 빨강, 바깥 주황·노랑, 끝은 빛 */
-      const wings = [-1, 1].map(s => { const p = pivot(B, s * 0.62, 0.38, 0.35); p.rotation.y = s * -0.35;
-        [[0.55, 0, 0.2, 1.3, RD], [1.15, 0.02, -0.15, 1.2, OR], [1.7, 0.04, -0.5, 1.0, YL], [2.15, 0.06, -0.85, 0.8, WH]].forEach(q => part(p, 'box', q[4], s * q[0], q[1], q[2], 0.7, 0.09, q[3], 0, s * 0.35, -s * 0.08));
-        const tip = part(p, 'cone', addM('#ffb347', 0.5), s * 2.6, 0.06, -1.15, 0.25, 1.1, 0.12, -Math.PI / 2 - 0.3, s * 0.6, 0); tip.castShadow = false; return p; });
-      /* 꼬리: 길게 늘어지는 깃 다섯, 끝에 빛 방울 */
-      const TL = pivot(B, 0, 0.12, -1.6);
-      const tails = [[0, YL, 3.2, 0], [0.32, OR, 2.7, 0.18], [-0.32, OR, 2.7, -0.18], [0.6, RD, 2.2, 0.36], [-0.6, RD, 2.2, -0.36]].map((q, k) => { const p = pivot(TL, q[0] * 0.4, 0, 0); p.rotation.set(0.18 + k * 0.03, q[3], 0);
-        part(p, 'box', q[1], 0, 0, -q[2] / 2, 0.16, 0.05, q[2]); const o = part(p, 'sph', addM(k ? '#ff9a3c' : '#fff1b0', 0.75), 0, 0, -q[2], 0.2, 0.12, 0.3); o.castShadow = false; p.userData.k = k; return p; });
-      /* 다리: 몸 밑에 가늘게 접어 넣은 금빛 발 */
-      [-1, 1].forEach(s => { const l = pivot(I, s * 0.3, 2.0, -0.2); part(l, 'cyl', GD, 0, -0.15, -0.1, 0.05, 0.32, 0.05, -0.9); part(l, 'box', GD, 0, -0.26, -0.3, 0.16, 0.05, 0.22, -0.4); /* 날 때처럼 뒤로 접은 짧은 다리 */ });
-      return { g, legs: [], anim(a, t) { B.position.y = 2.5 + Math.sin(t * 3) * 0.1; const fl = Math.sin(t * (a.mv ? 8 : 3.5)) * (a.mv ? 0.5 : 0.28); wings[0].rotation.z = -fl; wings[1].rotation.z = fl;
-        tails.forEach(p => { p.rotation.x = 0.18 + p.userData.k * 0.03 + Math.sin(t * 2.6 + p.userData.k * 0.7) * 0.12; }); crest.forEach(o => { o.rotation.z = Math.sin(t * 5 + o.userData.k) * 0.12; }); } };
+      const RD = em2('#e8432a', 0.28), OR = em2('#ff8a1a', 0.85), YL = em2('#ffc531', 1.2), WH = em2('#fff1b0', 1.5), GD = new T.MeshStandardMaterial({ color: '#f5b82e', metalness: 0.35, roughness: 0.3, emissive: '#ff9a00', emissiveIntensity: 0.3 });
+      /* 몸: 동글동글 (배는 몸 안에 묻혀 살짝 밝은 빛만) */
+      part(B, 'sph', RD, 0, 0, 0, 1.15, 0.95, 1.55); part(B, 'sph', OR, 0, -0.18, 0.55, 0.85, 0.62, 0.95);
+      /* 큰 머리 */
+      const H = pivot(B, 0, 0.95, 1.2); part(H, 'sph', RD, 0, 0, 0, 0.72, 0.68, 0.68);
+      [-1, 1].forEach(s => { part(H, 'sph', '#ffffff', s * 0.3, 0.08, 0.55, 0.2, 0.24, 0.12); part(H, 'sph', '#2a1408', s * 0.3, 0.06, 0.63, 0.13, 0.16, 0.08); const hl = part(H, 'sph', glow('#ffffff'), s * 0.26, 0.14, 0.7, 0.05); hl.castShadow = false; /* 크고 반짝이는 눈 */
+        part(H, 'sph', em2('#ff7a8a', 0.4), s * 0.48, -0.2, 0.42, 0.13, 0.08, 0.06); }); /* 볼터치 */
+      part(H, 'cone', GD, 0, -0.14, 0.72, 0.12, 0.26, 0.12, Math.PI / 2); /* 작은 금빛 부리 */
+      /* 불꽃 볏: 머리 위에서 뒤로 휘날리는 깃 셋 */
+      const crest = [[0, 0.78, YL, 0.8, 0], [0.24, 0.68, OR, 0.62, -0.55], [-0.24, 0.68, OR, 0.62, 0.55], [0.4, 0.52, RD, 0.45, -0.95], [-0.4, 0.52, RD, 0.45, 0.95]].map((q, k) => { const o = part(H, 'cone', q[2], q[0], q[1], -0.1, 0.2, q[3], 0.14, -0.35, 0, q[4]); o.userData.k = k; o.userData.z = q[4]; return o; }); /* 불꽃 볏: 다섯 갈래로 펼침 */
+      /* 불꽃 날개 */
+      const wings = [-1, 1].map(s => { const p = pivot(B, s * 1.0, 0.3, 0.1); [[0.65, 0, 1.35, YL], [1.2, -0.04, 1.0, OR], [1.65, -0.08, 0.7, RD]].forEach(q => part(p, 'box', q[3], s * q[0], q[1], 0, 1.0, 0.12, q[2], 0, 0, -s * 0.1)); const tp = part(p, 'cone', addM('#ffb347', 0.5), s * 2.15, -0.08, 0, 0.26, 0.9, 0.26, 0, 0, -s * Math.PI / 2); tp.castShadow = false; return p; });
+      /* 긴 꼬리깃 다섯: 끝에 빛 방울 */
+      const TL = pivot(B, 0, 0.2, -1.4);
+      const tails = [[0, YL, 3.0, 0], [0.3, OR, 2.5, 0.2], [-0.3, OR, 2.5, -0.2], [0.55, RD, 2.0, 0.4], [-0.55, RD, 2.0, -0.4]].map((q, k) => { const p = pivot(TL, q[0] * 0.4, 0, 0); p.rotation.set(0.25 + k * 0.03, q[3], 0);
+        part(p, 'box', q[1], 0, 0, -q[2] / 2, 0.18, 0.06, q[2]); const o = part(p, 'sph', addM(k ? '#ff9a3c' : '#fff1b0', 0.75), 0, 0, -q[2], 0.22, 0.14, 0.32); o.castShadow = false; p.userData.k = k; return p; });
+      /* 짧은 금빛 발 */
+      [-1, 1].forEach(s => { const l = pivot(I, s * 0.4, 1.55, 0.25); part(l, 'cyl', GD, 0, -0.18, 0, 0.07, 0.36, 0.07); part(l, 'box', GD, 0, -0.38, 0.12, 0.24, 0.07, 0.32); });
+      return { g, legs: [], anim(a, t) { B.position.y = 2.35 + Math.sin(t * 3) * 0.08; const fl = Math.sin(t * (a.mv ? 9 : 4)) * (a.mv ? 0.5 : 0.28); wings[0].rotation.z = -fl; wings[1].rotation.z = fl;
+        tails.forEach(p => { p.rotation.x = 0.25 + p.userData.k * 0.03 + Math.sin(t * 2.6 + p.userData.k * 0.7) * 0.12; }); crest.forEach(o => { o.rotation.z = o.userData.z + Math.sin(t * 5 + o.userData.k) * 0.1; }); H.rotation.y = Math.sin(t * 1.3) * 0.12; } };
     },
     sh5() { /* 아기 천둥 구름 (상점 전용): 먹구름 몸에 동그란 눈, 아래로 번개가 번쩍 */
       const GOLD3 = new T.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.35, metalness: 0.5 }), g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.4, 0), yM = new T.MeshStandardMaterial({ color: '#ffe14d', emissive: '#ffe14d', emissiveIntensity: 1.6 });
@@ -4091,7 +4088,7 @@ function render3d(dt) {
     { const ek = S.camEase > 0 ? 2.2 : 5; R.cx += (fx - R.cx) * Math.min(1, dt * ek); R.cz += (fz - R.cz) * Math.min(1, dt * ek); }
     R.shake = Math.max(0, R.shake - dt * 2.2);
     const sx = (Math.random() - 0.5) * R.shake * 0.9, sy = (Math.random() - 0.5) * R.shake * 0.9;
-    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else { const ip = S.introT > 0 ? Math.min(1, S.introT / INTRO_T) : 0, ie = ip * ip * (3 - 2 * ip), ck = (R.camK || 1) * (FIN ? 1.3 : 1); /* 최종 결전은 더 멀리서 (2026-11-30 버벅임 때문에 1.5 → 1.3 살짝 당김) */ R.cam.position.set(R.cx + sx + ie * 22, R.camY + 23.5 * ck * (1 + ie * 3.2) + sy, R.cz + 25 * ck * (1 + ie * 1.4)); } /* 시작 연출: 하늘에서 내려온다 */ /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
+    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else { const ip = S.introT > 0 ? Math.min(1, S.introT / INTRO_T) : 0, ie = ip * ip * (3 - 2 * ip), ck = (R.camK || 1) * (FIN ? 1.3 : 1.12); /* 일반 탐험도 조금 더 멀리서 (2026-11-30 선생님) */ /* 최종 결전은 더 멀리서 (2026-11-30 버벅임 때문에 1.5 → 1.3 살짝 당김) */ R.cam.position.set(R.cx + sx + ie * 22, R.camY + 23.5 * ck * (1 + ie * 3.2) + sy, R.cz + 25 * ck * (1 + ie * 1.4)); } /* 시작 연출: 하늘에서 내려온다 */ /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
     R.cam.lookAt(R.cx + sx, R.camY + 1.2 + sy, R.cz);
     if (FIN && ISLE && S.sunHide) { const cx = ISLE.x * K, cz = ISLE.y * K, r = ISLE.rx * K; R.cam.position.set(cx, R.camY + r * 2.3, cz + r * 2.05); R.cam.lookAt(cx, R.camY, cz + r * 0.12); const B = boss(); if (B) { R.cx = B.x * K + (px - B.x * K) * 0.3; R.cz = B.y * K + (pz - B.y * K) * 0.3; } } if (S.state === 'ceremony' && S.cere && S.cere.cam) { R.cam.position.copy(S.cere.cam.p); R.cam.lookAt(S.cere.cam.l); } /* 처음 통과 연출: 수호신을 비추는 카메라 */ /* 최종 결전 시작: 태양신이 나타나기 전까지 우주에 뜬 결전장 전체 (등장 순간 줌인) */
   }
@@ -7426,7 +7423,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-189';
+const VERSION = '2026-11-30-190';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
