@@ -246,22 +246,27 @@ p { margin: 0; }
 .end-slide .end-step { font-size: 13px; color: var(--muted); }
 .end-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .end-bar .btn { min-width: 150px; }
-.cert { width: min(520px, 100%); background: linear-gradient(#fffaf0, #f8e9c4); border: 6px double #c99a2e; border-radius: 14px; padding: 20px 20px 18px; display: grid; gap: 7px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
-.end-slide .cert p { color: #4a3510; }
-.cert .cert-top { font-size: 13px; letter-spacing: .1em; color: #9a6a10; font-weight: 700; }
-.cert h2 { color: #7a4a00; font-size: clamp(24px, 4vw, 32px); }
-.end-slide .cert .cert-name { font-size: 22px; font-weight: 800; color: #2a1a00; }
-.cert-codes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; width: min(100%, 360px); } /* 위 다섯·아래 다섯, 모두 같은 크기 (2026-11-30 선생님) */
+/* ---- 열 기후의 수호자 증표 (2026-11-30 선생님: 빡빡함·제목만 큼·딱지 가운데 정렬 — 규칙을 여기 한곳에 모음) ----
+   크기 순서: 제목 24 > 이름 21 > 태양신 21 > 날짜 16 > 본문 15. 묶음 사이 12px, 본문 줄 간격 1.75 */
+.cert { width: min(520px, 100%); background: linear-gradient(#fffaf0, #f8e9c4); border: 6px double #c99a2e; border-radius: 14px; padding: 26px 24px 22px; display: grid; gap: 12px; justify-items: center; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
+.end-slide .cert p { color: #4a3510; margin: 0; }
+.end-slide .cert .cert-top { font-size: 13px; letter-spacing: .1em; color: #9a6a10; font-weight: 700; line-height: 1.3; }
+.end-slide .cert h2 { color: #7a4a00; font-size: 24px; line-height: 1.25; margin: 0; }
+.end-slide .cert .cert-name { font-size: 21px; font-weight: 800; color: #2a1a00; line-height: 1.3; }
+.end-slide .cert .cert-text { font-size: 15px; line-height: 1.75; max-width: 30em; }
+.cert-codes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: min(100%, 360px); justify-self: center; margin: 2px auto; }
 .cert-codes span { display: grid; justify-items: center; gap: 0; padding: 4px 3px 0; border-radius: 10px; background: color-mix(in srgb, var(--c) 30%, #fffaf0); border: 1.5px solid var(--c); overflow: hidden; }
 .cert-codes .face { width: 100%; aspect-ratio: 1; border-radius: 7px; object-fit: cover; background: var(--c); display: block; }
 .cert-codes b { display: block; width: calc(100% + 6px); margin-top: 3px; padding: 2px 0; background: var(--c); font-weight: 800; font-size: 13px; color: #07131f; text-align: center; white-space: nowrap; }
 .gold-ic { width: 1.05em; height: 1.05em; vertical-align: -0.16em; display: inline-block; }
-.end-slide .cert .cert-date { font-size: 16px; color: #7a5a20; font-weight: 600; margin-top: 4px; }
-.cert-sign { display: grid; gap: 2px; justify-items: center; }
-.end-slide .cert .cert-by { font-size: 24px; color: #7a4a00; font-weight: 800; letter-spacing: .12em; line-height: 1.2; } /* 주는 이(태양신)는 크게 — 인증의 주체 (2026-11-30 선생님) */
-@media (orientation: landscape) { .cert-sign { display: flex; justify-content: center; align-items: baseline; gap: 12px; } .end-slide .cert .cert-by, .end-slide .cert .cert-date { font-size: 20px; margin: 0; font-weight: 800; letter-spacing: 0; } } /* 가로 화면(PC 포함): 날짜와 태양신을 한 줄에 같은 크기로 */
-@media (max-height: 520px) { .cert-codes { grid-template-columns: repeat(10, minmax(0, 1fr)); width: 100%; gap: 3px; } .cert-codes b { font-size: 11px; } .cert-sign { display: flex; justify-content: center; align-items: baseline; gap: 12px; } .end-slide .cert .cert-by, .end-slide .cert .cert-date { font-size: 18px; margin: 0; font-weight: 800; letter-spacing: 0; } } /* 가로: 날짜와 태양신을 한 줄에 같은 크기로 */ /* 가로 휴대폰: 딱지 열 개를 한 줄로 */
-@media (max-height: 520px) { .end-slide { min-height: 0; gap: 6px; } .end-sun { font-size: 56px; } .end-code { font-size: 34px; padding: 10px 18px; } .cert { padding: 12px 14px; gap: 4px; } .end-slide .cert .cert-name { font-size: 18px; } .end-slide p { font-size: 14px; line-height: 1.5; } }
+.cert-sign { display: grid; gap: 6px; justify-items: center; margin-top: 4px; }
+.end-slide .cert .cert-date { font-size: 16px; color: #7a5a20; font-weight: 600; line-height: 1.4; }
+.end-slide .cert .cert-by { font-size: 21px; color: #7a4a00; font-weight: 800; letter-spacing: .12em; line-height: 1.3; }
+/* 가로 화면(PC 포함): 날짜와 태양신을 한 줄에 같은 크기로 */
+@media (orientation: landscape) { .cert-sign { display: flex; justify-content: center; align-items: baseline; gap: 14px; } .end-slide .cert .cert-by, .end-slide .cert .cert-date { font-size: 19px; font-weight: 800; letter-spacing: 0; line-height: 1.4; } }
+/* 낮은 가로 휴대폰: 딱지 열 개를 한 줄로, 전체를 조금 작게 (그래도 숨 쉴 틈은 남김) */
+@media (max-height: 520px) { .cert { padding: 14px 20px 12px; gap: 7px; } .end-slide .cert h2 { font-size: 20px; } .end-slide .cert .cert-name { font-size: 17px; } .end-slide .cert .cert-text { font-size: 13.5px; line-height: 1.55; max-width: 40em; } .cert-codes { grid-template-columns: repeat(10, minmax(0, 1fr)); width: 100%; gap: 4px; margin: 0 auto; } .cert-codes b { font-size: 11px; } .cert-sign { margin-top: 0; } .end-slide .cert .cert-by, .end-slide .cert .cert-date { font-size: 16px; } }
+@media (max-height: 520px) { .end-slide { min-height: 0; gap: 6px; } .end-sun { font-size: 56px; } .end-code { font-size: 34px; padding: 10px 18px; } .end-slide p { font-size: 14px; line-height: 1.5; } }
 .gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .gear-now b { color: var(--accent); font-size: 13px; margin-right: 2px; }
 .gear-now span { font-size: 12.5px; color: #ffd86a; background: rgba(255, 216, 106, .1); border: 1px solid rgba(255, 216, 106, .3); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
@@ -5076,7 +5081,7 @@ function certEl(o) {
   const codes = el('div', 'cert-codes'); ZONES.forEach(z => { const s = el('span', ''), im = el('img', 'face'), b = el('b', '', z.code); im.alt = ''; const u = bossFace(z.key); if (u) im.src = u; s.style.setProperty('--c', z.color); s.append(im, b); codes.appendChild(s); });
   const h2 = el('h2', ''); h2.innerHTML = GOLD_SHIELD + ' 열 기후의 수호자';
   c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), h2, el('p', 'cert-name', o.name || '탐험가'),
-    el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시험을 통과하였기에, 열 수호신과 함께 세계의 기후를 지키는 수호자로 인정합니다.'), codes);
+    el('p', 'cert-text', '위 탐험가는 열\u00a0가지 기후 카드를 모두 완성하고 태양신의\u00a0시험을 통과하였기에, 열\u00a0수호신과 함께 세계의 기후를 지키는 수호자로 인정합니다.'), codes);
   { const by = el('p', 'cert-by', '태양신 '); by.insertAdjacentHTML('beforeend', GOLD_SUN); const sg = el('div', 'cert-sign'); sg.append(el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'), by); c.append(sg); } /* 날짜 다음 줄에 주는 이: 태양신 + 금빛 해 */
   return c;
 }
@@ -7362,7 +7367,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-182';
+const VERSION = '2026-11-30-183';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
