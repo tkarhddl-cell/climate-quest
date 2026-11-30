@@ -209,6 +209,9 @@ p { margin: 0; }
 .overlay.end-view.talk { background: none; place-items: stretch; padding-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 46px); } /* 최종 결전 시작: 위 칩 줄만 남기고 화면을 거의 다 덮는 거대한 목소리 창 (2026-11-30 선생님) */
 .overlay.end-view.talk .end-box { width: 100%; height: 100%; margin: 0 auto; align-content: center; gap: 14px; padding: clamp(16px, 4vw, 40px); border-radius: 26px; background: radial-gradient(ellipse at 50% 40%, rgba(255, 190, 70, .18), rgba(255, 190, 70, 0) 60%), rgba(8, 10, 32, .86); border: 2px solid rgba(255, 207, 58, .55); box-shadow: 0 0 40px rgba(255, 190, 60, .35), inset 0 0 60px rgba(255, 190, 60, .12); animation: voiceRumble .5s linear infinite; }
 .overlay.end-view.talk .end-slide { min-height: 0; gap: 10px; }
+.overlay.end-view.talk .end-box { position: relative; }
+.overlay.end-view.talk .end-bar { position: absolute; right: clamp(14px, 3vw, 28px); bottom: clamp(12px, 3vh, 24px); flex-wrap: nowrap; gap: 8px; }
+.overlay.end-view.talk .end-bar .btn { width: 112px; min-height: 40px; padding: 6px 0; font-size: 15px; background: rgba(255, 207, 58, .14); border: 1px solid rgba(255, 207, 58, .55); color: #ffe7a0; box-shadow: none; } /* 두 단추 같은 크기·같은 색 (2026-11-30 선생님) */
 .end-slide .voice-who { margin: 0; color: #ffd34d; font-weight: 800; letter-spacing: .3em; font-size: clamp(18px, 2.6vw, 26px); text-shadow: 0 0 14px rgba(255, 200, 80, .6); }
 .end-slide .voice-line { position: relative; margin: 0; font-size: clamp(21px, 3.6vw, 38px); line-height: 1.5; color: #fff6dc; font-weight: 700; text-shadow: 0 0 18px rgba(255, 200, 90, .55); min-height: 3em; }
 .end-slide .voice-echo { position: absolute; inset: 0; color: rgba(255, 214, 120, .4); filter: blur(3px); animation: voiceEcho 1.6s ease-in-out infinite; pointer-events: none; } /* 공간을 울리는 메아리 */
@@ -4149,17 +4152,24 @@ function draw(dt) {
     ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(-tw / 2, -24, tw, bh, Math.min(18, bh / 2));
     ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh)); ctx.restore();
   }
-  if (S.state === 'reveal') { /* 태양신 등장: 하얗게 번쩍 → 큰 이름 */
-    const tt = S.revealT, a = tt < REVEAL_CUT ? Math.pow(tt / REVEAL_CUT, 2) : Math.max(0, 1 - (tt - REVEAL_CUT) / 0.7);
+  if (S.state === 'reveal') { /* 태양신 등장: 「태양신의 시험」 떴다 사라짐 → 빛이 떨어지며 하얗게 번쩍 */
+    const tt = S.revealT;
+    if (tt < REVEAL_TT) { const a = Math.max(0, Math.min(1, tt / 0.35, (REVEAL_TT - tt) / 0.35)), k = Math.min(1, (VW - 24) / 440) * (0.92 + 0.08 * a);
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(VW / 2, VH * 0.42); ctx.scale(k, k); ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(7,16,30,.6)'; rr(-220, -66, 440, 124, 24);
+      ctx.strokeStyle = 'rgba(255,207,58,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-150, -22); ctx.lineTo(150, -22); ctx.stroke();
+      ctx.fillStyle = '#ffd34d'; ctx.font = '700 15px ' + FB; ctx.fillText('최종 결전', 0, -36);
+      ctx.fillStyle = '#fff'; ctx.font = '800 36px ' + FB; ctx.fillText('「태양신의 시험」', 0, 14);
+      ctx.restore(); }
+    const a = tt < REVEAL_TT - 0.15 ? 0 : tt < REVEAL_CUT ? Math.pow((tt - REVEAL_TT + 0.15) / (REVEAL_CUT - REVEAL_TT + 0.15), 2) : Math.max(0, 1 - (tt - REVEAL_CUT) / 0.7);
     if (a > 0) { ctx.fillStyle = 'rgba(255,248,225,' + a.toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
-    if (tt > REVEAL_CUT + 0.2) { const b = Math.min(1, (tt - REVEAL_CUT - 0.2) / 0.3) * Math.max(0, Math.min(1, (REVEAL_T - tt) / 0.4)); ctx.save(); ctx.globalAlpha = b; ctx.textAlign = 'center'; const fs2 = Math.round(Math.min(60, VW * 0.08)); ctx.font = fs2 + 'px ' + FD; const tw = ctx.measureText('☀ 태양신').width + fs2 * 1.2, ty = VH * 0.8; ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(VW / 2 - tw / 2, ty - fs2 * 0.95, tw, fs2 * 1.45, 18); ctx.fillStyle = '#ffe27a'; ctx.shadowColor = 'rgba(255,190,60,.9)'; ctx.shadowBlur = 20; ctx.fillText('☀ 태양신', VW / 2, ty + fs2 * 0.1); ctx.restore(); /* 다른 칩과 같은 반투명 바탕 */ }
   }
   if (S.introT > 0 && S.state === 'play') { /* 탐험 시작 연출 */
     const p = 1 - Math.min(1, S.introT / INTRO_T), dk = Math.max(0, 1 - p * 3.2);
     ctx.save();
     if (dk > 0) { ctx.fillStyle = (FIN ? 'rgba(255,244,214,' : 'rgba(4,10,20,') + dk.toFixed(3) + ')'; /* 결전장으로 넘어갈 땐 하얀 빛 */ ctx.fillRect(0, 0, VW, VH); }
     const a = p < 0.16 ? 0 : p < 0.3 ? (p - 0.16) / 0.14 : p > 0.84 ? Math.max(0, (1 - p) / 0.16) : 1;
-    if (a > 0) {
+    if (a > 0 && !(FIN && S.talkRun)) { /* 최종 결전을 대화로 시작할 땐 제목을 숨긴다 (2026-11-30 선생님: ???가 태양신인 걸 미리 알면 안 됨) */
       const k = Math.min(1, (VW - 24) / 440) * (p < 0.3 ? 0.86 + 0.14 * a : 1);
       ctx.globalAlpha = a; ctx.translate(VW / 2, VH * (VH > VW ? 0.3 : 0.34)); ctx.scale(k, k); ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(7,16,30,.6)'; rr(-220, -66, 440, 124, 24);
@@ -4709,31 +4719,31 @@ function finTalk(n) {
   const box = $('endSlide'), bar = $('endBar'); box.className = 'end-slide'; box.innerHTML = ''; bar.innerHTML = '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
   const line = el('p', 'voice-line', ''), echo = el('span', 'voice-echo', ''), main = el('span', '', ''); echo.setAttribute('aria-hidden', 'true'); line.append(echo, main);
-  box.append(el('p', 'voice-who', '???'), line, el('p', 'end-step', (n + 1) + ' / ' + FIN_TALK.length));
+  box.append(el('p', 'voice-who', '???'), line);
   const txt = FIN_TALK[n]; let i = 0;
   const full = () => { clearInterval(finTalk.iv); i = txt.length; main.textContent = echo.textContent = txt; };
   beep(55, 40, 0.9, 'sine', 0.09); /* 낮게 울리는 소리 */
   finTalk.iv = setInterval(() => { if ($('endView').hidden) return clearInterval(finTalk.iv); i++; main.textContent = echo.textContent = txt.slice(0, i); if (txt[i - 1] !== ' ' && i % 2) beep(70 + Math.random() * 25, 55, 0.16, 'sawtooth', 0.03); if (i >= txt.length) clearInterval(finTalk.iv); }, 55); /* 한 자씩 */
   const btn = (txt2, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt2); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
   btn('건너뛰기', '', () => { full(); finReveal(); });
-  btn(n < FIN_TALK.length - 1 ? '다음 ›' : '시험 시작', 'primary', () => { if (i < txt.length) { full(); return; } if (n < FIN_TALK.length - 1) finTalk(n + 1); else finReveal(); }); /* 글자가 나오는 중이면 먼저 다 보여 준다 */
+  btn('다음 ›', 'primary', () => { if (i < txt.length) { full(); return; } if (n < FIN_TALK.length - 1) finTalk(n + 1); else finReveal(); }); /* 글자가 나오는 중이면 먼저 다 보여 준다 */
   $('endView').classList.add('talk'); $('endView').hidden = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); /* 스페이스로 넘어가지 않게 초점은 두지 않는다 (Enter 로 넘김) */
 }
 /* 대화·등장 도중에 나가면 깨끗이 정리 */
 function finTalkClose() { clearInterval(finTalk.iv); S.sunHide = false; S.talkRun = false; S.finTalk = false; const v = $('endView'); if (v.classList.contains('talk')) { v.hidden = true; v.classList.remove('talk'); } if (S.revealBeam && R) { R.scene.remove(S.revealBeam); S.revealBeam.geometry.dispose(); S.revealBeam.material.dispose(); S.revealBeam = null; } }
 /* 등장: 빛기둥이 내리꽂히고 하얗게 번쩍 → 그 순간 줌인하며 태양신이 나타난다 */
-const REVEAL_CUT = 0.55, REVEAL_T = 2.2;
+const REVEAL_TT = 1.7, REVEAL_CUT = REVEAL_TT + 0.6, REVEAL_T = REVEAL_TT + 1.6; /* 제목 1.7초 → 빛이 떨어져 번쩍(줌인) → 싸움 */
 function finReveal() {
   clearInterval(finTalk.iv); $('endView').hidden = true; $('endView').classList.remove('talk');
-  S.state = 'reveal'; S.revealT = 0; stopMoving();
+  S.state = 'reveal'; S.revealT = 0; S.beamSnd = 0; stopMoving(); beep(55, 40, 1.2, 'sine', 0.1);
   const B = boss(), m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.2, 140, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   m.position.set(B.x * K, R.camY + 70, B.y * K); R.scene.add(m); S.revealBeam = m;
-  beep(900, 140, 0.6, 'sawtooth', 0.08);
 }
 function revealStep(dt) {
   S.revealT += dt; const t = S.revealT, m = S.revealBeam;
-  if (m) { m.material.opacity = t < REVEAL_CUT ? Math.min(0.9, t / REVEAL_CUT) : Math.max(0, 0.9 - (t - REVEAL_CUT) * 0.8); const w = t < REVEAL_CUT ? 0.4 + t : 1 + (t - REVEAL_CUT) * 0.6; m.scale.set(w, 1, w); }
+  if (m) { const b0 = REVEAL_TT - 0.15, u = Math.max(0, t - b0), dur = REVEAL_CUT - b0; m.material.opacity = t < b0 ? 0 : t < REVEAL_CUT ? Math.min(0.9, u / dur) : Math.max(0, 0.9 - (t - REVEAL_CUT) * 0.8); const w = t < REVEAL_CUT ? 0.4 + u : 1 + (t - REVEAL_CUT) * 0.6; m.scale.set(w, 1, w); m.position.y = R.camY + 70 + Math.max(0, 1 - u / dur) * 60 * (t < REVEAL_CUT ? 1 : 0); } /* 제목이 사라질 때 빛이 위에서 떨어진다 */
+  if (t >= REVEAL_TT - 0.15 && !S.beamSnd) { S.beamSnd = 1; beep(900, 140, 0.6, 'sawtooth', 0.08); }
   if (t >= REVEAL_CUT && S.sunHide) { S.sunHide = false; { const B = boss(); R.cx = (B.x + (S.x - B.x) * 0.3) * K; R.cz = (B.y + (S.y - B.y) * 0.3) * K; } /* 줌인: 바로 태양신 앞으로 */ R.shake = 0.7; beep(60, 30, 1.2, 'sawtooth', 0.14); fanfare(); const B = boss(); ['#ffffff', '#fff3b0', '#ffd34d', '#ff9a3c'].forEach(cc => puff(B.x, B.y, 3, cc, 22, 7, 0.8, 1.6, 4, -0.5)); }
   if (t >= REVEAL_T) { if (m) { R.scene.remove(m); m.geometry.dispose(); m.material.dispose(); S.revealBeam = null; } S.state = 'play'; toast('☀ 빛 한 칸이 꺼질 때마다 그 기후 문제가 나와요'); }
 }
@@ -7119,7 +7129,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-166';
+const VERSION = '2026-11-30-167';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
