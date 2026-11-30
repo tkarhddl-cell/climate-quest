@@ -256,7 +256,9 @@ p { margin: 0; }
 .cert-codes .face { width: 100%; aspect-ratio: 1; border-radius: 7px; object-fit: cover; background: var(--c); display: block; }
 .cert-codes b { display: block; width: calc(100% + 6px); margin-top: 3px; padding: 2px 0; background: var(--c); font-weight: 800; font-size: 13px; color: #07131f; text-align: center; white-space: nowrap; }
 .gold-ic { width: 1.05em; height: 1.05em; vertical-align: -0.16em; display: inline-block; }
-.end-slide .cert .cert-date { font-size: 13px; color: #7a5a20; }
+.end-slide .cert .cert-date { font-size: 16px; color: #7a5a20; font-weight: 600; margin-top: 4px; }
+@media (max-height: 520px) { .cert-codes { grid-template-columns: repeat(10, minmax(0, 1fr)); width: 100%; gap: 3px; } .cert-codes b { font-size: 11px; } .end-slide .cert .cert-by { font-size: 19px; } .end-slide .cert .cert-date { font-size: 14px; margin-top: 0; } } /* 가로 휴대폰: 딱지 열 개를 한 줄로 */
+.end-slide .cert .cert-by { font-size: 24px; color: #7a4a00; font-weight: 800; letter-spacing: .12em; line-height: 1.2; } /* 주는 이(태양신)는 크게 — 인증의 주체 (2026-11-30 선생님) */
 @media (max-height: 520px) { .end-slide { min-height: 0; gap: 6px; } .end-sun { font-size: 56px; } .end-code { font-size: 34px; padding: 10px 18px; } .cert { padding: 12px 14px; gap: 4px; } .end-slide .cert .cert-name { font-size: 18px; } .end-slide p { font-size: 14px; line-height: 1.5; } }
 .gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .gear-now b { color: var(--accent); font-size: 13px; margin-right: 2px; }
@@ -5073,7 +5075,7 @@ function certEl(o) {
   const h2 = el('h2', ''); h2.innerHTML = GOLD_SHIELD + ' 열 기후의 수호자';
   c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), h2, el('p', 'cert-name', o.name || '탐험가'),
     el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시험을 통과하였기에, 열 수호신과 함께 세계의 기후를 지키는 수호자로 인정합니다.'), codes);
-  { const p = el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신 '); p.insertAdjacentHTML('beforeend', GOLD_SUN); c.append(p); } /* 주는 이: 태양신 + 금빛 해 */
+  { const by = el('p', 'cert-by', '태양신 '); by.insertAdjacentHTML('beforeend', GOLD_SUN); c.append(el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'), by); } /* 날짜 다음 줄에 주는 이: 태양신 + 금빛 해 */
   return c;
 }
 /* 내 탐험가에서 인증서 다시 보기 */
@@ -7358,7 +7360,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-179';
+const VERSION = '2026-11-30-180';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
