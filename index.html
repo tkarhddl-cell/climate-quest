@@ -4740,7 +4740,7 @@ function bossQuizShow() {
   const box = $('bqChoices'); box.innerHTML = '';
   opts.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = '<span class="cn"></span><span class="ct"></span>'; b.firstChild.textContent = i + 1; b.lastChild.textContent = o.t; b.addEventListener('click', () => bossQuizPick(i)); box.appendChild(b); });
   $('bqFb').hidden = true; bossQuizDots();
-  $('bq').hidden = false; box.firstChild.focus();
+  $('bq').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); BQ.shown = performance.now(); /* 2026-11-30 선생님: 싸우다 누른 스페이스로 보기가 골라지지 않게 — 보기에 초점을 두지 않고, 뜬 뒤 0.4초는 고르지 않는다 */
   beep(300, 900, 0.2, 'square', 0.05);
   BQ.run = true;
 }
@@ -4763,6 +4763,7 @@ function bossQuizEnd() {
 }
 function bossQuizPick(i) {
   if (!BQ || BQ.done) return;
+  if (i >= 0 && performance.now() - (BQ.shown || 0) < 400) return; /* 막 뜬 문제를 실수로 고르지 않게 */
   if (i >= BQ.opts.length) return;
   BQ.done = true; BQ.run = false;
   const btns = $('bqChoices').children, k0 = BQ.opts.findIndex(o => o.ok), good = i === k0, timeUp = BQ.t <= 0;
@@ -5623,7 +5624,7 @@ function openQuiz(m) {
   $('btnLeave').hidden = false;
   renderHintBtn();
   $('quiz').hidden = false;
-  if (box.firstChild) box.firstChild.focus();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); /* 스페이스(공격)로 보기가 골라지지 않게 초점을 두지 않는다 */
   beep(700, 1050, 0.12, 'triangle', 0.06);
 }
 function renderHintBtn() {
@@ -6862,6 +6863,7 @@ function renderDex() {
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 window.addEventListener('keydown', e => {
   if (S.state === 'mini') { if (/^(Space|Enter|Arrow|Key[AD]|Digit|Numpad)/.test(e.code)) { e.preventDefault(); if (!e.repeat) miniKey(e.code); } return; }
+  if ((S.state === 'bossq' || S.state === 'quiz') && (e.code === 'Space' || (S.state === 'bossq' && /Enter/.test(e.code)))) { e.preventDefault(); return; } /* 문제 창에서 스페이스는 아무것도 안 함 (싸우던 손이 눌러도) */
   if (S.state === 'bossq') { const nb = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (nb) { e.preventDefault(); bossQuizPick(+nb[2] - 1); return; } return; } /* 보기는 숫자키로 고른다 — 문제 창·공략 덱·연습 문제 모두 (2026-11-30 선생님) */
   if (S.state === 'quiz' && S.q) {
     /* 퀴즈 창: 1·2·3 으로 고르기, Esc 로 나중에 다시 오기 */
@@ -7060,7 +7062,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-163';
+const VERSION = '2026-11-30-164';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
