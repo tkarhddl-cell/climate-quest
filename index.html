@@ -3654,6 +3654,7 @@ function render3d(dt) {
   R.pl.position.set(px, ph + bob, pz);
   R.pl.rotation.y = R.ang;
   R.pl.visible = !(S.inv > 0 && Math.floor(S.clock * 12) % 2 === 0); /* 다친 직후에는 깜빡인다 */
+  if (S.hideT > 0 && S.state === 'play' && Math.random() < 0.35) puff(S.x + (Math.random() - 0.5) * 50, S.y + (Math.random() - 0.5) * 50, 1.1, '#dfe6ee', 1, 0.6, 0.3, 0.9, 1.2, 0); /* 안개에 싸여 있다 */
   R.here.position.set(px, ph + 0.12, pz);
   R.inner.rotation.x = R.mv * 0.14 + (S.dashT > 0 ? 0.4 : 0);
   R.legL.rotation.x = sw * 0.9; R.legR.rotation.x = -sw * 0.9; R.armL.rotation.x = -sw; R.armR.rotation.x = sw;
@@ -3803,6 +3804,7 @@ function render3d(dt) {
 }
 
 /* ---------- 화면 그리기 ---------- */
+function zbOff() { return S.zBan && S.zBan.t > 0 && S.state === 'play' && !(S.introT > 0) ? (S.zBan.line ? 78 : 56) + (VH > VW ? 26 : 0) : 0; } /* 기후 이름 띠가 떠 있는 동안 알림들이 비켜 설 거리 */
 function draw(dt) {
   render3d(dt);
   ctx.setTransform(ui.width / VW, 0, 0, ui.height / VH, 0, 0);
@@ -3936,7 +3938,7 @@ function draw(dt) {
   if (S.notes && S.notes.length) { /* 왼쪽 작은 알림: 아이폰 카메라 자리 안쪽, 글자는 줄이지 않고 길면 두 줄 (2026-11-30) */
     ctx.save(); ctx.font = '600 14px ' + FB; ctx.textAlign = 'left';
     const x0 = 10 + SAFE_L, maxW = Math.min(VW * 0.4, 320), lh = 19;
-    let y = VH > VW ? 250 : Math.round(VH * 0.32);
+    let y = (VH > VW ? 250 : Math.round(VH * 0.32)) + zbOff(); /* 기후 이름이 떠 있으면 함께 내려간다 */
     S.notes.forEach(n => {
       const lines = []; let cur = ''; n.text.split(' ').forEach(w => { const tt = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(tt).width > maxW - 22) { lines.push(cur); cur = w; } else cur = tt; }); if (cur) lines.push(cur);
       while (lines.length > 2) lines[1] += ' ' + lines.pop();
@@ -3944,6 +3946,22 @@ function draw(dt) {
       ctx.globalAlpha = Math.min(1, n.life * 1.5); ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(x0, y, w, h, 11);
       ctx.fillStyle = '#eaf2f9'; lines.forEach((l, i) => ctx.fillText(l, x0 + 11, y + 18 + i * lh));
       y += h + 5; });
+    ctx.restore();
+  }
+  if (S.zBan && S.zBan.t > 0 && S.state === 'play' && !(S.introT > 0)) { /* 기후 이름 띠: 위쪽 칩 줄 바로 밑 가운데 */
+    const zb = S.zBan, z = ZK[zb.key], el = zb.max - zb.t, a = Math.min(1, el / 0.2, zb.t / 0.35);
+    ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center';
+    ctx.font = '800 26px ' + FB; const nw = ctx.measureText(z.name).width; ctx.font = '800 18px ' + FB; const cw = ctx.measureText(z.code).width + 20;
+    ctx.font = '600 14px ' + FB; const lw = zb.line ? ctx.measureText(zb.line).width : 0;
+    const w = Math.max(cw + 12 + nw, lw) + 40, h = zb.line ? 72 : 50, k = Math.min(1, (VW - 20) / w), y0 = VH > VW ? 176 : 50;
+    ctx.translate(VW / 2, y0 + (1 - Math.min(1, el / 0.2)) * -8); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(7,16,30,.66)'; rr(-w / 2, 0, w, h, 16);
+    ctx.fillStyle = z.color; ctx.fillRect(-w / 2 + 16, h - 4, w - 32, 2);
+    const x0 = -(cw + 12 + nw) / 2;
+    ctx.fillStyle = z.color; rr(x0, 11, cw, 28, 8);
+    ctx.fillStyle = '#07131f'; ctx.font = '800 18px ' + FB; ctx.fillText(z.code, x0 + cw / 2, 32);
+    ctx.fillStyle = '#fff'; ctx.font = '800 26px ' + FB; ctx.textAlign = 'left'; ctx.fillText(z.name, x0 + cw + 12, 35);
+    if (zb.line) { ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 14px ' + FB; ctx.fillText(zb.line, 0, 60); }
     ctx.restore();
   }
   if (S.toast && S.toast.life > 0 && !(S.introT > 0)) {
@@ -3954,7 +3972,7 @@ function draw(dt) {
     if (lines.length > 1) { const W2 = ctx.measureText(S.toast.text).width / lines.length + 40, b = wrap(W2); if (b.length === lines.length) lines = b; } /* 줄 길이를 고르게 (한 줄에 낱말 하나만 남지 않게) */
     while (lines.length > 3) { lines[lines.length - 2] += ' ' + lines.pop(); }
     const tw = Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 34, k = Math.min(1, (VW - 16) / tw), lh = 23, bh = 13 + lh * lines.length;
-    ctx.translate(VW / 2, (VH > VW ? 196 : 84) + (tutOn && !tutPause ? 66 : 0)); ctx.scale(k, k); /* 튜토리얼의 "지금 할 일" 띠 아래로 */
+    ctx.translate(VW / 2, (VH > VW ? 196 : 84) + (tutOn && !tutPause ? 66 : 0) + zbOff()); ctx.scale(k, k); /* 기후 이름이 떠 있으면 그 밑으로 */ /* 튜토리얼의 "지금 할 일" 띠 아래로 */
     ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(-tw / 2, -24, tw, bh, Math.min(18, bh / 2));
     ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh)); ctx.restore();
   }
@@ -4004,7 +4022,13 @@ function renderHud() {
   $('hZone').textContent = IN_CAVE && CAVE ? CAVEZ[CAVE.type].zone + ' · ' + CAVEZ[CAVE.type].name : (z.zone === z.name ? z.name : z.zone + ' · ' + z.short) + (wxOn() ? ' · ' + wxOn().name + '!' : '');
 }
 
+const ZONE_LINE = { af: '1년 내내 덥고 비가 많아요 (오후마다 스콜)', aw: '비가 오는 우기와 메마른 건기가 뚜렷해요', bw: '비보다 증발이 많아 1년 내내 메말라요', bs: '짧은 우기에 풀이 자라는 넓은 초원이에요',
+  cs: '여름은 덥고 건조하고, 겨울에 비가 와요', cb: '편서풍 덕에 1년 내내 비가 고르고 여름이 서늘해요', cm: '계절풍 때문에 여름은 덥고 비가 많고, 겨울은 춥고 건조해요', d: '겨울이 길고 몹시 추워요 · 침엽수림(타이가)', h: '높은 곳이라 1년 내내 봄처럼 선선해요', e: '가장 따뜻한 달도 10℃가 안 돼요' };
 function enterZone(key, quiet) {
+  if (!quiet && S.state === 'play' && !tutOn && !IN_CAVE && !(S.zBan && S.zBan.key === key && S.clock - S.zBan.at < 4)) { /* 기후에 들어설 때마다 이름을 크게 (2026-11-30 선생님: 바뀔 때마다 눈에 보여야 머리에 남음) — 경계를 오가며 깜빡이지 않게 4초 안의 같은 기후는 건너뜀 */
+    S.zSeen = S.zSeen || {}; const first = !S.zSeen[key]; S.zSeen[key] = 1;
+    S.zBan = { key: key, at: S.clock, t: first ? 3 : 1.8, max: first ? 3 : 1.8, line: first ? ZONE_LINE[key] : '' };
+  }
   S.zone = key;
   const z = ZK[key];
   setAccent(z.color);
@@ -4044,6 +4068,7 @@ function update(dt) {
   S.clock += dt; if (!tutOn) S.time += dt; /* 튜토리얼을 하는 동안은 시간이 흐르지 않는다 */
   S.saveT = (S.saveT || 0) + dt; if (S.saveT > 2) { S.saveT = 0; saveRun(); }
   if (S.notes) { S.notes.forEach(n => { n.life -= dt; }); S.notes = S.notes.filter(n => n.life > 0); }
+  if (S.zBan && S.zBan.t > 0) S.zBan.t -= dt;
   if (S.toast) { S.toast.life -= dt; if (S.toast.life <= 0) S.toast = (S.toastQ && S.toastQ.shift()) || null; } else if (S.toastQ && S.toastQ.length) S.toast = S.toastQ.shift();
   for (const p of S.pops) p.life -= dt;
   S.pops = S.pops.filter(p => p.life > 0);
@@ -4141,8 +4166,8 @@ function update(dt) {
       const sp = LUNGE_LEN / LUNGE_T * (a.slowT > 0 ? 0.5 : 1), nx = a.x + Math.sin(a.lang) * sp * dt, ny = a.y + Math.cos(a.lang) * sp * dt;
       if (walkable(nx, ny)) { a.x = nx; a.y = ny; }
       a.mv = true; a.t -= dt;
-      if (d < 40 && S.inv <= 0 && (mountIs('hippo') || playerBlock())) { a.mode = 'back'; a.cool = 2.5; a.mv = false; if (mountIs('hippo')) { S.inv = invT(1.2); pop(S.x, S.y, '하마 가죽!', '#9fe8ff'); } }
-      else if (d < 40 && S.inv <= 0) {
+      if (d < 40 && S.inv <= 0 && !(S.hideT > 0) && (mountIs('hippo') || playerBlock())) { a.mode = 'back'; a.cool = 2.5; a.mv = false; if (mountIs('hippo')) { S.inv = invT(1.2); pop(S.x, S.y, '하마 가죽!', '#9fe8ff'); } }
+      else if (d < 40 && S.inv <= 0 && !(S.hideT > 0)) {
         S.hearts--; S.hurt = (S.hurt || 0) + 1; S.inv = invT(2); a.mode = 'back'; a.cool = 2.5; a.mv = false;
         { const kx = S.x + Math.sin(a.lang) * 95, ky = S.y + Math.cos(a.lang) * 95; if (walkable(kx, ky)) { S.x = kx; S.y = ky; } }
         const hh = $('hHearts'); hh.classList.remove('hit'); void hh.offsetWidth; hh.classList.add('hit');
@@ -4270,6 +4295,7 @@ function boss() { return R ? R.animals[R.animals.length - 1] : null; }
 function bossName() { return ISLE ? BOSS[ISLE.boss].name : ''; }
 /* 대왕에게 다쳤을 때 (쓰러지면 참) */
 function bossHurt(ang, word) {
+  if (S.hideT > 0) return false; /* 안개 숨기: 대왕 공격이 빗나간다 */
   if (S.onIsle && toolUse('shield')) { S.inv = 1.4; R.shake = 0.25; beep(900, 500, 0.25, 'triangle', 0.08); pop(S.x, S.y, '🛡️ 막았다!', '#9fe8ff'); puff(S.x, S.y, 0.9, '#9fe8ff', 12, 3, 0.2, 0.5, 2.5, 4); return false; } /* 방패: 한 번 막는다 */
   if (IN_CAVE && gearOf('hat').cave) { S.inv = 1; pop(S.x, S.y, '투구가 막았다!', '#9fe8ff'); return false; } /* 현무암 투구 */
   if (playerBlock()) return false;
@@ -4298,7 +4324,7 @@ function hazStep(dt) {
       continue;
     }
     if (h.done) { h.fade -= dt; if (h.fade <= 0) h.dead = true; continue; }
-    if (h.follow > 0) { h.follow -= dt; const k = Math.min(1, dt * 5); h.x += (S.x - h.x) * k; h.y += (S.y - h.y) * k; }
+    if (h.follow > 0) { h.follow -= dt; if (!(S.hideT > 0)) { const k = Math.min(1, dt * 5); h.x += (S.x - h.x) * k; h.y += (S.y - h.y) * k; } } /* 안개 속에서는 따라오는 표적이 나를 놓친다 */
     h.t -= dt;
     if (h.t <= 0) {
       h.done = true; h.fade = 0.35;
@@ -5821,7 +5847,7 @@ const GEAR = {
 const SKILLS = {
   lion: ['📢', '포효', 30, '둘레 동물을 3초 기절시켜요'], horse: ['💨', '질주', 26, '5초 동안 아주 빨리 달려요'], turtle: ['🛡️', '등껍질', 32, '3초 동안 다치지 않아요'],
   elk: ['💥', '돌진', 20, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🌊', '물줄기', 20, '앞쪽을 길게 공격해요'], giant: ['❄️', '얼음 땅', 32, '둘레의 적이 4초 동안 느려져요'],
-  golem: ['🌿', '덩굴 묶기', 26, '가까운 적 하나를 4초 묶어요'], ghost: ['🌫️', '안개 숨기', 35, '5초 동안 동물이 나를 못 봐요'], scorp: ['🌀', '땅속 이동', 15, '보는 방향으로 순간이동해요'],
+  golem: ['🌿', '덩굴 묶기', 26, '가까운 적 하나를 4초 묶어요'], ghost: ['🌫️', '안개 숨기', 35, '5초 동안 안개 속으로 사라져요: 맹수·대왕이 나를 놓치고 공격도 안 맞아요'], scorp: ['🌀', '땅속 이동', 15, '보는 방향으로 순간이동해요'],
   condor: ['👁️', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['💢', '몸통 박치기', 22, '둘레의 적을 크게 밀쳐 내요'],
   storm: ['⚡', '벼락', 24, '둘레의 적 모두에게 벼락이 떨어져요'], aurora: ['🌌', '오로라 장막', 34, '5초 동안 다치지 않고 빨리 달려요']
 };
@@ -6330,7 +6356,7 @@ function startGame(run, tut) {
   S.dashT = 0; S.dashCd = 0; S.atkCd = 0; S.atkT = 0; S.beat = 0; S.toldBeat = false; S.toldDodge = false; S.toldHip = false; S.hipRoll = false; S.minis = 0; MS = null; $('mini').hidden = true; S.pend = null; S.stepT = 0;
   S.temp = 50; S.tempGrace = 0; S.told = {}; S.warnH = false; S.warnC = false;
   if (R) R.animals.forEach(a => { a.dead = false; if (a.angry && !a.boss && !a.cave) { a.t = 0; } }); /* 새 판: 맹수 다시 */
-  S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toast = null; S.toastQ = []; S.notes = []; S.skfx = []; S.evOk = 0; S.tools = {}; S.coinsRun = 0; S.skCd = 0; S.sprintT = 0; S.hideT = 0; S.eyeT = 0; S.chargeT = 0; S.chargeHit = []; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
+  S.zBan = null; S.zSeen = {}; S.inv = 0; S.combo = 0; S.boostT = 0; S.clues = {}; S.clueN = 0; S.miniClue = null; S.chests = 0; S.evN = 0; evClear(); S.evT = 0; S.bestCombo = 0; S.bqGood = -1; S.newDex = 0; S.toast = null; S.toastQ = []; S.notes = []; S.skfx = []; S.evOk = 0; S.tools = {}; S.coinsRun = 0; S.skCd = 0; S.sprintT = 0; S.hideT = 0; S.eyeT = 0; S.chargeT = 0; S.chargeHit = []; S.giantGot = 0; S.healT = 0; S.newTitle = ''; S.modGot = 0; S.modTold = false; S.mod = tut || run ? '' : pickMod(); S.evT = evTimer(); calmAnimals();
   BAR_RISE = 0; BAR_OPEN = false; S.barStarted = false; S.onIsle = false; S.bossBeat = false; S.winT = 0; S.toldBoss = false;
   S.wx = null; S.wxNext = (30 + Math.random() * 20) * (S.mod === 'storm' ? 0.5 : 1);
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
@@ -6629,7 +6655,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-135';
+const VERSION = '2026-11-30-136';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
