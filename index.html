@@ -206,6 +206,11 @@ p { margin: 0; }
 @media (max-height: 520px) { #invView .panel.inv { gap: 6px; padding: 10px 14px; } .inv-grid .shop-it img { width: 50px; height: 50px; } }
 /* ☀ 최종 결전 단추와 엔딩 */
 .home-act .final-btn { grid-column: 1 / -1; min-height: 50px; border-color: #ffcf3a; color: #fff3b0; background: linear-gradient(90deg, rgba(255, 140, 30, .4), rgba(255, 210, 60, .28)); text-shadow: 0 1px 3px rgba(60, 20, 0, .6); }
+.overlay.end-view.talk { background: none; place-items: end center; pointer-events: none; } /* 태양신 시작 대화: 화면을 덮지 않고 아래 대화창으로 (결전장·태양신이 밝게 보이게) */
+.overlay.end-view.talk .end-box { pointer-events: auto; width: min(620px, 100%); gap: 8px; padding: 12px 18px; border-radius: 18px; background: rgba(7, 16, 30, .78); margin: 0 auto 4px; }
+.overlay.end-view.talk .end-slide { min-height: 0; gap: 4px; }
+.overlay.end-view.talk .end-slide p { font-size: 15px; line-height: 1.5; }
+.overlay.end-view.talk .end-bar .btn { min-height: 38px; padding: 6px 18px; }
 .overlay.end-view { z-index: 70; background: radial-gradient(circle at 50% 26%, rgba(255, 176, 40, .42), rgba(255, 176, 40, 0) 55%), rgba(6, 10, 22, .93); }
 .end-box { width: min(560px, 100%); display: grid; gap: 14px; justify-items: center; text-align: center; margin: auto; }
 .end-slide { display: grid; gap: 10px; justify-items: center; align-content: center; min-height: 230px; }
@@ -3903,6 +3908,7 @@ function render3d(dt) {
     R.here.visible = false; /* 발밑 고리는 거슬린다고 하셔서 끔 */
     /* 반 박자 늦게 따라오고, 꽝일 때는 잠깐 흔들린다 */
     let fx = px, fz = pz; { const B = FIN && !S.bossBeat ? boss() : null; if (B && B.mode !== 'gone' && B.mode !== 'sleep') { const bx = B.x * K, bz = B.y * K, d = Math.hypot(bx - px, bz - pz), w = 0.38 * Math.min(1, 22 / Math.max(22, d)); /* 태양신이 화면 가운데 쪽에 오게 */ fx = px + (bx - px) * w; fz = pz + (bz - pz) * w; } } /* 최종 결전: 캐릭터와 태양신 사이를 본다 */
+    if (FIN && S.state === 'talk') { const B = boss(); if (B) { const bx = B.x * K, bz = B.y * K; fx = bx + (px - bx) * 0.2; fz = bz + (pz - bz) * 0.2; B.g.rotation.y = Math.atan2(px - bx, pz - bz); } } /* 시작 대화 동안은 말하는 태양신을 비추고, 태양신은 탐험가 쪽을 본다 */
     if (Math.hypot(fx - R.cx, fz - R.cz) > 12) { R.cx = fx; R.cz = fz; }
     R.cx += (fx - R.cx) * Math.min(1, dt * 5); R.cz += (fz - R.cz) * Math.min(1, dt * 5);
     R.shake = Math.max(0, R.shake - dt * 2.2);
@@ -4227,6 +4233,7 @@ function pick(it) {
 function update(dt) {
   if (rotOn || (tutOn && tutPause)) return; /* "가로로 돌려 주세요"나 튜토리얼 카드가 떠 있는 동안은 멈춘다 */
   if (S.introT > 0) { S.introT -= dt; S.clock += dt; S.moving = false; return; } /* 시작 연출 중에는 시간도 움직임도 멈춘다 */
+  if (FIN && S.finTalk) { S.finTalk = false; finTalk(0); return; } /* 최종 결전: 내려온 뒤 태양신의 말 */
   { /* 베이스캠프: 들르면 하트가 가득 차고, 옷을 갈아입을 수 있다 (2026-11-30 선생님) */
     const atCamp = !IN_CAVE && !tutOn && Math.hypot(S.x - CAMP[0], S.y - CAMP[1]) < 130;
     if (atCamp && !S.atCamp && S.hearts < MAX_HEARTS) { S.hearts = MAX_HEARTS; pop(S.x, S.y - 10, '❤ 베이스캠프에서 쉬었어요', '#ff8fa3'); chime([72, 76, 79]); puff(S.x, S.y, 1, '#ff8fa3', 14, 2.4, 0.2, 0.7, 2, 0); renderHud(); }
@@ -4684,6 +4691,20 @@ function finHeart(seg) {
   slot.x = ISLE.x + Math.cos(an) * ISLE.rx * r; slot.y = ISLE.y + Math.sin(an) * ISLE.ry * r; slot.got = false; slot.told = false;
   pop(slot.x, slot.y, seg ? '하트!' : '하트가 생겼어요', '#ff8a9c');
 }
+/* 최종 결전 시작 대화: 태양신이 세 마디 하고 [시험 시작] (2026-11-30 선생님). 대화 동안 싸움은 멈춤, '다시 도전'으로 들어오면 건너뜀 */
+const FIN_TALK = ['"열 가지 기후를 모두 모은 탐험가여, 잘 왔다."', '"나는 해의 빛으로 세상의 기후를 빚었다. 적도의 뜨거운 비, 사막의 모래바람, 극지의 눈보라까지."', '"이제 네가 기후를 정말 이해했는지 시험하겠다. 내 빛 일곱 칸을 모두 꺼 보아라!"'];
+let finTalkSkip = false;
+function finTalk(n) {
+  S.state = 'talk'; stopMoving();
+  const box = $('endSlide'), bar = $('endBar'); box.className = 'end-slide'; box.style.setProperty('--c', '#ffd34d'); void box.offsetWidth; box.classList.add('in'); box.innerHTML = ''; bar.innerHTML = '';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
+  box.append(el('p', 'end-g', '☀ 태양신 · ' + (n + 1) + '/' + FIN_TALK.length), el('p', '', FIN_TALK[n]));
+  const done = () => { $('endView').hidden = true; $('endView').classList.remove('talk'); box.style.removeProperty('--c'); S.state = 'play'; beep(300, 900, 0.2, 'square', 0.05); };
+  const btn = (txt, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
+  if (n < FIN_TALK.length - 1) { btn('건너뛰기', '', done); btn('다음 ›', 'primary', () => finTalk(n + 1)); } else btn('☀ 시험 시작', 'primary', done);
+  $('endView').classList.add('talk'); $('endView').hidden = false;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); /* 스페이스로 넘어가지 않게 초점은 두지 않는다 (Enter 로 넘김) */
+}
 /* 최종 결전에서 하트를 다 잃으면: 부활 없이 실패 (2026-11-30 선생님) */
 function finFail() {
   S.state = 'ending'; stopMoving(); musicStop(); S.haz = []; S.hearts = 0; renderHud(); sadSound();
@@ -4692,7 +4713,7 @@ function finFail() {
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
   box.append(el('div', 'end-sun', '☀'), el('h2', '', '아직 시험을 통과하지 못했어요'), el('p', '', '태양신의 빛이 ' + left + '칸 남았어요. 바닥에 생기는 하트를 챙기며 다시 도전해요!'));
   const btn = (txt, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', () => fn(b)); bar.appendChild(b); return b; };
-  btn('☀ 다시 도전', 'primary', b => { $('endView').hidden = true; launch(b, null, null, true); }).focus();
+  btn('☀ 다시 도전', 'primary', b => { $('endView').hidden = true; finTalkSkip = true; launch(b, null, null, true); }).focus();
   btn('처음 화면으로', '', () => { $('endView').hidden = true; FIN = false; toMenu(); });
   $('endView').hidden = false;
 }
@@ -6743,7 +6764,7 @@ function startGame(run, tut, fin) {
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
   S.haz = [];
   { const B = boss(); if (B && ISLE) { B.hpMax = Math.round(B.cfg.hp * BOSS_HP_K * GRADE_K[GRADE[ISLE.boss] || 1].hp * (S.mod === 'king' ? 1.3 : 1)); /* 대왕 등급에 따라 체력 */ B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
-  if (FIN) { S.finHT = 15; const B = boss(); if (B) { B.phase = 1; B.season = false; B.cfg = sunCfg(1, 0); B.hpMax = SUN_HP; B.hp = B.hpMax; B.barHp = -1; B.ph2 = false; B.dropped = 0; B.seg = 0; B.phNew = false; B.qGood = 0; } }
+  if (FIN) { S.finTalk = !finTalkSkip; finTalkSkip = false; S.finHT = 15; const B = boss(); if (B) { B.phase = 1; B.season = false; B.cfg = sunCfg(1, 0); B.hpMax = SUN_HP; B.hp = B.hpMax; B.barHp = -1; B.ph2 = false; B.dropped = 0; B.seg = 0; B.phNew = false; B.qGood = 0; } }
   if (run) {
     /* 저장해 둔 탐험을 이어서 한다 */
     S.x = clamp(run.x, 50, WW - 50); S.y = clamp(run.y, 60, WH - 50);
@@ -6863,6 +6884,7 @@ function renderDex() {
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 window.addEventListener('keydown', e => {
   if (S.state === 'mini') { if (/^(Space|Enter|Arrow|Key[AD]|Digit|Numpad)/.test(e.code)) { e.preventDefault(); if (!e.repeat) miniKey(e.code); } return; }
+  if (S.state === 'talk') { if (/Enter/.test(e.code)) { e.preventDefault(); const b = $('endBar').querySelector('.primary'); if (b) b.click(); } else if (e.code === 'Space') e.preventDefault(); return; } /* 태양신 대화: Enter 로 넘김 */
   if ((S.state === 'bossq' || S.state === 'quiz') && (e.code === 'Space' || (S.state === 'bossq' && /Enter/.test(e.code)))) { e.preventDefault(); return; } /* 문제 창에서 스페이스는 아무것도 안 함 (싸우던 손이 눌러도) */
   if (S.state === 'bossq') { const nb = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (nb) { e.preventDefault(); bossQuizPick(+nb[2] - 1); return; } return; } /* 보기는 숫자키로 고른다 — 문제 창·공략 덱·연습 문제 모두 (2026-11-30 선생님) */
   if (S.state === 'quiz' && S.q) {
@@ -7041,10 +7063,10 @@ function frame(ts) {
   }
   if (S.state === 'dress' && $('invView').hidden) { S.state = 'play'; applyLook(); renderHud(); fit(); } /* 베이스캠프에서 갈아입고 창을 닫으면(어떻게 닫든) 탐험을 이어 간다 */
   if (S.state === 'play') { if (S.hitStop > 0) S.hitStop -= dt; else update(dt); }
-  else if (S.state === 'quiz' || S.state === 'win') S.clock += dt;
+  else if (S.state === 'quiz' || S.state === 'win' || S.state === 'talk') S.clock += dt; /* talk: 태양신 시작 대화 동안에도 결전장은 움직인다 */
   else if (S.state === 'mini') { S.clock += dt; if (!tutOn) S.time += dt; miniStep(dt); }
   if (tutOn) tutTick();
-  if (S.state === 'play' || S.state === 'quiz' || S.state === 'win' || S.state === 'mini') draw(dt);
+  if (S.state === 'play' || S.state === 'quiz' || S.state === 'win' || S.state === 'mini' || S.state === 'talk') draw(dt);
 }
 let ready = false;
 try {
@@ -7062,7 +7084,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-164';
+const VERSION = '2026-11-30-165';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
