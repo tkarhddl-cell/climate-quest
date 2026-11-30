@@ -1711,8 +1711,8 @@ function barH(x, y) {
 
 /* 맵마다 숨는 자리·물가·모닥불·동물·논·꽃밭을 기후에 맞게 놓는다 (판마다 새 씨앗 — 이어서 하기는 같은 씨앗으로 같은 자리) */
 const ZONE_ANIMALS = {
-  af: ['jaguar', 'jaguar', 'parrot', 'parrot'], aw: ['hippo', 'hyena', 'hyena', 'giraffe', 'zebra', 'elephant'], bw: ['jackal', 'jackal', 'camel', 'camel', 'fennec'], bs: ['wolf', 'wolf', 'horse', 'horse2'],
-  cb: ['boar', 'cow', 'cow'], cs: ['boar', 'boar', 'goat', 'goat'], cm: ['tiger', 'buffalo'], d: ['bear', 'bear', 'wolf', 'elk', 'elk'], e: ['polar', 'polar', 'penguin'], h: ['puma', 'puma', 'alpaca']
+  af: ['jaguar', 'jaguar', 'jaguar', 'parrot', 'parrot'], aw: ['hippo', 'hyena', 'hyena', 'hyena', 'giraffe', 'zebra', 'elephant'], bw: ['jackal', 'jackal', 'jackal', 'camel', 'camel', 'fennec'], bs: ['wolf', 'wolf', 'wolf', 'horse', 'horse2'],
+  cb: ['boar', 'boar', 'cow', 'cow'], cs: ['boar', 'boar', 'boar', 'goat', 'goat'], cm: ['tiger', 'tiger', 'buffalo'], d: ['bear', 'bear', 'wolf', 'wolf', 'elk', 'elk'], e: ['polar', 'polar', 'polar', 'penguin'], h: ['puma', 'puma', 'puma', 'alpaca'] /* 사냥감: 기후마다 맹수 한 마리씩 더 (2026-11-30 선생님) */
 };
 const RELIEF_N = { af: ['water', 2], aw: ['water', 2], bw: ['water', 2], d: ['fire', 2], e: ['fire', 2], h: ['fire', 1] };
 function placeAll() {
@@ -3911,9 +3911,9 @@ function draw(dt) {
     ctx.fillStyle = ready ? 'rgba(7,16,30,.42)' : 'rgba(7,16,30,.24)'; ell(sb[0], sb[1], sb[2], sb[2]);
     ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sb[0], sb[1], sb[2], 0, 7); ctx.stroke();
     ctx.strokeStyle = ready ? '#9fe8ff' : 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(sb[0], sb[1], sb[2], -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke();
-    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = (sb[2] * 0.85) + 'px ' + FB; ctx.fillText(SKILLS[k][0], sb[0], sb[1] + sb[2] * 0.3); ctx.globalAlpha = 1;
+    ctx.globalAlpha = ready ? 1 : 0.45; skIcon(ctx, k, sb[0], sb[1], sb[2] * 0.55); ctx.globalAlpha = 1; ctx.textAlign = 'center';
     if (!ready) { ctx.fillStyle = '#fff'; ctx.font = '700 13px ' + FB; ctx.fillText(Math.ceil(S.skCd), sb[0], sb[1] - sb[2] - 4); }
-    if (!COARSE) { ctx.font = '10px ' + FB; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('E', sb[0], sb[1] + sb[2] + 12); } } }
+    if (!COARSE) { ctx.font = '10px ' + FB; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('C', sb[0], sb[1] + sb[2] + 12); } } }
   /* 누른 자리에 뜨는 조이스틱 */
   if (joy.on) {
     ctx.fillStyle = 'rgba(255,255,255,.14)'; ell(joy.ox, joy.oy, JOY_R, JOY_R);
@@ -5788,12 +5788,12 @@ const GEAR = {
   /* 상점 전용 */ '번개 투구': { wx: 'all' }, '오로라 왕관': { wx: 'all', cave: 1 }, '번개 갑옷': { def: 0.16 }, '오로라 망토': { def: 0.2 }, '번개 장화': { allrun: 1.1 }, '오로라 운동화': { allrun: 1.14 },
   '번개 창': { atk: 1.45 }, '오로라 지팡이': { atk: 1.55 }, '아기 천둥 구름': { sk: 'storm' }, '아기 오로라 고래': { sk: 'aurora' }
 };
-/* 탈것 스킬: 누르면 쓰고(스킬 단추·E 키), 다시 차오를 때까지 기다린다 (2026-11-30 선생님: 가만히 붙는 능력은 갖고 싶지 않음 → 쓰는 스킬로) */
+/* 탈것 스킬: 누르면 쓰고(스킬 단추·C 키), 다시 차오를 때까지 기다린다 (2026-11-30 선생님: 가만히 붙는 능력은 갖고 싶지 않음 → 쓰는 스킬로) */
 const SKILLS = {
-  lion: ['🦁', '포효', 30, '둘레 동물을 3초 기절시켜요'], horse: ['🐎', '질주', 26, '5초 동안 아주 빨리 달려요'], turtle: ['🐢', '등껍질', 32, '3초 동안 다치지 않아요'],
-  elk: ['🦌', '돌진', 20, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🐉', '물줄기', 20, '앞쪽을 길게 공격해요'], giant: ['🧊', '얼음 땅', 32, '둘레의 적이 4초 동안 느려져요'],
-  golem: ['🌿', '덩굴 묶기', 26, '가까운 적 하나를 4초 묶어요'], ghost: ['👻', '안개 숨기', 35, '5초 동안 동물이 나를 못 봐요'], scorp: ['🦂', '땅속 이동', 15, '보는 방향으로 순간이동해요'],
-  condor: ['🦅', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['🦛', '몸통 박치기', 22, '둘레의 적을 크게 밀쳐 내요'],
+  lion: ['📢', '포효', 30, '둘레 동물을 3초 기절시켜요'], horse: ['💨', '질주', 26, '5초 동안 아주 빨리 달려요'], turtle: ['🛡️', '등껍질', 32, '3초 동안 다치지 않아요'],
+  elk: ['💥', '돌진', 20, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🌊', '물줄기', 20, '앞쪽을 길게 공격해요'], giant: ['❄️', '얼음 땅', 32, '둘레의 적이 4초 동안 느려져요'],
+  golem: ['🌿', '덩굴 묶기', 26, '가까운 적 하나를 4초 묶어요'], ghost: ['🌫️', '안개 숨기', 35, '5초 동안 동물이 나를 못 봐요'], scorp: ['🌀', '땅속 이동', 15, '보는 방향으로 순간이동해요'],
+  condor: ['👁️', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['💢', '몸통 박치기', 22, '둘레의 적을 크게 밀쳐 내요'],
   storm: ['⚡', '벼락', 24, '둘레의 적 모두에게 벼락이 떨어져요'], aurora: ['🌌', '오로라 장막', 34, '5초 동안 다치지 않고 빨리 달려요']
 };
 function gearOf(slot) { const i = LOOK[slot]; return i >= 0 && lookHave(i) ? GEAR[LOOKS[i].name] || {} : {}; }
@@ -5840,6 +5840,28 @@ function skFxStep(dt) {
     else if (f.kind === 'ball') { f.m.position.set(S.x * K, hAt(S.x, S.y) + 1.6, S.y * K); f.m.material.opacity = 0.35 * Math.min(1, f.life * 2); }
     if (f.life <= 0) { R.scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); } });
   S.skfx = S.skfx.filter(f => f.life > 0);
+}
+/* 스킬 단추 그림: 기술이 하는 일을 그린다 (2026-11-30 선생님: 아무 아이콘이나 갖다 놓으면 어쩌니) */
+function skIcon(c, k, x, y, s) {
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(2, s * 0.16);
+  const line = (pts, col) => { c.strokeStyle = col; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(x + p[0] * s, y + p[1] * s) : c.moveTo(x + p[0] * s, y + p[1] * s)); c.stroke(); };
+  const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(x + p[0] * s, y + p[1] * s) : c.moveTo(x + p[0] * s, y + p[1] * s)); c.closePath(); c.fill(); };
+  const dot = (dx, dy, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, 7); c.fill(); };
+  const arc = (dx, dy, r, a0, a1, col) => { c.strokeStyle = col; c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, a0, a1); c.stroke(); };
+  const wave = (y0, amp, col, x0, x1) => { c.strokeStyle = col; c.beginPath(); for (let i = 0; i <= 16; i++) { const u = x0 + (x1 - x0) * i / 16, py = y + (y0 + Math.sin(u * 4.7) * amp) * s; if (i) c.lineTo(x + u * s, py); else c.moveTo(x + u * s, py); } c.stroke(); };
+  if (k === 'lion') { dot(-0.55, 0, 0.26, '#ffd36b'); [0.55, 0.85, 1.15].forEach((r, i) => arc(-0.55, 0, r, -0.75, 0.75, i === 2 ? 'rgba(255,211,107,.55)' : '#ffd36b')); } /* 포효: 퍼지는 소리 */
+  else if (k === 'horse') { line([[-0.45, -0.7], [0.15, 0], [-0.45, 0.7]], '#9fe8ff'); line([[0.15, -0.7], [0.75, 0], [0.15, 0.7]], '#9fe8ff'); line([[-1, -0.3], [-0.7, -0.3]], 'rgba(159,232,255,.6)'); line([[-1.05, 0.3], [-0.75, 0.3]], 'rgba(159,232,255,.6)'); } /* 질주 */
+  else if (k === 'turtle') { poly([[-0.75, -0.75], [0.75, -0.75], [0.75, 0.05], [0, 0.9], [-0.75, 0.05]], '#6fd08a'); line([[0, -0.75], [0, 0.9]], 'rgba(7,40,20,.55)'); line([[-0.75, -0.15], [0.75, -0.15]], 'rgba(7,40,20,.55)'); } /* 등껍질 방패 */
+  else if (k === 'elk') { line([[-0.95, 0], [0.35, 0]], '#ffb36b'); poly([[0.25, -0.5], [0.85, 0], [0.25, 0.5]], '#ffb36b'); [-0.55, 0, 0.55].forEach(d => line([[0.95, d * 0.5], [1.15, d]], 'rgba(255,179,107,.7)')); } /* 돌진 */
+  else if (k === 'imugi') { c.lineWidth = Math.max(3, s * 0.3); wave(0, 0.28, '#5fc4ff', -1, 1); c.lineWidth = Math.max(1.5, s * 0.1); wave(0, 0.28, '#e6f7ff', -0.8, 0.8); } /* 물줄기 */
+  else if (k === 'giant') { for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3, cx = Math.cos(a), sy = Math.sin(a); line([[-cx * 0.95, -sy * 0.95], [cx * 0.95, sy * 0.95]], '#bfefff'); [1, -1].forEach(d => { const ex = cx * 0.62 * d, ey = sy * 0.62 * d, b = a + (d > 0 ? 0 : Math.PI); line([[ex + Math.cos(b + 2.4) * 0.32, ey + Math.sin(b + 2.4) * 0.32], [ex, ey], [ex + Math.cos(b - 2.4) * 0.32, ey + Math.sin(b - 2.4) * 0.32]], '#bfefff'); }); } } /* 얼음 땅: 눈송이 */
+  else if (k === 'golem') { arc(0, 0, 0.62, 0, 7, '#6fdc6f'); [[-0.62, -0.35, -0.6], [0.55, 0.45, 0.9], [0.3, -0.62, 0.2]].forEach(p => { c.fillStyle = '#9af08f'; c.beginPath(); c.ellipse(x + p[0] * s, y + p[1] * s, 0.32 * s, 0.15 * s, p[2], 0, 7); c.fill(); }); dot(0, 0, 0.18, '#6fdc6f'); } /* 덩굴 묶기 */
+  else if (k === 'ghost' || k === 'condor') { const col = k === 'ghost' ? '#d9d2ff' : '#ffe17a'; c.strokeStyle = col; c.beginPath(); c.moveTo(x - s, y); c.quadraticCurveTo(x, y - s * 0.95, x + s, y); c.quadraticCurveTo(x, y + s * 0.95, x - s, y); c.stroke(); dot(0, 0, 0.3, col); if (k === 'ghost') line([[-0.85, 0.75], [0.85, -0.75]], '#ff8fa3'); else [[-0.6, -0.95], [0, -1.1], [0.6, -0.95]].forEach(p => line([[p[0] * 0.75, p[1] * 0.75], [p[0], p[1]]], col)); } /* 안개 숨기: 못 보는 눈 / 하늘 눈 */
+  else if (k === 'scorp') { c.setLineDash([s * 0.2, s * 0.22]); arc(0, 0.65, 0.95, Math.PI * 1.1, Math.PI * 1.82, '#f2c46b'); c.setLineDash([]); poly([[0.5, -0.5], [0.98, -0.4], [0.68, 0.02]], '#f2c46b'); c.lineWidth = Math.max(1.5, s * 0.1); arc(-0.8, 0.55, 0.22, 0, 7, '#f2c46b'); } /* 땅속 이동 */
+  else if (k === 'hippo') { dot(0, 0, 0.3, '#ff9aa8'); [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + Math.PI / 4, cx = Math.cos(a), sy = Math.sin(a); line([[cx * 0.5, sy * 0.5], [cx * 0.85, sy * 0.85]], '#ff9aa8'); poly([[cx * 1.12, sy * 1.12], [cx * 0.8 - sy * 0.24, sy * 0.8 + cx * 0.24], [cx * 0.8 + sy * 0.24, sy * 0.8 - cx * 0.24]], '#ff9aa8'); }); } /* 몸통 박치기: 밀쳐 냄 */
+  else if (k === 'storm') { poly([[0.15, -1], [-0.55, 0.1], [-0.05, 0.1], [-0.25, 1], [0.6, -0.2], [0.08, -0.2], [0.35, -1]], '#ffe14d'); } /* 벼락 */
+  else if (k === 'aurora') { c.lineWidth = Math.max(2.5, s * 0.22); [['#5ff0b0', -0.45], ['#5fd0ff', 0], ['#c08cff', 0.45]].forEach(b => { c.strokeStyle = b[0]; c.beginPath(); for (let i = 0; i <= 12; i++) { const v = -0.9 + 1.8 * i / 12, px = b[1] + Math.sin(v * 3.2 + b[1] * 4) * 0.16; if (i) c.lineTo(x + px * s, y + v * s); else c.moveTo(x + px * s, y + v * s); } c.stroke(); }); } /* 오로라 장막 */
+  c.restore();
 }
 function skBtn() { const d = dashBtn(); return [d[0] - d[2] * 2.1, d[1] + d[2] * 0.35, d[2] * 0.72]; } /* 공격 단추 왼쪽 */
 
@@ -6395,22 +6417,25 @@ function renderDex() {
 }
 
 /* ---------- 입력 ---------- */
+/* 보기 고르기: 방향키(WASD)로 옮기고 Enter 로 고른다 — 문제 창과 대왕 공략 덱이 같이 씀 */
+function choiceMove(e, box) {
+  const c = e.code, step = (c === 'ArrowRight' || c === 'ArrowDown' || c === 'KeyD' || c === 'KeyS') ? 1 : (c === 'ArrowLeft' || c === 'ArrowUp' || c === 'KeyA' || c === 'KeyW') ? -1 : 0;
+  if (!step) return false;
+  e.preventDefault();
+  const live = Array.prototype.slice.call(box.children).filter(b => !b.disabled); if (!live.length) return true;
+  const cur = live.indexOf(document.activeElement); live[cur < 0 ? 0 : (cur + step + live.length) % live.length].focus();
+  return true;
+}
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 window.addEventListener('keydown', e => {
   if (S.state === 'mini') { if (/^(Space|Enter|Arrow|Key[AD]|Digit|Numpad)/.test(e.code)) { e.preventDefault(); if (!e.repeat) miniKey(e.code); } return; }
-  if (S.state === 'bossq') { const nb = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (nb) { e.preventDefault(); bossQuizPick(+nb[2] - 1); } return; }
+  if (S.state === 'bossq') { const nb = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (nb) { e.preventDefault(); bossQuizPick(+nb[2] - 1); return; } choiceMove(e, $('bqChoices')); return; } /* 공략 덱도 문제 창처럼 방향키로 (2026-11-30 선생님: 얘만 숫자키) */
   if (S.state === 'quiz' && S.q) {
     /* 퀴즈 창: 1·2·3 으로 고르기, ↑↓ 로 옮기고 Enter 로 고르기, Esc 로 나중에 다시 오기 */
     const btns = Array.prototype.slice.call($('choices').children), live = btns.filter(b => !b.disabled);
     const num = /^(Digit|Numpad)([1-9])$/.exec(e.code);
     if (num) { e.preventDefault(); const b = btns[+num[2] - 1]; if (b && !b.disabled) b.click(); return; }
-    if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'KeyS' || e.code === 'KeyW') {
-      e.preventDefault();
-      if (!live.length) return;
-      const cur = live.indexOf(document.activeElement), step = (e.code === 'ArrowDown' || e.code === 'KeyS') ? 1 : -1;
-      live[(cur + step + live.length) % live.length].focus();
-      return;
-    }
+    if (choiceMove(e, $('choices'))) return;
     if (e.code === 'Escape') { e.preventDefault(); if (!$('btnLeave').hidden) $('btnLeave').click(); else if (!$('btnGo').hidden) $('btnGo').click(); return; }
     if (e.code === 'KeyH' && !$('btnHint').hidden) { e.preventDefault(); $('btnHint').click(); return; }
     if (e.code === 'Enter' && !$('btnGo').hidden && document.activeElement !== $('btnGo')) { e.preventDefault(); $('btnGo').click(); return; }
@@ -6419,7 +6444,7 @@ window.addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
   if (k && S.state === 'play') { e.preventDefault(); keys[k] = true; }
   if (e.code === 'Space' && S.state === 'play') { e.preventDefault(); if (!e.repeat) tryAttack(); }
-  if (e.code === 'KeyE' && S.state === 'play' && !e.repeat) trySkill();
+  if (e.code === 'KeyC' && S.state === 'play' && !e.repeat) trySkill(); /* 스페이스바(공격) 옆 C (2026-11-30 선생님: E 는 누가 누르겠니) */
 });
 window.addEventListener('keyup', e => {
   if (S.state === 'mini') miniKey(e.code, true); const k = KEYMAP[e.code]; if (k) keys[k] = false; });
@@ -6580,7 +6605,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-130';
+const VERSION = '2026-11-30-131';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
