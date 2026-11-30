@@ -490,8 +490,10 @@ p { margin: 0; }
 .tut.plain { background: rgba(4, 10, 18, .78); }
 .tut-hole { position: fixed; border-radius: 14px; border: 3px solid var(--accent); box-shadow: 0 0 0 9999px rgba(4, 10, 18, .78), 0 0 22px rgba(123, 223, 242, .8); pointer-events: none; transition: left .22s ease, top .22s ease, width .22s ease, height .22s ease; }
 .tut.plain .tut-hole { display: none; }
-.tut-card { position: fixed; width: min(370px, calc(100vw - 20px)); max-height: calc(100vh - 16px); overflow: auto; display: grid; gap: 8px; padding: 14px 16px 12px; border-radius: 16px; background: #14283f; border: 2px solid var(--accent); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); color: var(--fg); }
-.tut-card h2 { font-size: 21px; }
+.tut-card { position: fixed; width: min(400px, calc(100vw - 20px)); max-height: calc(100vh - 16px); overflow: auto; display: grid; gap: 8px; padding: 14px 16px 12px; border-radius: 16px; background: #14283f; border: 2px solid var(--accent); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); color: var(--fg); }
+.tut-card h2 { font-size: 21px; line-height: 1.35; text-wrap: balance; } /* 제목 줄을 고르게 (2026-11-30 선생님: 줄바꿈이 저게 뭐니) */
+.nw { white-space: nowrap; }
+.tut-body p { text-wrap: pretty; }
 .tut-body { font-size: 15px; line-height: 1.55; display: grid; gap: 6px; }
 .tut-body p { margin: 0; }
 .tut-body .big { font-size: 40px; line-height: 1; text-align: center; }
@@ -680,7 +682,17 @@ body.has-bg #menu, body.has-bg .dex-wrap { background: rgba(10, 26, 44, 0.66); -
 body.has-bg .dex-wrap { padding: clamp(14px, 3vw, 22px); }
 /* 메인 상자와 도감 사이의 얇은 상자: 게임 방법 보기(왼쪽)와 버전(오른쪽) */
 .foot-box { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 10px clamp(14px, 3vw, 22px); border-radius: 14px; background: rgba(10, 26, 44, 0.66); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, .18); }
-.foot-box .howto { flex: 1 1 260px; min-width: 0; }
+.foot-box { position: relative; display: block !important; } /* 게임 방법을 펼쳐도 오른쪽이 비지 않게 (2026-11-30 선생님) */
+.foot-box .foot-side { position: absolute; top: 8px; right: clamp(14px, 3vw, 22px); display: flex; align-items: center; gap: 12px; }
+.foot-box .howto { min-width: 0; }
+.foot-box .howto summary { line-height: 34px; }
+@media (max-width: 520px) { .foot-box .foot-side { position: static; justify-content: space-between; margin-bottom: 4px; } }
+.howto .how { gap: 0; }
+.howto .how li { gap: 18px; padding: 11px 0; border-top: 1px solid rgba(255, 255, 255, .09); }
+.howto .how li:first-child { border-top: 0; }
+.howto .how b { flex-basis: 6.4em; }
+.howto .how span { line-height: 1.7; max-width: 46em; text-wrap: pretty; }
+@media (max-width: 560px) { .howto .how li { gap: 2px; } } /* 좁은 화면: 제목 바로 밑에 글 */
 .foot-box #verLine { margin: 0; line-height: 1.9; white-space: nowrap; }
 body.has-bg .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
 body.has-bg #menu .btn:not(.primary) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); }
@@ -837,6 +849,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
   </section>
 
   <section id="menuFoot" class="foot-box">
+    <div class="foot-side"><button id="btnTut" class="btn tut-open" type="button">📘 튜토리얼</button><p id="verLine" class="muted" style="font-size:12px"></p></div>
     <details class="howto"><summary>게임 방법 보기</summary>
     <ul class="how">
       <li><b>목표</b><span>지도는 기후 구역 열 곳으로 나뉘어 있고, 기후마다 문제가 하나씩 숨어 있어요. 열 문제를 모두 찾아 풀면 바다에 모래길이 열리고, 그 끝 섬의 대왕을 물리치고 떨어뜨린 아이템을 주우면 탐험 성공이에요.</span></li>
@@ -865,8 +878,6 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>휴대폰</b><span>안드로이드는 "탐험 시작"을 누르면 저절로 전체 화면이 돼요. 아이폰은 사파리에서 "홈 화면에 추가"를 한 뒤, 홈 화면에 생긴 아이콘으로 열어야 해요(열면 방법을 알려 줘요).</span></li>
     </ul>
     </details>
-    <button id="btnTut" class="btn tut-open" type="button">📘 튜토리얼</button>
-    <p id="verLine" class="muted" style="font-size:12px"></p>
   </section>
 
   <section class="dex-wrap">
@@ -3749,14 +3760,14 @@ function render3d(dt) {
     R.cx += (px - R.cx) * Math.min(1, dt * 7); R.cz += (pz - R.cz) * Math.min(1, dt * 7);
     R.shake = Math.max(0, R.shake - dt * 2.2);
     const sx = (Math.random() - 0.5) * R.shake * 0.9, sy = (Math.random() - 0.5) * R.shake * 0.9;
-    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else R.cam.position.set(R.cx + sx, R.camY + 23.5 * (R.camK || 1) + sy, R.cz + 25 * (R.camK || 1)); /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
+    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else { const ip = S.introT > 0 ? Math.min(1, S.introT / INTRO_T) : 0, ie = ip * ip * (3 - 2 * ip), ck = R.camK || 1; R.cam.position.set(R.cx + sx + ie * 22, R.camY + 23.5 * ck * (1 + ie * 3.2) + sy, R.cz + 25 * ck * (1 + ie * 1.4)); } /* 시작 연출: 하늘에서 내려온다 */ /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
     R.cam.lookAt(R.cx + sx, R.camY + 1.2 + sy, R.cz);
   }
   R.sun.position.set(px + 14, R.camY + 26, pz + 9); R.sun.target.position.set(px, R.camY, pz); R.sun.target.updateMatrixWorld();
   /* 하늘빛은 구역에 따라 천천히 바뀐다 */
   const WXE = wxOn();
   R.skyT.set(IN_CAVE ? '#05060a' : WXE ? WXE.sky : SKY[S.zone]);
-  if (!IN_CAVE) { const fg = R.scene.fog, tn = WXE && WXE.fog ? WXE.fog[0] : 64, tf = WXE && WXE.fog ? WXE.fog[1] : 150, k = Math.min(1, dt * 1.5); fg.near += (tn - fg.near) * k; fg.far += (tf - fg.far) * k; } /* 안개·모래폭풍·눈보라: 먼 곳이 흐려진다 */
+  if (!IN_CAVE) { const fg = R.scene.fog, tn = WXE && WXE.fog ? WXE.fog[0] : 64, tf = WXE && WXE.fog ? WXE.fog[1] : 150, k = Math.min(1, dt * 1.5); fg.near += (tn - fg.near) * k; fg.far += (tf - fg.far) * k; if (S.introT > 0) { const ip = Math.min(1, S.introT / INTRO_T); fg.near = Math.max(fg.near, 64 + ip * 140); fg.far = Math.max(fg.far, 150 + ip * 300); } } /* 안개·모래폭풍·눈보라: 먼 곳이 흐려진다 */
   R.sky.lerp(R.skyT, Math.min(1, dt * 2));
   R.scene.background.copy(R.sky); R.scene.fog.color.copy(R.sky);
   R.water.position.y = -0.8;
@@ -3912,9 +3923,9 @@ function draw(dt) {
     ctx.fillStyle = ready ? 'rgba(7,16,30,.42)' : 'rgba(7,16,30,.24)'; ell(sb[0], sb[1], sb[2], sb[2]);
     ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sb[0], sb[1], sb[2], 0, 7); ctx.stroke();
     ctx.strokeStyle = ready ? '#9fe8ff' : 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(sb[0], sb[1], sb[2], -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke();
-    ctx.globalAlpha = ready ? 1 : 0.45; skIcon(ctx, k, sb[0], sb[1], sb[2] * 0.55); ctx.globalAlpha = 1; ctx.textAlign = 'center';
+    ctx.globalAlpha = ready ? 1 : 0.45; skIcon(ctx, k, sb[0], sb[1] - (COARSE ? 0 : sb[2] * 0.16), sb[2] * (COARSE ? 0.55 : 0.46)); ctx.globalAlpha = 1; ctx.textAlign = 'center';
     if (!ready) { ctx.fillStyle = '#fff'; ctx.font = '700 13px ' + FB; ctx.fillText(Math.ceil(S.skCd), sb[0], sb[1] - sb[2] - 4); }
-    if (!COARSE) { ctx.font = '10px ' + FB; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('C', sb[0], sb[1] + sb[2] + 12); } } }
+    if (!COARSE) { ctx.font = '700 11px ' + FB; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('C', sb[0], sb[1] + sb[2] * 0.68); } } } /* C 글자는 원 안에 (2026-11-30 선생님: 잘 안 보임) */
   /* 누른 자리에 뜨는 조이스틱 */
   if (joy.on) {
     ctx.fillStyle = 'rgba(255,255,255,.14)'; ell(joy.ox, joy.oy, JOY_R, JOY_R);
@@ -3935,7 +3946,7 @@ function draw(dt) {
       y += h + 5; });
     ctx.restore();
   }
-  if (S.toast && S.toast.life > 0) {
+  if (S.toast && S.toast.life > 0 && !(S.introT > 0)) {
     ctx.save(); ctx.globalAlpha = Math.min(1, S.toast.life * 2); ctx.font = '700 17px ' + FB; ctx.textAlign = 'center';
     /* 길면 낱말 단위로 줄을 나눈다(세 줄까지) — 단서처럼 긴 글이 깨알만 해지지 않게 */
     const wrap = W => { const out = []; let cur = ''; S.toast.text.split(' ').forEach(w => { const t = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(t).width > W) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
@@ -3946,6 +3957,22 @@ function draw(dt) {
     ctx.translate(VW / 2, (VH > VW ? 196 : 84) + (tutOn && !tutPause ? 66 : 0)); ctx.scale(k, k); /* 튜토리얼의 "지금 할 일" 띠 아래로 */
     ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(-tw / 2, -24, tw, bh, Math.min(18, bh / 2));
     ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh)); ctx.restore();
+  }
+  if (S.introT > 0 && S.state === 'play') { /* 탐험 시작 연출 */
+    const p = 1 - Math.min(1, S.introT / INTRO_T), dk = Math.max(0, 1 - p * 3.2);
+    ctx.save();
+    if (dk > 0) { ctx.fillStyle = 'rgba(4,10,20,' + dk.toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+    const a = p < 0.16 ? 0 : p < 0.3 ? (p - 0.16) / 0.14 : p > 0.84 ? Math.max(0, (1 - p) / 0.16) : 1;
+    if (a > 0) {
+      const k = Math.min(1, (VW - 24) / 440) * (p < 0.3 ? 0.86 + 0.14 * a : 1);
+      ctx.globalAlpha = a; ctx.translate(VW / 2, VH * (VH > VW ? 0.3 : 0.34)); ctx.scale(k, k); ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(7,16,30,.6)'; rr(-220, -66, 440, 124, 24);
+      ctx.strokeStyle = 'rgba(159,232,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-150, -22); ctx.lineTo(150, -22); ctx.stroke();
+      ctx.fillStyle = '#9fe8ff'; ctx.font = '700 15px ' + FB; ctx.fillText('이번 지도', 0, -36);
+      ctx.fillStyle = '#fff'; ctx.font = '800 36px ' + FB; ctx.fillText('「' + MAP.name + '」', 0, 14);
+      ctx.fillStyle = '#ffe17a'; ctx.font = '700 17px ' + FB; ctx.fillText(S.introLine || '', 0, 44);
+    }
+    ctx.restore();
   }
 }
 
@@ -4013,6 +4040,7 @@ function pick(it) {
 
 function update(dt) {
   if (rotOn || (tutOn && tutPause)) return; /* "가로로 돌려 주세요"나 튜토리얼 카드가 떠 있는 동안은 멈춘다 */
+  if (S.introT > 0) { S.introT -= dt; S.clock += dt; S.moving = false; return; } /* 시작 연출 중에는 시간도 움직임도 멈춘다 */
   S.clock += dt; if (!tutOn) S.time += dt; /* 튜토리얼을 하는 동안은 시간이 흐르지 않는다 */
   S.saveT = (S.saveT || 0) + dt; if (S.saveT > 2) { S.saveT = 0; saveRun(); }
   if (S.notes) { S.notes.forEach(n => { n.life -= dt; }); S.notes = S.notes.filter(n => n.life > 0); }
@@ -4627,7 +4655,7 @@ function dashBtn() { return COARSE ? [VW - 70, VH - MINI_H - 104, 48] : [VW - 58
 const ATK_CD = 0.55;
 /* 공격: 앞쪽 가까이에 있는 화난 동물을 막대로 친다. 가까운 화난 동물이 있으면 그쪽으로 돌아선다 */
 function tryAttack() {
-  if (S.state !== 'play' || S.pend || S.atkCd > 0 || !R) return;
+  if (S.state !== 'play' || S.introT > 0 || S.pend || S.atkCd > 0 || !R) return;
   S.atkCd = ATK_CD; S.atkT = 0.25; swish();
   if (SLASH_COL[LOOK.weapon]) puff(S.x + Math.sin(S.ang) * 42, S.y + Math.cos(S.ang) * 42, 1.1, SLASH_COL[LOOK.weapon], 5, 2.6, 0.13, 0.4, 2, 3); /* 전설 무기는 빛가루가 튄다 */
   { const nx = S.x + Math.sin(S.ang) * 12, ny = S.y + Math.cos(S.ang) * 12; if (walkable(nx, ny)) { S.x = nx; S.y = ny; } } /* 앞으로 한 발 */
@@ -5803,7 +5831,7 @@ function mountIs(k) { return gearOf('mount').sp === k; } /* (예전 가만히 �
 function skillKey() { return gearOf('mount').sk || null; }
 function foes(r) { return R.animals.filter(a => a.angry && a.mode !== 'gone' && a.mode !== 'dizzy' && (!a.boss || (S.onIsle && a.mode !== 'hide' && a.mode !== 'sleep')) && (!a.cave || IN_CAVE) && Math.hypot(a.x - S.x, a.y - S.y) - (a.boss ? a.cfg.body * 0.6 : 0) < r); }
 function trySkill() {
-  const k = skillKey(); if (!k || S.state !== 'play' || S.pend || !R) return;
+  const k = skillKey(); if (!k || S.state !== 'play' || S.introT > 0 || S.pend || !R) return;
   if (S.skCd > 0) { pop(S.x, S.y - 10, Math.ceil(S.skCd) + '초 뒤', '#cfe4ff'); return; }
   S.skCd = SKILLS[k][2]; const fx = Math.sin(S.ang), fy = Math.cos(S.ang);
   pop(S.x, S.y - 10, SKILLS[k][0] + ' ' + SKILLS[k][1] + '!', '#ffe14d'); beep(500, 1100, 0.25, 'triangle', 0.08);
@@ -6286,6 +6314,7 @@ function switchMap(id, seed) {
   useMap(id, seed); buildWorld(); buildMini(); init3d(); fit();
   try { makeShots(); renderDex(); } catch (e) { /* 그림을 못 찍으면 예전 것 그대로 */ }
 }
+const INTRO_T = 2.6; /* 탐험 시작 연출 길이(초) — 이 동안은 시간이 흐르지 않는다 */
 function startGame(run, tut) {
   if (R && S.skfx) S.skfx.forEach(f => { R.scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); }); S.skfx = [];
   $('coach').hidden = true;
@@ -6323,12 +6352,14 @@ function startGame(run, tut) {
       else if (B && run.bh === 0) { B.hp = 0; B.dropped = 3; B.mode = 'gone'; B.g.visible = false; S.bossBeat = true; bossLoot(B, B.hx, B.hy); } }
   } else if (!tut) clearRun(); /* 연습은 저장해 둔 탐험을 건드리지 않는다 */
   S.state = 'play';
+  S.introT = tut ? 0 : INTRO_T; S.introLine = run ? '이어서 탐험! 남은 문제 ' + (ZONES.length - doneCount()) + '개' : '탐험 시작! 숨은 문제 열 개를 찾아요';
+  if (S.introT) chime([67, 72, 76, 79]);
   show('play');
   rotCheck();
   if (tut) { S.toast = null; tutThen = tut; R.animals.forEach(a => { if (a.angry) { a.mode = 'gone'; a.t = 1e9; a.g.visible = false; if (a.lane) a.lane.visible = false; } }); tutStart(); }
   setBarMesh();
   enterZone(zoneAt(S.x, S.y), true);
-  if (!tut) { if (run) note('이어서 탐험해요! 남은 문제 ' + (ZONES.length - doneCount()) + '개'); else if (once('startTip')) toast('이번 지도는 「' + MAP.name + '」! 밑동이 빛나는 나무·바위를 찾아요. 기후마다 빛나는 곳 셋 중 하나가 문제, 나머지는 단서예요(문제 모두 ' + ZONES.length + '개)'); else note('🗺️ 이번 지도: 「' + MAP.name + '」'); }
+  if (!tut) { if (run) { /* 남은 문제 수는 시작 연출에서 보여 준다 */ } else if (once('startTip')) toast('이번 지도는 「' + MAP.name + '」! 밑동이 빛나는 나무·바위를 찾아요. 기후마다 빛나는 곳 셋 중 하나가 문제, 나머지는 단서예요(문제 모두 ' + ZONES.length + '개)'); else note('🗺️ 이번 지도: 「' + MAP.name + '」'); }
   saveRun();
 }
 /* 점수: 정답 100 + 한 번에 맞히면 50(돋보기를 쓰면 없음) − 동물·체온으로 다칠 때마다 20 − 베이스캠프로 돌아갈 때마다 50
@@ -6434,6 +6465,7 @@ window.addEventListener('keydown', e => {
   }
   const k = KEYMAP[e.code];
   if (k && S.state === 'play') { e.preventDefault(); keys[k] = true; }
+  if (S.state === 'play' && S.introT > 0.3 && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) { e.preventDefault(); S.introT = 0.3; return; } /* 시작 연출 넘기기 */
   if (e.code === 'Space' && S.state === 'play') { e.preventDefault(); if (!e.repeat) tryAttack(); }
   if (e.code === 'KeyC' && S.state === 'play' && !e.repeat) trySkill(); /* 스페이스바(공격) 옆 C (2026-11-30 선생님: E 는 누가 누르겠니) */
 });
@@ -6443,6 +6475,7 @@ window.addEventListener('blur', stopMoving);
 function ptr(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * VW / r.width, (e.clientY - r.top) * VH / r.height]; }
 stageBox.addEventListener('pointerdown', e => {
   if (S.state !== 'play') return;
+  if (S.introT > 0.3) { e.preventDefault(); S.introT = 0.3; return; } /* 시작 연출은 누르면 넘어간다 */
   e.preventDefault();
   const p = ptr(e), db = dashBtn();
   if (Math.hypot(p[0] - db[0], p[1] - db[1]) < db[2] + (COARSE ? 18 : 8)) { tryAttack(); return; }
@@ -6596,7 +6629,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-134';
+const VERSION = '2026-11-30-135';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
@@ -6667,7 +6700,7 @@ function tutCv(x, y, w, h) { const b = canvas.getBoundingClientRect(), k = b.wid
 function tutCard(title, html, btn, at) {
   tutPause = true; stopMoving(); $('coach').hidden = true; tutRect = at || null;
   const box = $('tut'); box.classList.toggle('plain', !at); box.hidden = false;
-  $('tutStep').textContent = tutAt === 0 ? '튜토리얼' : '튜토리얼 ' + tutAt + ' / ' + TUT_N; $('tutTitle').textContent = title; $('tutBody').innerHTML = html;
+  $('tutStep').textContent = tutAt === 0 ? '튜토리얼' : '튜토리얼 ' + tutAt + ' / ' + TUT_N; $('tutTitle').innerHTML = title; $('tutBody').innerHTML = html;
   $('btnTutPrev').hidden = true; $('btnTutSkip').hidden = false; $('btnTutNext').hidden = false; $('btnTutNext').textContent = btn || '다음';
   tutFit(); $('btnTutNext').focus();
 }
@@ -6721,7 +6754,7 @@ function tutLootPic() {
 }
 function tutGo(n) {
   tutAt = n; tutHold = 0; tutPause = false; tutRect = null; $('tut').hidden = true;
-  if (n === 0) tutCard('「열 개의 기후: 대왕의 섬」에 온 걸 환영해요!', '<p>세계의 <b>기후 열 곳</b>이 한 대륙에 모여 있어요. 기후마다 <b>문제가 하나씩</b> 숨어 있고, 바다 건너 섬에는 이 땅의 <b>대왕</b>이 버티고 있어요.</p>'
+  if (n === 0) tutCard('<span class="nw">「열 개의 기후: 대왕의 섬」에</span> 온 걸 환영해요!', '<p>세계의 <b>기후 열 곳</b>이 한 대륙에 모여 있어요. 기후마다 <b>문제가 하나씩</b> 숨어 있고, 바다 건너 섬에는 이 땅의 <b>대왕</b>이 버티고 있어요.</p>'
     + '<div class="tut-goal"><span><b>✨</b>빛나는 곳에서<br>문제 열 개 풀기</span><i>▶</i><span><b>🏝️</b>바다에<br>모래길이 열림</span><i>▶</i><span><b>👑</b>섬의 대왕<br>물리치기</span></div>'
     + '<p>여기는 <b>연습장</b>이에요. 1분만 직접 해 보며 배워요. 점수나 기록과는 상관없어요.</p>', '해 볼게요!');
   else if (n === 1) { tutMove = 0; tutPx = S.x; tutPy = S.y; tutSay('움직여 보세요', COARSE ? '화면 아무 데나 누른 채, 가고 싶은 쪽으로 끌어요. 손가락을 떼면 멈춰요.' : '방향키 ↑ ↓ ← → (또는 W A S D)를 눌러 걸어 봐요.'); }
@@ -6781,6 +6814,7 @@ function tutEnd(quiet) {
 $('btnTutNext').addEventListener('click', () => { if (!tutOn) return; if (tutAt >= TUT_N) tutEnd(); else tutGo(tutAt + 1); });
 $('btnTutSkip').addEventListener('click', () => tutEnd());
 $('btnCoachSkip').addEventListener('click', () => tutEnd());
+document.querySelectorAll('.how span').forEach(s => { s.innerHTML = s.innerHTML.replace(/([요다]\)?\.)\s+(?=\S)/g, '$1<br>'); }); /* 게임 방법: 한 문장에 한 줄 (2026-11-30 선생님: 잘 읽히니?) */
 $('btnTut').addEventListener('click', () => { autoFull(); launch($('btnTut'), null, 'menu'); }); /* 처음 화면의 튜토리얼 단추: 연습만 하고 처음 화면으로 돌아온다 */
 window.addEventListener('resize', () => setTimeout(tutFit, 60));
 /* 카드가 떠 있을 때의 키보드: 게임은 키를 받지 않는다. Enter·→·스페이스 = 다음, Esc = 건너뛰기, 연습 문제는 1·2·3 */
