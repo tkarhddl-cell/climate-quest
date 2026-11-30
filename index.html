@@ -6675,7 +6675,8 @@ function refreshMenu() {
   finalBtn();
 }
 /* 최종 결전 단추: 기후 카드 열 장을 모두 완성하면 열린다 */
-function finalBtn() { const b = $('btnFinal'); if (!b) return; b.hidden = cardsDone() < ZONES.length; b.textContent = lookHave(64) ? '☀ 최종 결전 · 다시 도전' : '☀ 최종 결전 · 태양신의 시험'; }
+const FIN_OPEN_ALL = true; /* 2026-11-30 선생님: 난이도를 보려고 잠깐 모두에게 최종 결전을 엶 — 선생님이 닫으라고 하면 false 로 */
+function finalBtn() { const b = $('btnFinal'); if (!b) return; b.hidden = !FIN_OPEN_ALL && cardsDone() < ZONES.length; b.textContent = lookHave(64) ? '☀ 최종 결전 · 다시 도전' : '☀ 최종 결전 · 태양신의 시험'; }
 
 /* ---------- 화면 전환 ---------- */
 function show(name) {
@@ -7059,7 +7060,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-161';
+const VERSION = '2026-11-30-162';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
