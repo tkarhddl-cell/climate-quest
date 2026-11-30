@@ -952,7 +952,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>꾸미기</b><span>섬의 대왕을 물리치면 그 대왕 세트(모자·옷·무기·신발·탈것)에서 아직 없는 것이 하나씩 떨어져요(주워요). 대왕 세트의 무기·탈것은 이렇게만 얻고, 모자·옷·신발은 상점에서 코인으로도 살 수 있어요. "내 탐험가"에서 입혀요.</span></li>
       <li><b>아이템은 끝까지</b><span>탐험 중에 주운 아이템은 탐험에 성공해야 내 것이 돼요. 중간에 "새로 시작"을 누르면 주운 것은 사라져요("이어서 하기"에서는 남아 있어요).</span></li>
       <li><b>도감</b><span>한 번에(돋보기 없이) 맞힌 문제가 기후 카드에 모여요. 기후마다 문제를 모두 모으면 카드가 완성돼요(아래 기후 도감).</span></li>
-      <li><b>최종 결전</b><span>기후 카드 열 장을 모두 완성하면 처음 화면에 "☀ 최종 결전"이 열려요. 열 가지 기후를 만든 태양신의 시험을 받아요. 태양신의 빛은 일곱 칸 — 기후 여섯 칸이 꺼질 때마다 그 기후 문제가 나오고, 마지막 태양 칸까지 깎으면 통과예요. 부활은 없지만 하트가 자주 생겨요. 통과하면 엔딩과 「열 기후의 수호자」 증표, 태양의 왕관, 상점 전용 아이템 하나를 받아요.</span></li>
+      <li><b>최종 결전</b><span>기후 카드 열 장을 모두 완성하면 처음 화면에 "☀ 최종 결전"이 열려요. 열 가지 기후를 만든 태양신의 시험을 받아요. 태양신의 빛은 일곱 칸 — 기후 여섯 칸이 꺼질 때마다 그 기후 문제가 나오고, 마지막 태양 칸까지 깎으면 통과예요. 부활은 없지만 하트가 자주 생겨요. 통과하면 엔딩과 「열 기후의 수호자」 증표, 그리고 태양신 세트(광륜·망토·홀·신발·불새) 가운데 아직 없는 것 하나와 코인 1000을 받아요.</span></li>
       <li><b>작은 지도</b><span>오른쪽 아래에 있어요. 땅의 색이 기후 구역이고, 내 자리(주황), 푼 문제(초록), 대왕의 섬(★)만 보여요. 아직 찾지 못한 문제, 물가·모닥불, 동물은 표시되지 않아요.</span></li>
       <li><b>보물상자</b><span>문제를 한 번에 맞히면 보물상자가 나와요. 열면 금화가 나오고, 하트가 모자라면 하트도 나와요. 돋보기는 3개까지만 들 수 있어요.</span></li>
       <li><b>아이템 능력</b><span>입은 아이템마다 힘이 있어요. 무기는 공격력(무기마다 달라요, 그 기후 대왕에게는 더 세게), 모자는 그 기후의 날씨 사건 막기(사막 터번 = 모래폭풍), 옷은 다칠 때 막아 주는 방어, 신발은 그 기후 땅에서 빨리 걷기, 탈것은 누르면 쓰는 스킬(공격 단추 왼쪽, 키보드 C: 포효·질주·물줄기·순간이동 등)이에요. 지도와 대왕에 맞춰 골라 입어 봐요.</span></li>
@@ -1915,7 +1915,8 @@ const LOOKS = [
   ['hat', '안데스 털모자', 'h'], ['weapon', '깃털 창', 'h'], ['shoes', '깃털 신발', 'h'], ['mount', '아기 콘도르', 'h'],
   ['mount', '아기 하마', 'hp', 'legend'], /* 53번: 하마 대장이 가끔만 준다 */
   ['outfit', '번개 갑옷', 'sh1', 'shop'], ['outfit', '오로라 망토', 'sh2', 'shop'], ['shoes', '오로라 운동화', 'sh3', 'shop'], ['shoes', '번개 장화', 'sh4', 'shop'], /* 54~57번: 상점에서 코인으로만 */
-  ['hat', '번개 투구', 'sh5', 'shop'], ['hat', '오로라 왕관', 'sh6', 'shop'], ['weapon', '번개 창', 'sh5', 'shop'], ['weapon', '오로라 지팡이', 'sh6', 'shop'], ['mount', '아기 천둥 구름', 'sh5', 'shop'], ['mount', '아기 오로라 고래', 'sh6', 'shop'], ['hat', '태양의 왕관', 'sun', 'legend'] /* 64번: 최종 결전(태양신의 시험)을 넘으면 ·  58~63번 (2026-11-30 선생님: 상점 전용은 멋져야 사고 싶다, 무기·탈것도 팔아 세트를 다 살 수 있게 — 기후 게임이니 천둥 번개·오로라) */
+  ['hat', '번개 투구', 'sh5', 'shop'], ['hat', '오로라 왕관', 'sh6', 'shop'], ['weapon', '번개 창', 'sh5', 'shop'], ['weapon', '오로라 지팡이', 'sh6', 'shop'], ['mount', '아기 천둥 구름', 'sh5', 'shop'], ['mount', '아기 오로라 고래', 'sh6', 'shop'], ['hat', '태양의 광륜', 'sun'], /* 64~68 ☀ 태양신 세트: 태양신의 시험을 통과할 때마다 하나 (2026-11-30 선생님: 태양신 모습을 따라, 머리는 왕관 말고 작은 머리띠에 광륜) */
+  ['outfit', '햇살 망토', 'sun'], ['weapon', '태양의 홀', 'sun'], ['shoes', '햇빛 신발', 'sun'], ['mount', '아기 불새', 'sun'] /* 64번: 최종 결전(태양신의 시험)을 넘으면 ·  58~63번 (2026-11-30 선생님: 상점 전용은 멋져야 사고 싶다, 무기·탈것도 팔아 세트를 다 살 수 있게 — 기후 게임이니 천둥 번개·오로라) */
 ].map(a => ({ slot: a[0], name: a[1], from: a[2], legend: a[3] === 'legend', legacy: a[3] === 'legacy', shop: a[3] === 'shop', icon: a[3] === 'legend' ? '✨' : SLOT_ICON[a[0]] }));
 /* 옷 색 [겉옷, 목도리, 바지, 배낭]과 신발 색 — 그 기후의 대왕을 닮았다 */
 const FIT0 = ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], SHOE0 = '#8a5530';
@@ -1927,10 +1928,11 @@ const THEME = {
   e: { fit: ['#bfe6fa', '#3fb8ff', '#5a8aa8', '#8fd0ee'], shoe: '#8fd0ee' }, h: { fit: ['#22222a', '#f2f2f2', '#3a3a44', '#d88a7a'], shoe: '#e0c070' },
   sh1: { fit: ['#f7f4ec', '#f2c14e', '#e6dfcf', '#d9b45a'], shoe: '#f7f4ec' }, sh2: { fit: ['#16203f', '#4dffb0', '#0f1830', '#3fe0d0'], shoe: '#4dffb0' }, /* 상점 전용: sh1·4·5 천둥 번개, sh2·3·6 오로라 */
   sh3: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#eafff6' }, sh4: { fit: ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], shoe: '#f7f4ec' },
+  sun: { fit: ['#fff3e0', '#d8392b', '#f2e6cf', '#f5b82e'], shoe: '#f5b82e' }, /* 태양신: 크림 옷·붉은 망토·금 */
   sh5: { fit: ['#f7f4ec', '#f2c14e', '#e6dfcf', '#d9b45a'], shoe: '#f7f4ec' }, sh6: { fit: ['#16203f', '#4dffb0', '#0f1830', '#3fe0d0'], shoe: '#4dffb0' }
 };
 /* 탈것: 그 기후 대왕의 아기 모습 [크기, 앉는 높이] — 모습만 바뀌고 빠르기는 그대로 */
-const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32], sh5: [0.6, 2.1, 0], sh6: [0.6, 2.28, 0.15] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
+const MOUNT = { af: [0.46, 1.4, 0], aw: [0.5, 1.36, 0], bw: [0.55, 0.66, 0], bs: [0.46, 1.4, 0], cs: [0.42, 1.05, 0.71], cb: [0.3, 1.83, 0], cm: [0.5, 0.92, 0], d: [0.4, 1.6, 0], e: [0.46, 1.33, 0], h: [0.42, 1.49, 0], hp: [0.86, 1.2, -0.32], sh5: [0.6, 2.1, 0], sh6: [0.6, 2.28, 0.15], sun: [0.72, 2.42, 0.1] }; /* [크기, 앉는 높이, 앞으로 당겨 앉는 거리] — 캐릭터가 올라탈 만한 크기로 */
 /* 등에 얹는 안장 담요 [높이, 너비, 길이] (탈것 모형의 눈금) */
 const SADDLE = { af: [3.6, 2.3, 1.5], e: [3.5, 2.3, 1.4], aw: [3.34, 1.95, 1.5], bs: [3.7, 1.5, 1.4], d: [4.76, 1.8, 1.5], bw: [1.8, 1.7, 1.0] };
 const LEGEND = { lc: 10, lv: 12, hp: 53 }, LEGEND_RATE = 0.3; /* 동굴 전설 무기가 나올 확률 */
@@ -1948,12 +1950,12 @@ function lookGain(i) { const isNew = dexAdd('it:' + i); if (isNew && LOOK[LOOKS[
 function lookSave() { try { localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK)); } catch (e) { /* 무시 */ } bestTouch(); }
 /* 세트 오오라 색 [바깥, 안쪽(위로 갈수록)] — 대왕마다 그 대왕을 닮은 색, 상점 전용은 천둥 번개(금빛 번쩍)·오로라(초록→보라) */
 const AURA_COL = { af: ['#22e86a', '#d4ffb8'], aw: ['#ff5a1f', '#ffd35a'], bw: ['#ffae1a', '#fff1b8'], bs: ['#e8f4ff', '#9fe3ff'], cs: ['#a6e22e', '#f4ffc0'], cb: ['#b9b0e8', '#ffffff'],
-  cm: ['#2f7bff', '#bfe2ff'], d: ['#14c99a', '#d0fff0'], e: ['#55ccff', '#eefbff'], h: ['#9a3dff', '#efd8ff'], thunder: ['#ffd21a', '#ffffff'], aurora: ['#4326a8', '#ff9cf0'] }; /* 오로라: 짙은 남보라 바탕 + 형광 여러 색 선 (2026-11-30 선생님: 민트 한 색 말고 진짜 오로라처럼) */
+  cm: ['#2f7bff', '#bfe2ff'], d: ['#14c99a', '#d0fff0'], e: ['#55ccff', '#eefbff'], h: ['#9a3dff', '#efd8ff'], sun: ['#ff9a1a', '#fff3b0'], thunder: ['#ffd21a', '#ffffff'], aurora: ['#4326a8', '#ff9cf0'] }; /* 오로라: 짙은 남보라 바탕 + 형광 여러 색 선 (2026-11-30 선생님: 민트 한 색 말고 진짜 오로라처럼) */
 /* 지금 입은 다섯 가지가 한 세트인가: 대왕 키, 'thunder'·'aurora', 아니면 null */
 function auraKey() {
   const ls = SLOTS.map(k => LOOK[k] >= 0 ? LOOKS[LOOK[k]] : null); if (ls.some(l => !l)) return null;
   if (ls.every(l => l.shop)) { const ix = shopSetIx(ls[0]); return ls.every(l => shopSetIx(l) === ix) ? (ix ? 'aurora' : 'thunder') : null; }
-  const z = ls[0].from; return BOSS[z] && ls.every(l => l.from === z && !l.legend && !l.legacy && !l.shop) ? z : null;
+  const z = ls[0].from; return (BOSS[z] || z === 'sun') && ls.every(l => l.from === z && !l.legend && !l.legacy && !l.shop) ? z : null;
 }
 let auraLast; /* 처음 불러올 때는 터지지 않게 */
 function auraSet() {
@@ -3192,12 +3194,26 @@ function init3d() {
         let q = G3(56, lg); mk(q, tor, em('#4dffb0', 1.2), 0, -0.25, 0.02, 0.15, 0.15, 0.8, Math.PI / 2); mk(q, box, em('#b77cff', 1.3), out * 0.15, -0.38, 0.05, 0.02, 0.05, 0.3);
         mkA(q, cone, addM('#4dffb0', 0.55), out * 0.12, -0.33, -0.26, 0.05, 0.38, 0.05, -Math.PI / 2); mk(q, oct, em('#ffffff', 1.2), out * 0.16, -0.3, 0.14, 0.03, 0.05, 0.05);
         q = G3(57, lg); mk(q, tor, Y, 0, -0.25, 0.02, 0.15, 0.15, 0.9, Math.PI / 2); bolt(q, out * 0.16, -0.36, 0.02, 0.33, Y, 0, out * Math.PI / 2); mk(q, box, GOLD2, 0, -0.47, 0.08, 0.16, 0.05, 0.3); [0, 1].forEach(k => mk(q, tor, GOLD2, 0, -0.08 - k * 0.09, 0.0, 0.135, 0.135, 0.35, Math.PI / 2)); });
-      /* 64 태양의 왕관: 금빛 테에 햇살 열두 갈래가 숨 쉬듯 늘었다 줄고, 앞에 해 보석 (최종 결전 보상) */
-      h = HT(64, 0.3); flatRing(h, GOLD2, 0.06, 0.62, 0.6); flatRing(h, em('#ffb000', 1.3), 0.0, 0.63, 0.16);
-      { const SR = em('#ffd34d', 1.6), SR2 = em('#ff9a1a', 1.4), rs = [];
-        for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, L = k % 2 ? 0.42 : 0.72, o = mk(h, cone4, k % 2 ? SR2 : SR, Math.cos(a) * 0.6, 0.12 + L / 2, Math.sin(a) * 0.6, 0.08, L, 0.05, Math.sin(a) * 0.22, -a, -Math.cos(a) * 0.22); o.userData.b = L; rs.push(o); }
-        lookFx.push(tt => rs.forEach((o, k) => { const s = 1 + 0.18 * Math.sin(tt * 4 + k * 0.52); o.scale.y = o.userData.b * s; o.position.y = 0.12 + o.userData.b * s / 2; })); }
-      mk(h, sph, em('#fff3b0', 2.0), 0, 0.14, 0.64, 0.13, 0.13, 0.07);
+      /* ---- ☀ 태양신 세트 (2026-11-30): 태양신처럼 크림 옷·붉은 망토·금 장식, 머리 뒤 광륜 ---- */
+      const SG = em('#f5b82e', 0.35), SY = em('#ffd84a', 1.6), SO = em('#ff9a1a', 1.4), SRED = new T.MeshStandardMaterial({ color: '#d8392b', roughness: 0.55, side: T.DoubleSide, flatShading: true });
+      const sunDisc = (par, x, y, z, s) => { const p = new T.Group(); p.position.set(x, y, z); p.scale.setScalar(s); par.add(p); mk(p, sph, SY, 0, 0, 0.02, 0.13, 0.13, 0.07); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; mk(p, cone4, SG, Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0, 0.06, k % 2 ? 0.16 : 0.26, 0.03, 0, 0, a - Math.PI / 2); } return p; }; /* 태양신 가슴의 해 문양 */
+      /* 64 태양의 광륜: 이마의 얇은 금 머리띠 + 머리 뒤에 떠서 천천히 도는 햇살 광륜 */
+      h = HT(64, 0.12); flatRing(h, SG, 0.02, 0.6, 0.28); mk(h, sph, SY, 0, 0.05, 0.6, 0.075, 0.075, 0.04);
+      { const hl = new T.Group(); hl.position.set(0, 0.42, -0.62); h.add(hl); mkA(hl, tor, SY, 0, 0, 0, 0.5, 0.5, 0.5); mkA(hl, tor, addM('#fff3b0', 0.55), 0, 0, 0, 0.56, 0.56, 0.9);
+        const rs = []; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, L = k % 2 ? 0.2 : 0.34, o = mkA(hl, cone4, k % 2 ? SO : SY, Math.cos(a) * (0.58 + L / 2), Math.sin(a) * (0.58 + L / 2), 0, 0.05, L, 0.02, 0, 0, a - Math.PI / 2); o.userData.b = L; rs.push(o); }
+        lookFx.push(tt => { hl.rotation.z = tt * 0.35; rs.forEach((o, k) => { o.scale.y = o.userData.b * (1 + 0.2 * Math.sin(tt * 3 + k)); }); }); }
+      /* 65 햇살 망토: 크림 옷에 가슴의 해, 금 어깨 장식, 등에 금 테 두른 붉은 망토 */
+      g = G3(65, inner); sunDisc(g, 0, 0.82, 0.38, 0.85);
+      [-1, 1].forEach(sd => { mk(g, cone4, SG, sd * 0.42, 1.06, 0, 0.17, 0.22, 0.17, 0, Math.PI / 4, -sd * 0.9); mk(g, tor, SG, sd * 0.44, 0.94, 0, 0.19, 0.19, 0.5, Math.PI / 2); });
+      mk(g, new T.CylinderGeometry(0.36, 0.78, 1.0, 16, 1, true, Math.PI * 0.7, Math.PI * 0.6), SRED, 0, 0.58, 0, 1, 1, 0.95); mk(g, tor, SG, 0, 0.08, -0.06, 0.62, 0.55, 0.35, Math.PI / 2);
+      mk(g, box, SG, 0, 0.62, 0.38, 0.09, 0.5, 0.03, -0.1); mk(g, tor, SG, 0, 1.03, 0, 0.32, 0.32, 1.1, Math.PI / 2);
+      /* 66 태양의 홀: 금 자루 끝에 빛나는 해, 둘레를 도는 햇살 */
+      w = WP(66, 1.2); pole(w, SG, -0.3, 1.0, 0.045); flatRing(w, SY, 0.98, 0.08, 1.2); flatRing(w, SG, 0.5, 0.06, 1); mk(w, sph, SG, 0, -0.32, 0, 0.08);
+      mk(w, sph, SY, 0, 1.26, 0, 0.17); mkA(w, sph, addM('#fff3b0', 0.45), 0, 1.26, 0, 0.3);
+      { const rg = new T.Group(); rg.position.set(0, 1.26, 0); w.add(rg); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; mk(rg, cone4, k % 2 ? SO : SY, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0, 0.05, k % 2 ? 0.16 : 0.26, 0.03, 0, 0, a - Math.PI / 2); } lookFx.push(tt => { rg.rotation.z = tt * 1.2; }); }
+      /* 67 햇빛 신발: 금 테와 발목의 작은 불꽃 날개 */
+      [legL, legR].forEach((lg, li) => { const out = li === 0 ? 1 : -1, q = G3(67, lg); mk(q, tor, SY, 0, -0.25, 0.02, 0.15, 0.15, 0.9, Math.PI / 2); mk(q, box, SG, 0, -0.47, 0.08, 0.16, 0.05, 0.3);
+        [0, 1].forEach(k => mk(q, cone, k ? SO : SY, out * 0.15, -0.24 + k * 0.02, -0.05 - k * 0.07, 0.04, 0.22 - k * 0.05, 0.04, -1.2, 0, -out * 0.6)); sunDisc(q, out * 0.155, -0.33, 0.06, 0.28).rotation.y = out * Math.PI / 2; });
     }
     /* ---- 신발 장식: 두 다리에 (색은 applyLook 이 바꾼다) ---- */
     [15, 19, 23, 27, 31, 35, 39, 43, 47, 51].forEach(i => { const z = LOOKS[i].from, acc = THEME[z].fit[1];
@@ -3596,6 +3612,23 @@ function init3d() {
       part(H, 'sph', glow('#e6ff6a'), -0.42, 0.1, 1.3, 0.17); part(H, 'sph', glow('#e6ff6a'), 0.42, 0.1, 1.3, 0.17); part(H, 'box', BR, 0, -0.45, 1.25, 0.6, 0.12, 0.2);
       const tail = pivot(I, 0, 3.1, -2.0); part(tail, 'ico', LF, 0, 0.2, -0.5, 0.45, 0.2, 0.8); part(tail, 'ico', MO, 0, 0.45, -1.1, 0.3, 0.15, 0.55);
       return { g, legs, anim(a, t) { H.rotation.x = a.mv ? Math.sin(t * 5) * 0.06 : 0; tail.rotation.y = Math.sin(t * 2.5) * 0.3; } };
+    },
+    sun() { /* 아기 불새 (태양신 세트): 붉은 몸에 금 부리, 날갯짓하는 불꽃 날개와 긴 불꽃 꼬리 — 등에 탄다 */
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.3, 0);
+      const em2 = (hex, k) => new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: k, roughness: 0.45, flatShading: true });
+      const addM = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      const RD = em2('#e8432a', 0.25), OR = em2('#ff8a1a', 0.9), YL = em2('#ffd84a', 1.3), GD = new T.MeshStandardMaterial({ color: '#f5b82e', metalness: 0.35, roughness: 0.3, emissive: '#ff9a00', emissiveIntensity: 0.3 });
+      part(B, 'sph', RD, 0, 0, 0, 1.25, 1.0, 1.7); part(B, 'sph', OR, 0, -0.3, 0.5, 0.95, 0.65, 1.15); /* 몸통과 주황 배 */
+      const H = pivot(B, 0, 0.75, 1.55); part(H, 'sph', RD, 0, 0.2, 0.2, 0.62, 0.62, 0.62); part(H, 'cone', GD, 0, 0.12, 0.95, 0.18, 0.5, 0.18, Math.PI / 2);
+      [-1, 1].forEach(s => { part(H, 'sph', glow('#fff3a0'), s * 0.3, 0.35, 0.68, 0.11); part(H, 'sph', '#2a1408', s * 0.31, 0.35, 0.76, 0.055); });
+      [[0, 0.75, 0.05, 0.45], [-0.18, 0.66, -0.05, 0.35], [0.18, 0.66, -0.05, 0.35]].forEach((p, k) => part(H, 'cone', k ? OR : YL, p[0], p[1], p[2], 0.11, p[3], 0.11, -0.4, 0, -p[0] * 1.5)); /* 머리 깃 불꽃 */
+      const wings = [-1, 1].map(s => { const p = pivot(B, s * 1.05, 0.35, 0.1); [[0.7, 0, 1.5, YL], [1.25, -0.05, 1.1, OR], [1.7, -0.1, 0.75, RD]].forEach(q => part(p, 'box', q[3], s * q[0], q[1], 0, 1.1, 0.12, q[2], 0, 0, -s * 0.1)); part(p, 'cone', addM('#ffb347', 0.55), s * 2.2, 0, 0, 0.3, 1.0, 0.3, 0, 0, -s * Math.PI / 2).castShadow = false; return p; });
+      const TL = pivot(B, 0, 0.15, -1.5), tf = [[0, YL, 2.2], [0.35, OR, 1.8], [-0.35, OR, 1.8], [0.62, RD, 1.4], [-0.62, RD, 1.4]].map((q, k) => { const o = part(TL, 'cone', q[1], q[0], 0, -q[2] / 2, 0.22, q[2], 0.1, -Math.PI / 2 - 0.25, q[0] * 0.6, 0); o.userData.k = k; return o; });
+      const glowT = part(TL, 'cone', addM('#ffd84a', 0.4), 0, 0.05, -1.4, 0.7, 2.6, 0.4, -Math.PI / 2 - 0.25, 0, 0); glowT.castShadow = false;
+      [-1, 1].forEach(s => { const l = pivot(I, s * 0.45, 1.35, 0.3); part(l, 'cyl', GD, 0, -0.55, 0, 0.09, 1.1, 0.09); part(l, 'box', GD, 0, -1.12, 0.2, 0.3, 0.08, 0.45); });
+      const aura = part(B, 'sph', addM('#ff9a3c', 0.16), 0, 0, 0, 1.9, 1.5, 2.3); aura.castShadow = false;
+      return { g, legs: [], anim(a, t) { B.position.y = 2.3 + Math.sin(t * 3) * 0.08; const fl = Math.sin(t * (a.mv ? 9 : 4)) * (a.mv ? 0.55 : 0.3); wings[0].rotation.z = -fl; wings[1].rotation.z = fl;
+        TL.rotation.x = Math.sin(t * 2.4) * 0.15; tf.forEach(o => { o.scale.y = 1 + 0.15 * Math.sin(t * 8 + o.userData.k); }); aura.scale.setScalar(1 + 0.05 * Math.sin(t * 6)); } };
     },
     sh5() { /* 아기 천둥 구름 (상점 전용): 먹구름 몸에 동그란 눈, 아래로 번개가 번쩍 */
       const GOLD3 = new T.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.35, metalness: 0.5 }), g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 2.4, 0), yM = new T.MeshStandardMaterial({ color: '#ffe14d', emissive: '#ffe14d', emissiveIntensity: 1.6 });
@@ -4525,6 +4558,7 @@ function update(dt) {
     { const E = wxOn(); if (E) rate = E.heat ? E.heat : rate * (E.temp || 1); } /* 몰아치는 날씨 */
     if (near || rate === 0) { const k = (near ? 20 : 8) * dt; S.temp += clamp(50 - S.temp, -k, k); }
     else S.temp += rate * dt * (mountIs('turtle') ? 0.7 : 1); /* 아기 올리브 거북: 체온이 천천히 */
+    if (gearOf('hat').sunT) S.temp = clamp(S.temp, 34, 66); /* 태양의 광륜: 체온이 위험해지지 않음 */
     if (near && Math.abs(S.temp - 50) > 1) { S.fxT = (S.fxT || 0) + dt; if (S.fxT > 0.1) { S.fxT = 0; puff(S.x, S.y, 1.2, near[0] === 'fire' ? '#ffb347' : '#8fdcff', 1, 0.9, 0.14, 0.6, 2, 0); } }
     if (S.temp > 78 && !S.warnH) { S.warnH = true; pop(S.x, S.y - 10, '🥵 물가로!', '#ff9a8a'); if (once('hotWarn')) toast('체온이 너무 올라요! 물가에서 식혀요'); }
     if (S.temp < 65) S.warnH = false;
@@ -5104,10 +5138,9 @@ function certOpen() {
 function certBtn() { const b = $('btnCert'); if (b) b.hidden = !certGet(); }
 function finalWin(good) {
   S.state = 'ending'; stopMoving(); musicStop(); fanfare();
-  const first = lookGain(64); /* 태양의 왕관 */
-  const sp = S.finLoot ? S.finLoot.sp : -1; S.finLoot = null; /* 바닥에서 주운 상점 전용 하나 (없으면 코인) */
-  if (sp >= 0) lookGain(sp); else coinGain(1000);
-  const prize = '보상 👑 태양의 왕관' + (first ? ' (새로 받음!)' : '') + ' · ' + (sp >= 0 ? LOOKS[sp].icon + ' ' + LOOKS[sp].name + ' (상점 전용!)' : '🪙 코인 1000');
+  const sp = S.finLoot ? S.finLoot.sp : -1; S.finLoot = null; /* 바닥에서 주운 태양신 세트 하나 */
+  const first = sp >= 0 && lookGain(sp); coinGain(1000); /* 코인 1000 은 늘 */
+  const prize = '보상 ' + (sp >= 0 ? '☀ ' + LOOKS[sp].name + (first ? ' (새로 받음!)' : '') + ' · ' : '☀ 태양신 세트 완성! · ') + '🪙 코인 1000';
   const had = certGet(); /* 이미 인증서가 있으면 이번에는 인증서 대신 보상만 */
   END = { n: 0, good: good, first: first, shop: sp, date: new Date(), again: !!had, prize: prize };
   if (!had) { const nm = who ? (who.school ? who.school + ' ' : '') + who.name : '탐험가'; try { localStorage.setItem(CERT_KEY, JSON.stringify({ t: END.date.getTime(), name: nm, prize: prize })); } catch (e) { /* 무시 */ } certBtn(); }
@@ -5225,17 +5258,17 @@ function bossDown(a) {
     a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = []; S.bossBeat = true;
     ['#ffffff', '#fff3b0', '#ffd34d', '#ff9a3c'].forEach(cc => puff(a.x, a.y, 3, cc, 22, 7, 0.8, 1.6, 4, -0.5));
     pop(a.x, a.y, '☀ 시험 통과!', '#ffe14d'); fanfare(); R.shake = 0.6; musicStop();
-    /* 마지막 태양 칸까지 깎으면: 태양의 왕관과 상점 전용 하나를 떨어뜨린다 → 다 주우면 엔딩 (2026-11-30 선생님: 다른 대왕처럼 줍기) */
-    const left = LOOKS.map((L, i) => i).filter(i => LOOKS[i].shop && !lookHave(i)), sp = left.length ? left[Math.floor(Math.random() * left.length)] : -1;
+    /* 마지막 태양 칸까지 깎으면: 태양신 세트 하나를 떨어뜨린다 → 주우면 엔딩 (2026-11-30 선생님: 다른 대왕처럼 줍기) */
+    const sp = lookDrop('sun'); /* 태양신 세트에서 아직 없는 것 하나 (2026-11-30 선생님: 태양신은 태양신 아이템만, 상점 세트는 상점에서만) */
     S.finLoot = { sp: sp, good: a.qGood || 0 };
-    setTimeout(() => { if (!FIN || S.state !== 'play') return; [[64, -45], [sp, 45]].filter(q => q[0] >= 0).forEach(q => { dropLoot(a.x + q[1], a.y + 30, q[0], true); S.drops[S.drops.length - 1].fin = true; }); toast('☀ 태양신의 선물이 떨어졌어요! 모두 주우면 시험 끝'); }, 900);
+    setTimeout(() => { if (!FIN || S.state !== 'play') return; if (sp < 0) { finalWin(a.qGood || 0); return; } dropLoot(a.x, a.y + 30, sp, true); S.drops[S.drops.length - 1].fin = true; toast('☀ 태양신의 선물이 떨어졌어요! 주우면 시험 끝'); }, 900);
     return;
   }
   a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = [];
   ['#ffffff', '#d8dde3', '#ffe14d', '#ff9a3c'].forEach(cc => puff(a.x, a.y, 2, cc, 18, 6, 0.7, 1.3, 3.5, -0.5));
   pop(a.x, a.y, a.cfg.name + ' 퇴치!', '#8ff0ae'); fanfare(); R.shake = 0.5;
   S.bossBeat = true; musicStart(S.zone);
-  coinDrop(a.x, a.y, 80);
+  coinDrop(a.x, a.y, [0, 200, 300, 400][GRADE[a.kind] || 1]); /* 대왕 코인: ★ 200 · ★★ 300 · ★★★ 400 (2026-11-30 선생님: 상점 세트를 살 수 있게 넉넉히) */
   bossLoot(a, a.x, a.y);
 }
 /* 열 문제를 다 풀면: 바닷속에서 모래사장이 솟아올라 섬과 육지를 잇는다 */
@@ -6468,7 +6501,7 @@ const SHOP_ONLY = { /* ⚡ 천둥 번개 세트 (모두 8000) */ '번개 투구'
 function shopSetIx(l) { return /^sh[145]$/.test(l.from) ? 0 : 1; }
 function shopSetName(l) { return shopSetIx(l) ? '🌌 오로라 세트' : '⚡ 천둥 번개 세트'; }
 function shopPrice(i) {
-  const l = LOOKS[i]; if (!l || l.legend || l.legacy) return 0;
+  const l = LOOKS[i]; if (!l || l.legend || l.legacy || l.from === 'sun') return 0; /* 태양신 세트는 팔지 않는다 */
   if (l.shop) return SHOP_ONLY[l.name] || 0;
   if (l.slot === 'hat' || l.slot === 'shoes') return SHOP_P[l.slot];
   if (l.slot === 'outfit') { const d = (GEAR[l.name] || {}).def || 0.05; return Math.round(d * 5000 / 50) * 50; } /* 방어 5% 250 ~ 15% 750 */
@@ -6517,8 +6550,9 @@ const GEAR = {
   '안개 신발': { run: 'cb' }, '빗물 장화': { run: 'cm' }, '눈 장화': { run: 'd' }, '얼음 신발': { run: 'e' }, '깃털 신발': { run: 'h' },
   '아기 덩굴 골렘': { sk: 'golem' }, '아기 들불 사자': { sk: 'lion' }, '아기 모래 전갈': { sk: 'scorp' }, '아기 바람 말': { sk: 'horse' }, '아기 올리브 거북': { sk: 'turtle' },
   '아기 안개 유령': { sk: 'ghost' }, '아기 장마 이무기': { sk: 'imugi' }, '아기 가문비 엘크': { sk: 'elk' }, '아기 빙하 거인': { sk: 'giant' }, '아기 콘도르': { sk: 'condor' }, '아기 하마': { sk: 'hippo' },
-  /* 상점 전용 */ '번개 투구': { wx: 'all' }, '오로라 왕관': { wx: 'all', cave: 1 }, '태양의 왕관': { wx: 'all', cave: 1 }, '번개 갑옷': { def: 0.16 }, '오로라 망토': { def: 0.2 }, '번개 장화': { allrun: 1.1 }, '오로라 운동화': { allrun: 1.14 },
-  '번개 창': { atk: 1.45 }, '오로라 지팡이': { atk: 1.55 }, '아기 천둥 구름': { sk: 'storm' }, '아기 오로라 고래': { sk: 'aurora' }
+  /* 상점 전용 */ '번개 투구': { wx: 'all' }, '오로라 왕관': { wx: 'all', cave: 1 }, '번개 갑옷': { def: 0.16 }, '오로라 망토': { def: 0.2 }, '번개 장화': { allrun: 1.1 }, '오로라 운동화': { allrun: 1.14 },
+  '번개 창': { atk: 1.45 }, '오로라 지팡이': { atk: 1.55 }, '아기 천둥 구름': { sk: 'storm' }, '아기 오로라 고래': { sk: 'aurora' },
+  /* ☀ 태양신 세트: 모두 가장 좋은 능력 */ '태양의 광륜': { wx: 'all', cave: 1, sunT: 1 }, '햇살 망토': { def: 0.22 }, '태양의 홀': { atk: 1.65 }, '햇빛 신발': { allrun: 1.18 }, '아기 불새': { sk: 'phoenix' }
 };
 /* 탈것 스킬: 누르면 쓰고(스킬 단추·C 키), 다시 차오를 때까지 기다린다 (2026-11-30 선생님: 가만히 붙는 능력은 갖고 싶지 않음 → 쓰는 스킬로) */
 const SKILLS = { /* [그림, 이름, 다시 쓰기까지 초, 설명] — 2026-11-30 선생님: 쿨이 살짝 길다 → 하늘 눈만 빼고 20% 줄임 */
@@ -6526,7 +6560,7 @@ const SKILLS = { /* [그림, 이름, 다시 쓰기까지 초, 설명] — 2026-1
   elk: ['💥', '돌진', 16, '앞으로 달려 나가며 부딪힌 적에게 큰 피해'], imugi: ['🌊', '물줄기', 16, '앞쪽을 길게 공격해요'], giant: ['❄️', '얼음 땅', 26, '둘레의 적이 4초 동안 느려져요'],
   golem: ['🌿', '덩굴 묶기', 21, '가까운 적 하나를 4초 묶어요'], ghost: ['🌫️', '안개 숨기', 28, '5초 동안 안개 속으로 사라져요: 맹수·대왕이 나를 놓치고 공격도 안 맞아요'], scorp: ['🌀', '땅속 이동', 12, '보는 방향으로 순간이동해요'],
   condor: ['👁️', '하늘 눈', 45, '10초 동안 숨은 빛나는 곳이 작은 지도에 보여요'], hippo: ['💢', '몸통 박치기', 18, '둘레의 적을 크게 밀쳐 내요'],
-  storm: ['⚡', '벼락', 19, '둘레의 적 모두에게 벼락이 떨어져요'], aurora: ['🌌', '오로라 장막', 27, '5초 동안 다치지 않고 빨리 달려요']
+  storm: ['⚡', '벼락', 19, '둘레의 적 모두에게 벼락이 떨어져요'], phoenix: ['🔥', '불 뿜기', 16, '앞쪽으로 불길을 넓고 길게 뿜어 크게 공격해요'], aurora: ['🌌', '오로라 장막', 27, '5초 동안 다치지 않고 빨리 달려요']
 };
 function gearOf(slot) { const i = LOOK[slot]; return i >= 0 && lookHave(i) ? GEAR[LOOKS[i].name] || {} : {}; }
 function gearAtk(a) { let m = gearOf('weapon').atk || 1; if (a.boss && LOOK.weapon >= 0 && LOOKS[LOOK.weapon].from === a.kind) m *= 1.15; return m; }
@@ -6550,6 +6584,9 @@ function trySkill() {
   else if (k === 'condor') { S.eyeT = 10; if (once('condor')) note('🦅 하늘 눈: 10초 동안 작은 지도에 숨은 빛나는 곳이 보여요'); }
   else if (k === 'hippo') { foes(210).forEach(a => { const dx = a.x - S.x, dy = a.y - S.y, d = Math.hypot(dx, dy) || 1; if (!a.boss) { const nx = a.x + dx / d * 150, ny = a.y + dy / d * 150; if (walkable(nx, ny)) { a.x = nx; a.y = ny; } a.stun = 1; } hitAnimal(a, dx / d, dy / d); }); R.shake = 0.4; puff(S.x, S.y, 0.4, '#9cc7f7', 20, 5, 0.3, 0.6, 1.5, 2); skFx('ring', { x: S.x, y: S.y, r: 210, col: '#9cc7f7', life: 0.5 }); }
   else if (k === 'storm') { const fs3 = foes(260); fs3.forEach(a => { const dx = a.x - S.x, dy = a.y - S.y, d = Math.hypot(dx, dy) || 1; hitAnimal(a, dx / d, dy / d); if (!a.boss) a.stun = Math.max(a.stun || 0, 1.5); pop(a.x, a.y, '찌릿!', '#ffe14d'); puff(a.x, a.y, 2, '#ffe14d', 16, 4, 0.25, 0.5, 2, 3); skFx('ring', { x: a.x, y: a.y, r: 80, col: '#ffe14d', life: 0.4 }); }); skFx('ring', { x: S.x, y: S.y, r: 260, col: '#ffe14d', life: 0.5 }); R.shake = 0.35; }
+  else if (k === 'phoenix') { const L = 360; foes(L + 70).forEach(a => { const rx = a.x - S.x, ry = a.y - S.y, al = rx * fx + ry * fy, sd = Math.abs(rx * fy - ry * fx); if (al > -20 && al < L && sd < 50 + al * 0.25 + (a.boss ? a.cfg.body * 0.5 : 0)) { hitAnimal(a, fx, fy); if (a.hp > 0) hitAnimal(a, fx, fy); if (!a.boss) a.stun = Math.max(a.stun || 0, 1); pop(a.x, a.y, '화르륵!', '#ffb347'); } });
+    skFx('beam', { x: S.x, y: S.y, ang: S.ang, len: L, w: 150, col: '#ff7a1a', life: 0.6 }); skFx('beam', { x: S.x, y: S.y, ang: S.ang, len: L * 0.8, w: 70, col: '#ffe14d', life: 0.5 });
+    for (let j = 1; j <= 14; j++) puff(S.x + fx * j * 25, S.y + fy * j * 25, 0.6 + j * 0.05, ['#ff7a1a', '#ffc53d', '#e4572e'][j % 3], 8, 3 + j * 0.15, 0.3, 0.6, 3, 5); R.shake = Math.max(R.shake || 0, 0.25); beep(160, 60, 0.6, 'sawtooth', 0.08); } /* 아기 불새: 불 뿜기 */
   else if (k === 'aurora') { S.inv = Math.max(S.inv, 5); S.sprintT = 5; skFx('ball', { col: '#4dffb0', life: 5 }); puff(S.x, S.y, 1, '#4dffb0', 20, 2.5, 0.4, 1, 1, 0); }
   renderHud();
 }
@@ -6604,6 +6641,7 @@ function playerBlock() { const d = gearOf('outfit').def || 0; if (!d || Math.ran
 function gearText(i, long) {
   const l = LOOKS[i], g = GEAR[l.name] || {};
   if (g.atk) return '공격 ×' + g.atk + (long && l.from && BOSS[l.from] ? ' (' + BOSS[l.from].name + '에게 더 세게)' : '');
+  if (g.sunT) return '체온이 위험해지지 않음 · 모든 날씨·낙석 막기';
   if (g.wx === 'all') return '모든 날씨 사건 막기' + (g.cave ? ' · 동굴 낙석도' : '');
   if (g.wx) return WX_EVENT[g.wx].name + ' 막기';
   if (g.cave) return '동굴 낙석·불똥 막기';
@@ -6665,13 +6703,13 @@ function itemPop(i) {
   const l = LOOKS[i], have = lookHave(i), on = LOOK[l.slot] === i, p = shopPrice(i), box = $('itemPopBody'); box.innerHTML = '';
   const big = have ? document.createElement('img') : document.createElement('span'); big.className = 'big' + (have ? '' : ' q'); if (have) { big.alt = ''; picLater(big, i); } else big.textContent = '?';
   const h = document.createElement('h3'); h.textContent = l.name;
-  const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용 · ' + shopSetName(l) : l.legend ? '숨은 보상' : BOSS[l.from] ? stars(l.from) + ' ' + BOSS[l.from].name + ' 세트' : '');
+  const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = SLOT_NAME[l.slot] + ' · ' + (l.shop ? '상점 전용 · ' + shopSetName(l) : l.from === 'sun' ? '☀ 태양신 세트' : l.legend ? '숨은 보상' : BOSS[l.from] ? stars(l.from) + ' ' + BOSS[l.from].name + ' 세트' : '');
   const ab = document.createElement('p'); ab.className = 'ab2'; ab.textContent = gearText(i, true) || '능력 없음';
   box.append(big, h, sub, ab);
   const b = document.createElement('button'); b.type = 'button';
   if (have) { b.className = 'btn primary'; b.textContent = on ? '벗기' : '입기'; b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); $('itemPop').hidden = true; }); }
   else if (p > 0) { b.className = 'btn primary'; b.innerHTML = '🛒 상점에서 보기 · <i class="gold"></i> '; b.append(String(p)); b.addEventListener('click', () => { $('itemPop').hidden = true; $('meView').hidden = true; shopTab = 'all'; openShop(); shopSel = i; renderShop(); }); }
-  else { b.className = 'btn'; b.disabled = true; b.textContent = l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : l.from === 'sun' ? '최종 결전에서 태양신을 이기면 받아요' : '동굴 괴물이 가끔 떨어뜨려요') : '대왕을 물리치면 나와요'; }
+  else { b.className = 'btn'; b.disabled = true; b.textContent = l.from === 'sun' ? '태양신의 시험을 통과할 때마다 하나씩 나와요' : l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : '동굴 괴물이 가끔 떨어뜨려요') : '대왕을 물리치면 나와요'; }
   box.appendChild(b);
   $('itemPop').hidden = false; b.focus();
 }
@@ -6680,11 +6718,12 @@ function renderLook() {
   { const d = document.createElement('div'); d.className = 'shard-bar coin-bar';
     d.innerHTML = '<b></b><small></small>';
     d.querySelector('b').innerHTML = '<i class=\"gold\" aria-hidden=\"true\"></i> 코인 '; d.querySelector('b').append(String(coinBal()));
-    d.querySelector('small').textContent = '모자·옷·신발은 처음 화면의 🛒 상점에서 · 무기·탈것은 대왕을 물리쳐야 나와요';
+    d.querySelector('small').textContent = '대왕 세트: 모자·옷·신발은 🛒 상점에서도 사요, 무기·탈것은 대왕을 물리쳐야 · 천둥 번개·오로라: 상점에서만 · 태양신 세트: 태양신의 시험을 통과해야';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
   ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(stars(z) + ' ' + BOSS[z].name + ' 세트 ' + n + '/5 · ' + ZK[z].short + (n === 5 ? ' ★ 완성' : '') + (auraKey() === z ? ' · ✨ 오오라 중' : ''), ids, n === 5); });
   sec('🛒 상점 전용 — 코인으로만 살 수 있어요' + (auraKey() === 'thunder' ? ' · ✨ 천둥 번개 오오라 중' : auraKey() === 'aurora' ? ' · ✨ 오로라 오오라 중' : ''), LOOKS.map((l, i) => i).filter(i => LOOKS[i].shop), false);
+  { const ids = SLOTS.map(sl => setOf('sun').filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec('☀ 태양신 세트 ' + n + '/5 — 태양신의 시험을 통과할 때마다 하나' + (n === 5 ? ' ★ 완성' : '') + (auraKey() === 'sun' ? ' · ✨ 오오라 중' : ''), ids, n === 5); }
   sec('✨ 숨은 보상 — 동굴 괴물과 사바나의 하마 대장이 가끔만 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
   g.scrollTop = top;
   { /* 설명은 짧게: 지금 입은 것의 능력만 칩으로 (2026-11-30 선생님: 구구절절함) */
@@ -7375,7 +7414,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-187';
+const VERSION = '2026-11-30-188';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
