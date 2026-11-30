@@ -2101,7 +2101,7 @@ const GROUND = { af: '#3a9a5a', aw: '#c9b566', bw: '#ecd09a', bs: '#a9b86c', cb:
 
 /* ---------- 저장 ---------- */
 const KEY = 'climate-map-quest-v1';
-const SEASON = '2026-11-26-52'; /* 기록 서버의 SEASON 과 같게 — 이 버전부터의 기록만 랭킹에 센다 */
+const SEASON = '2026-11-30-134'; /* 기록 서버의 SEASON 과 같게 — 이 버전부터의 기록만 랭킹에 센다 */
 let save = { best: 0, dex: [], season: SEASON };
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -6596,7 +6596,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-133';
+const VERSION = '2026-11-30-134';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
