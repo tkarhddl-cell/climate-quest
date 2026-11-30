@@ -849,7 +849,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <button id="btnStart" class="btn primary" type="button">탐험 시작</button>
     <button id="btnRank" class="btn" type="button">🏆 랭킹</button>
     <button id="btnShop" class="btn" type="button">🛒 상점</button>
-    <button id="btnFinal" class="btn final-btn" type="button" hidden>☀ 최종 결전 · 태양신의 시련</button>
+    <button id="btnFinal" class="btn final-btn" type="button" hidden>☀ 최종 결전 · 태양신의 시험</button>
     <p id="bestLine" class="best-line"></p>
     <div id="goalLine" class="goal-box" hidden></div>
     </div>
@@ -1868,7 +1868,7 @@ const LOOKS = [
   ['hat', '안데스 털모자', 'h'], ['weapon', '깃털 창', 'h'], ['shoes', '깃털 신발', 'h'], ['mount', '아기 콘도르', 'h'],
   ['mount', '아기 하마', 'hp', 'legend'], /* 53번: 하마 대장이 가끔만 준다 */
   ['outfit', '번개 갑옷', 'sh1', 'shop'], ['outfit', '오로라 망토', 'sh2', 'shop'], ['shoes', '오로라 운동화', 'sh3', 'shop'], ['shoes', '번개 장화', 'sh4', 'shop'], /* 54~57번: 상점에서 코인으로만 */
-  ['hat', '번개 투구', 'sh5', 'shop'], ['hat', '오로라 왕관', 'sh6', 'shop'], ['weapon', '번개 창', 'sh5', 'shop'], ['weapon', '오로라 지팡이', 'sh6', 'shop'], ['mount', '아기 천둥 구름', 'sh5', 'shop'], ['mount', '아기 오로라 고래', 'sh6', 'shop'], ['hat', '태양의 왕관', 'sun', 'legend'] /* 64번: 최종 결전(태양신의 시련)을 넘으면 ·  58~63번 (2026-11-30 선생님: 상점 전용은 멋져야 사고 싶다, 무기·탈것도 팔아 세트를 다 살 수 있게 — 기후 게임이니 천둥 번개·오로라) */
+  ['hat', '번개 투구', 'sh5', 'shop'], ['hat', '오로라 왕관', 'sh6', 'shop'], ['weapon', '번개 창', 'sh5', 'shop'], ['weapon', '오로라 지팡이', 'sh6', 'shop'], ['mount', '아기 천둥 구름', 'sh5', 'shop'], ['mount', '아기 오로라 고래', 'sh6', 'shop'], ['hat', '태양의 왕관', 'sun', 'legend'] /* 64번: 최종 결전(태양신의 시험)을 넘으면 ·  58~63번 (2026-11-30 선생님: 상점 전용은 멋져야 사고 싶다, 무기·탈것도 팔아 세트를 다 살 수 있게 — 기후 게임이니 천둥 번개·오로라) */
 ].map(a => ({ slot: a[0], name: a[1], from: a[2], legend: a[3] === 'legend', legacy: a[3] === 'legacy', shop: a[3] === 'shop', icon: a[3] === 'legend' ? '✨' : SLOT_ICON[a[0]] }));
 /* 옷 색 [겉옷, 목도리, 바지, 배낭]과 신발 색 — 그 기후의 대왕을 닮았다 */
 const FIT0 = ['#ffc53d', '#ff6257', '#36456a', '#35b3a8'], SHOE0 = '#8a5530';
@@ -2092,7 +2092,7 @@ function caveClear(a) {
 /* 지금 맵에 놓인 것들 (useMap 이 채운다) */
 let QUIZ_SPOTS = null, CAMP = null, RELIEF = null, ANIMALS = null, HPOND = null, PADDY = null, FLOWER = null, FLATS = null, BOAT = null, THUMB_AT = null;
 const ITEM_POS = []; /* 땅에 놓인 아이템은 없앰(2026-11-25) — 하트·돋보기·코인은 화난 동물을 퇴치하면 나온다 */
-let TUT_WORLD = false, WORLD_TUT = false, tutThen = 'menu'; let FIN = false, WORLD_FIN = false; /* 최종 결전(태양신의 시련)을 하는 중인지 / 지금 지어진 땅이 결전장인지 */ /* 연습장을 짓는 중인지 / 지금 지어진 땅이 연습장인지 / 연습이 끝나면 갈 곳 */
+let TUT_WORLD = false, WORLD_TUT = false, tutThen = 'menu'; let FIN = false, WORLD_FIN = false; /* 최종 결전(태양신의 시험)을 하는 중인지 / 지금 지어진 땅이 결전장인지 */ /* 연습장을 짓는 중인지 / 지금 지어진 땅이 연습장인지 / 연습이 끝나면 갈 곳 */
 let PSEED = 0; /* 판마다 새로 뽑는 배치 씨앗: 숨는 자리·동물·물가·나무 자리, 보스 기후와 섬 자리가 판마다 바뀐다 (이어서 하기는 저장해 둔 씨앗으로 같은 자리) */
 function newSeed() { return Math.floor(Math.random() * 1e6); }
 function useMap(id, seed) {
@@ -3747,8 +3747,8 @@ function makeShots() {
 
 /* 동물 머리 위 체력 게이지 */
 /* 태양신의 여섯 칸 체력: 열대 → 고산(열대의 높은 곳, 회색) → 건조 → 온대 → 냉대 → 한대. 한 칸이 끝날 때마다 그 기후 문제 하나 (2026-11-30 선생님) */
-const SUN_SEG = [['열대', '#ff7a59', ['af', 'aw']], ['고산', '#b8c0c8', ['h']], ['건조', '#ffbe4d', ['bw', 'bs']], ['온대', '#86d45f', ['cs', 'cb', 'cm']], ['냉대', '#45ade6', ['d']], ['한대', '#dff0ff', ['e']]];
-const SUN_HP = 120; /* 한 칸 20 */
+const SUN_SEG = [['열대', '#ff7a59', ['af', 'aw']], ['고산', '#b8c0c8', ['h']], ['건조', '#ffbe4d', ['bw', 'bs']], ['온대', '#86d45f', ['cs', 'cb', 'cm']], ['냉대', '#45ade6', ['d']], ['한대', '#dff0ff', ['e']], ['태양', '#ffd34d', null]]; /* 2026-11-30 선생님: 일곱 칸 — 여섯 기후 문제를 다 풀고 마지막 태양 칸까지 깎아야 통과 */
+const SUN_HP = 140, SUN_N = 7; /* 한 칸 20 */
 function drawBar(a) {
   if (a.boss) return; /* 대왕은 화면 아래 가운데 막대로 (draw) */
   const c = a.barCv.getContext('2d'), w = 128, h = 24, f = Math.max(0, a.hp) / a.hpMax;
@@ -3998,12 +3998,12 @@ function draw(dt) {
       ctx.save(); ctx.fillStyle = 'rgba(7,16,30,.62)'; rr(x0, y0, w, h, 12);
       ctx.textAlign = 'left'; ctx.font = '700 14px ' + FB; ctx.fillStyle = '#eaf2f9'; ctx.fillText((sun ? '☀ ' : '') + B.cfg.name, bx, y0 + 18);
       if (sun) {
-        const sg = Math.min(5, B.seg || 0), sh = B.hpMax / 6, f = clamp((B.hp - (5 - sg) * sh) / sh, 0, 1);
-        ctx.textAlign = 'right'; ctx.fillStyle = SUN_SEG[sg][1]; ctx.fillText(SUN_SEG[sg][0] + ' ' + (sg + 1) + '/6', bx + bw, y0 + 18);
+        const sg = Math.min(SUN_N - 1, B.seg || 0), sh = B.hpMax / SUN_N, f = clamp((B.hp - (SUN_N - 1 - sg) * sh) / sh, 0, 1);
+        ctx.textAlign = 'right'; ctx.fillStyle = SUN_SEG[sg][1]; ctx.fillText((sg === SUN_N - 1 ? '마지막 ' : '') + SUN_SEG[sg][0] + ' ' + (sg + 1) + '/' + SUN_N, bx + bw, y0 + 18);
         ctx.fillStyle = 'rgba(255,255,255,.15)'; rr(bx, y0 + 25, bw, 10, 5);
-        if (sg < 5) { ctx.globalAlpha = 0.35; ctx.fillStyle = SUN_SEG[sg + 1][1]; rr(bx, y0 + 25, bw, 10, 5); ctx.globalAlpha = 1; } /* 다음 칸 색이 뒤에 비친다 */
+        if (sg < SUN_N - 1) { ctx.globalAlpha = 0.35; ctx.fillStyle = SUN_SEG[sg + 1][1]; rr(bx, y0 + 25, bw, 10, 5); ctx.globalAlpha = 1; } /* 다음 칸 색이 뒤에 비친다 */
         ctx.fillStyle = SUN_SEG[sg][1]; if (f > 0) rr(bx, y0 + 25, bw * f, 10, 5);
-        const pw = (bw - 5 * 4) / 6; for (let k = 0; k < 6; k++) { ctx.fillStyle = k < sg || B.hp <= 0 ? 'rgba(255,255,255,.15)' : SUN_SEG[k][1]; rr(bx + k * (pw + 4), y0 + 39, pw, 5, 2.5); } /* 여섯 칸: 지나간 칸은 비어 보인다 */
+        const pw = (bw - (SUN_N - 1) * 4) / SUN_N; for (let k = 0; k < SUN_N; k++) { ctx.fillStyle = k < sg || B.hp <= 0 ? 'rgba(255,255,255,.15)' : SUN_SEG[k][1]; rr(bx + k * (pw + 4), y0 + 39, pw, 5, 2.5); } /* 여섯 칸: 지나간 칸은 비어 보인다 */
       } else {
         const f = Math.max(0, B.hp) / B.hpMax;
         if (B.ph2) { ctx.textAlign = 'right'; ctx.fillStyle = '#ff9a8a'; ctx.fillText('화남!', bx + bw, y0 + 18); }
@@ -4167,7 +4167,7 @@ function renderHud() {
   { const el = $('hTools'), s = Object.keys(TOOLS).filter(k => toolN(k) > 0).map(k => TOOLS[k][0] + toolN(k)).join(' '); el.hidden = !s; el.textContent = s; el.title = '대왕 전투 도구(대왕과 싸울 때 저절로 쓰여요)'; }
   { const M = MODS[S.mod], el = $('hMod'); el.hidden = !M; if (M) { const p = M.prog ? M.prog() : null; el.textContent = M.ic + ' ' + (S.modGot ? '도전 성공 ✓' : p ? Math.min(p[0], p[1]) + '/' + p[1] : '도전 중'); el.title = M.name + ' · ' + M.goal; } }
   const z = ZK[S.zone];
-  $('hZone').textContent = FIN ? '☀ 최종 결전 · ' + (boss() && boss().cfg.ttl || '태양신의 시련') : IN_CAVE && CAVE ? CAVEZ[CAVE.type].zone + ' · ' + CAVEZ[CAVE.type].name : (z.zone === z.name ? z.name : z.zone + ' · ' + z.short) + (wxOn() ? ' · ' + wxOn().name + '!' : '');
+  $('hZone').textContent = FIN ? '☀ 최종 결전 · ' + (boss() && boss().cfg.ttl || '태양신의 시험') : IN_CAVE && CAVE ? CAVEZ[CAVE.type].zone + ' · ' + CAVEZ[CAVE.type].name : (z.zone === z.name ? z.name : z.zone + ' · ' + z.short) + (wxOn() ? ' · ' + wxOn().name + '!' : '');
 }
 
 const ZONE_LINE = { af: '1년 내내 덥고 비가 많아요 (오후마다 스콜)', aw: '비가 오는 우기와 메마른 건기가 뚜렷해요', bw: '비보다 증발이 많아 1년 내내 메말라요', bs: '짧은 우기에 풀이 자라는 넓은 초원이에요',
@@ -4277,7 +4277,7 @@ function update(dt) {
   else { S.zoneT += dt; if (S.zoneT > 0.5) { S.zonePend = null; enterZone(z); } }
 
   /* 섬에 들어서고 나가기 (육계사주가 열린 뒤에는 대왕 음악) */
-  { const on = FIN || (!!ISLE && inIsle(S.x, S.y, 1.02)); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast(FIN ? '☀ 태양신의 시련! 해가 움직일 때마다 기후 문제가 나와요' : '「' + bossName() + '」(' + stars(ISLE.boss) + ')의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
+  { const on = FIN || (!!ISLE && inIsle(S.x, S.y, 1.02)); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast(FIN ? '☀ 태양신의 시험! 해가 움직일 때마다 기후 문제가 나와요' : '「' + bossName() + '」(' + stars(ISLE.boss) + ')의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
   if (FIN && !S.bossBeat && S.state === 'play') { S.finHT -= dt; if (S.finHT <= 0) { S.finHT = 20; if (S.hearts < MAX_HEARTS && S.items.filter(it => it.drop === 'fin' && !it.got).length < 2) finHeart(false); } } /* 싸우는 동안 20초마다 하트 (하트가 모자랄 때) */
   if ((BAR_OPEN || IN_CAVE) && S.haz && S.haz.length) { hazStep(dt); if (S.state !== 'play') return; }
   if (S.barStarted && BAR_RISE < 1) {
@@ -4652,7 +4652,7 @@ function bossHit(a) {
 }
 /* 태양신 한 칸이 다 닳으면: 남은 피해는 다음 칸으로 넘기지 않고, 하트 하나를 떨어뜨린 뒤 그 기후 문제 하나 (2026-11-30 선생님) */
 function sunSegHit(a) {
-  const sh = a.hpMax / 6, s = Math.min(5, Math.floor((a.hpMax - a.hp) / sh + 1e-6));
+  const sh = a.hpMax / SUN_N, s = Math.min(SUN_N - 1, Math.floor((a.hpMax - a.hp) / sh + 1e-6));
   if (s > (a.seg || 0) && a.hp > 0) {
     a.seg = s; a.hp = a.hpMax - s * sh; a.barHp = -1;
     const ph = s < 3 ? 1 : s < 4 ? 2 : 3; a.phNew = ph !== (a.phase || 1); if (a.phNew) { a.phase = ph; a.ph2 = ph === 3; a.cfg = SUN_PH[ph]; }
@@ -4673,10 +4673,10 @@ function finHeart(seg) {
 /* 최종 결전에서 하트를 다 잃으면: 부활 없이 실패 (2026-11-30 선생님) */
 function finFail() {
   S.state = 'ending'; stopMoving(); musicStop(); S.haz = []; S.hearts = 0; renderHud(); sadSound();
-  const B = boss(), left = B && B.hpMax ? Math.max(1, Math.ceil(B.hp / (B.hpMax / 6) - 1e-6)) : 6;
+  const B = boss(), left = B && B.hpMax ? Math.max(1, Math.ceil(B.hp / (B.hpMax / SUN_N) - 1e-6)) : SUN_N;
   const box = $('endSlide'), bar = $('endBar'); box.className = 'end-slide'; void box.offsetWidth; box.classList.add('in'); box.innerHTML = ''; bar.innerHTML = '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
-  box.append(el('div', 'end-sun', '☀'), el('h2', '', '태양신의 빛에 쓰러졌어요'), el('p', '', '태양신의 체력이 ' + left + '칸 남았어요. 바닥에 생기는 하트를 챙기며 다시 도전해요!'));
+  box.append(el('div', 'end-sun', '☀'), el('h2', '', '아직 시험을 통과하지 못했어요'), el('p', '', '태양신의 빛이 ' + left + '칸 남았어요. 바닥에 생기는 하트를 챙기며 다시 도전해요!'));
   const btn = (txt, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', () => fn(b)); bar.appendChild(b); return b; };
   btn('☀ 다시 도전', 'primary', b => { $('endView').hidden = true; launch(b, null, null, true); }).focus();
   btn('처음 화면으로', '', () => { $('endView').hidden = true; FIN = false; toMenu(); });
@@ -4693,7 +4693,7 @@ function bossQuiz(a, sunSt) {
   if (sun) { /* 태양신의 시험: 방금 꺼진 기후 칸의 문제 하나 */
     const sg = SUN_SEG[sunSt - 1];
     sg[2].forEach(k => ZK[k].quizzes.forEach((q, i) => { if (!q.graph) list.push({ z: ZK[k], i: i }); }));
-    title = '☀ 태양신의 시험 · ' + sg[0]; tag = sg[0] + ' 문제 하나 · ' + tot + '초 안에 · ' + (sunSt === 6 ? '마지막 문제예요' : '맞히면 태양신이 비틀거리고 아이템을 받아요');
+    title = '☀ 태양신의 시험 · ' + sg[0]; tag = sg[0] + ' 문제 하나 · ' + tot + '초 안에 · ' + (sunSt === 6 ? '마지막 문제 — 맞히면 비틀거리고 아이템, 이제 남은 태양 칸을 깎아요' : '맞히면 태양신이 비틀거리고 아이템을 받아요');
   } else {
     const z = ZK[ISLE.boss]; if (!z) return;
     z.quizzes.forEach((q, i) => { if (!q.graph) list.push({ z: z, i: i }); });
@@ -4702,7 +4702,7 @@ function bossQuiz(a, sunSt) {
   list = list.sort(() => Math.random() - 0.5).slice(0, sun ? 1 : BQ_N);
   if (!list.length) return;
   S.state = 'bossq'; stopMoving(); S.haz = []; if (a.mode !== 'gone') { a.mode = 'rest'; a.t = 0.6; }
-  BQ = { a: a, list: list, fin: sun && sunSt === 6, n: 0, good: 0, res: [], t: tot, tot: tot, done: false, run: false, lastSec: tot };
+  BQ = { a: a, list: list, fin: false, n: 0, good: 0, res: [], t: tot, tot: tot, done: false, run: false, lastSec: tot };
   $('bqTitle').textContent = title;
   $('bqTag').textContent = tag;
   $('bqTime').style.width = '100%'; $('bqTime').classList.remove('hurry');
@@ -4738,6 +4738,7 @@ function bossQuizEnd() {
   if (fin) { S.state = 'play'; finalWin(c); return; } /* 태양신의 마지막 시험 → 엔딩 */
   if (a.kind === 'sun') { /* 맞히면 비틀거리고 방패나 강타 하나, 틀려도 하트는 그대로 */
     S.state = 'play'; if (a.phNew) { a.phNew = false; note('☀ ' + a.cfg.ttl + ': ' + a.cfg.line); }
+    a.qGood = (a.qGood || 0) + c;
     if (c > 0) { const k = toolN('shield') < TOOL_MAX ? 'shield' : toolN('smash') < TOOL_MAX ? 'smash' : ''; S.tools = S.tools || {}; if (k) S.tools[k] = toolN(k) + 1; /* 없는 것부터 하나 */ a.mode = 'dazed'; a.t = 3.5; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); fanfare(); toast('정답! ' + (k ? (k === 'shield' ? '🛡️ 방패' : '💥 강타') + ' +1 · ' : '') + '지금 때려요'); }
     else { a.mode = 'chase'; a.cool = 0.8; toast('아쉬워요! 피하면서 빈틈을 노려요'); }
     renderHud(); return;
@@ -4784,7 +4785,7 @@ function endShow() {
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const btn = (txt, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
   if (n === 0) {
-    box.append(el('div', 'end-sun', '☀'), el('h2', '', '태양신이 빛을 거두었어요'), el('p', '', '"너는 내가 빛으로 빚은 열 가지 기후를 모두 이해했구나. 이제 열 수호신이 너를 맞이할 거야."'));
+    box.append(el('div', 'end-sun', '☀'), el('h2', '', '태양신의 시험을 통과했어요'), el('p', '', '"너는 내가 빛으로 빚은 열 가지 기후를 모두 이해했구나. 이제 열 수호신이 너를 맞이할 거야."'));
     btn('다음 ›', 'primary', () => { END.n++; endShow(); }).focus();
   } else if (n <= ks.length) {
     const z = ZK[ks[n - 1]]; box.style.setProperty('--c', z.color);
@@ -4795,7 +4796,7 @@ function endShow() {
     const c = el('div', 'cert'), nm = who ? (who.school ? who.school + ' ' : '') + who.name : '탐험가', d = END.date;
     const codes = el('div', 'cert-codes'); ZONES.forEach(z => { const s = el('span', '', z.code); s.style.background = z.color; codes.appendChild(s); });
     c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), el('h2', '', '🎓 기후 박사 인증서'), el('p', 'cert-name', nm),
-      el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시련을 이겨 내어, 세계의 기후를 깊이 이해하였기에 이 인증서를 드립니다.'), codes,
+      el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시험을 통과하여 세계의 기후를 깊이 이해했음을 증명하였기에 이 인증서를 드립니다.'), codes,
       el('p', '', '보상 👑 태양의 왕관' + (END.first ? ' (새로 받음!)' : '') + ' · ' + (END.shop >= 0 ? LOOKS[END.shop].icon + ' ' + LOOKS[END.shop].name + ' (상점 전용!)' : '🪙 코인 1000')), el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신'));
     box.appendChild(c);
     btn('🖼 인증서 저장', '', certSave);
@@ -4814,7 +4815,7 @@ function certSave() {
   const nm = who ? (who.school ? who.school + ' ' : '') + who.name : '탐험가';
   c.fillStyle = '#2a1a00'; c.font = '800 64px ' + F; c.fillText(nm, W / 2, 560);
   c.fillStyle = '#4a3510'; c.font = '500 36px ' + F;
-  ['위 탐험가는 열 가지 기후 카드를 모두 완성하고', '태양신의 시련을 이겨 내어, 세계의 기후를 깊이', '이해하였기에 이 인증서를 드립니다.'].forEach((l, i) => c.fillText(l, W / 2, 660 + i * 56));
+  ['위 탐험가는 열 가지 기후 카드를 모두 완성하고', '태양신의 시험을 통과하여 세계의 기후를 깊이', '이해했음을 증명하였기에 이 인증서를 드립니다.'].forEach((l, i) => c.fillText(l, W / 2, 660 + i * 56));
   const cw = 118, x0 = W / 2 - (ZONES.length * cw - 16) / 2; ZONES.forEach((z, i) => { const x = x0 + i * cw; c.fillStyle = z.color; c.beginPath(); c.roundRect ? c.roundRect(x, 860, cw - 16, 64, 14) : c.rect(x, 860, cw - 16, 64); c.fill(); c.fillStyle = '#07131f'; c.font = '800 28px ' + F; c.fillText(z.code, x + (cw - 16) / 2, 903); });
   const d = END ? END.date : new Date(); c.fillStyle = '#7a5a20'; c.font = '600 32px ' + F; c.fillText(d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신', W / 2, 1010);
   cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '기후박사_인증서.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); });
@@ -4912,8 +4913,8 @@ function bossDown(a) {
   if (a.kind === 'sun') {
     a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = []; S.bossBeat = true;
     ['#ffffff', '#fff3b0', '#ffd34d', '#ff9a3c'].forEach(cc => puff(a.x, a.y, 3, cc, 22, 7, 0.8, 1.6, 4, -0.5));
-    pop(a.x, a.y, '태양신이 빛을 거두어요…', '#ffe14d'); fanfare(); R.shake = 0.6; musicStop();
-    setTimeout(() => { if (FIN && S.state === 'play') bossQuiz(a, 6); }, 1600); /* 마지막 한대 칸 문제 → 엔딩 */
+    pop(a.x, a.y, '☀ 시험 통과!', '#ffe14d'); fanfare(); R.shake = 0.6; musicStop();
+    setTimeout(() => { if (FIN && S.state === 'play') finalWin(a.qGood || 0); }, 1600); /* 마지막 태양 칸까지 깎으면 → 엔딩 */
     return;
   }
   a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = [];
@@ -6660,7 +6661,7 @@ function refreshMenu() {
   finalBtn();
 }
 /* 최종 결전 단추: 기후 카드 열 장을 모두 완성하면 열린다 */
-function finalBtn() { const b = $('btnFinal'); if (!b) return; b.hidden = cardsDone() < ZONES.length; b.textContent = lookHave(64) ? '☀ 최종 결전 · 다시 도전' : '☀ 최종 결전 · 태양신의 시련'; }
+function finalBtn() { const b = $('btnFinal'); if (!b) return; b.hidden = cardsDone() < ZONES.length; b.textContent = lookHave(64) ? '☀ 최종 결전 · 다시 도전' : '☀ 최종 결전 · 태양신의 시험'; }
 
 /* ---------- 화면 전환 ---------- */
 function show(name) {
@@ -6726,7 +6727,7 @@ function startGame(run, tut, fin) {
   IN_CAVE = false; caveLights(false); S.caveDone = false; S.caveFound = false; S.caveArmed = true; S.caveTold = false; S.lootBoss = null; S.loot = []; dropsClear();
   S.haz = [];
   { const B = boss(); if (B && ISLE) { B.hpMax = Math.round(B.cfg.hp * BOSS_HP_K * GRADE_K[GRADE[ISLE.boss] || 1].hp * (S.mod === 'king' ? 1.3 : 1)); /* 대왕 등급에 따라 체력 */ B.barHp = -1; B.hp = B.hpMax; B.dropped = 0; B.ph2 = false; B.mode = 'sleep'; B.g.visible = true; B.x = B.hx; B.y = B.hy; } }
-  if (FIN) { S.finHT = 20; const B = boss(); if (B) { B.phase = 1; B.season = false; B.cfg = SUN_PH[1]; B.hpMax = SUN_HP; B.hp = B.hpMax; B.barHp = -1; B.ph2 = false; B.dropped = 0; B.seg = 0; B.phNew = false; } }
+  if (FIN) { S.finHT = 20; const B = boss(); if (B) { B.phase = 1; B.season = false; B.cfg = SUN_PH[1]; B.hpMax = SUN_HP; B.hp = B.hpMax; B.barHp = -1; B.ph2 = false; B.dropped = 0; B.seg = 0; B.phNew = false; B.qGood = 0; } }
   if (run) {
     /* 저장해 둔 탐험을 이어서 한다 */
     S.x = clamp(run.x, 50, WW - 50); S.y = clamp(run.y, 60, WH - 50);
@@ -6744,7 +6745,7 @@ function startGame(run, tut, fin) {
   } else if (!tut && !fin) clearRun(); /* 연습·최종 결전은 저장해 둔 탐험을 건드리지 않는다 */
   S.state = 'play';
   if (FIN) { S.markers.forEach(m => { if (m.quiz) { m.solved = true; m.opened = true; m.seen = true; } }); S.barStarted = true; BAR_RISE = 1; BAR_OPEN = true; if (!ISLE.fin0) ISLE.fin0 = [ISLE.rx, ISLE.ry]; ISLE.rx = ISLE.fin0[0] * 1.5; ISLE.ry = ISLE.fin0[1] * 1.5; /* 결전장은 섬보다 1.5배 넓게 (2026-11-30 선생님: 더 웅장하게) */ S.x = ISLE.x; S.y = ISLE.y + ISLE.ry * 0.62; finArena(); } /* 최종 결전: 우주의 결전장 남쪽 끝에서 */
-  S.introHead = fin ? '최종 결전' : '이번 지도'; S.introName = fin ? '태양신의 시련' : MAP.name;
+  S.introHead = fin ? '최종 결전' : '이번 지도'; S.introName = fin ? '태양신의 시험' : MAP.name;
   S.introT = tut ? 0 : INTRO_T; S.introLine = fin ? '태양신이 내려와요! 해가 움직일 때마다 기후 문제가 나와요' : run ? '이어서 탐험! 남은 문제 ' + (ZONES.length - doneCount()) + '개' : '탐험 시작! 숨은 문제 열 개를 찾아요';
   if (S.introT) chime([67, 72, 76, 79]);
   show('play');
@@ -7044,7 +7045,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-159';
+const VERSION = '2026-11-30-160';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
