@@ -218,6 +218,9 @@ p { margin: 0; }
 .overlay.end-view.talk .end-bar .btn:hover, .overlay.end-view.talk .end-bar .btn:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .end-slide .voice-who { margin: 0; color: #ffd34d; font-weight: 800; letter-spacing: .3em; font-size: clamp(18px, 2.6vw, 26px); text-shadow: 0 0 14px rgba(255, 200, 80, .6); }
 .end-slide .voice-line { position: relative; margin: 0; font-size: clamp(21px, 3.6vw, 38px); line-height: 1.5; color: #fff6dc; font-weight: 700; text-shadow: 0 0 18px rgba(255, 200, 90, .55); min-height: 3em; }
+.end-slide .voice-line .vw { display: inline-block; opacity: 0; }
+.end-slide .voice-line .vw.on { animation: wordIn .8s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes wordIn { 0% { opacity: 0; filter: blur(9px); transform: translateY(.3em) scale(1.2); text-shadow: 0 0 34px #fff3b0, 0 0 60px #ffcf3a; } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; filter: none; transform: none; text-shadow: 0 0 18px rgba(255, 200, 90, .55); } } /* 낱말이 하나씩 빛나며 떠오른다 (2026-11-30 선생님: 한 글자씩 나오는 게 멋없음) */
 .end-slide .voice-echo { position: absolute; inset: 0; color: rgba(255, 214, 120, .4); filter: blur(3px); animation: voiceEcho 1.6s ease-in-out infinite; pointer-events: none; } /* 공간을 울리는 메아리 */
 @keyframes voiceEcho { 0%, 100% { transform: scale(1.03); opacity: .25; } 50% { transform: scale(1.09); opacity: .55; } }
 @keyframes voiceRumble { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(.6px, -.6px); } 50% { transform: translate(-.6px, .6px); } 75% { transform: translate(.6px, .6px); } }
@@ -2114,6 +2117,8 @@ function pickDrop(d) {
   $('gotSub').textContent = d.boss ? '탐험 성공! 이제 내 것이에요' : '탐험을 끝까지 마치면 내 것이 돼요';
   box.hidden = false; void box.offsetWidth;
   clearTimeout(pickDrop.t); pickDrop.t = setTimeout(() => { box.hidden = true; }, d.boss ? 2400 : 3200);
+  if (d.fin) { $('gotHead').textContent = '☀ 태양신의 선물을 얻었어요!'; $('gotSub').textContent = S.drops.some(o => o.fin && !o.got) ? '하나 더 있어요!' : '시험 끝! 이제 내 것이에요';
+    if (!S.drops.some(o => o.fin && !o.got)) setTimeout(() => { if (FIN && S.state === 'play') finalWin(S.finLoot ? S.finLoot.good : 0); }, 1800); return; }
   if (d.boss) S.winT = 2.2;
 }
 /* 대왕을 물리쳤을 때(또는 물리친 뒤 이어서 할 때): 세트 아이템을 떨어뜨린다. 다 모았으면 바로 탐험 성공 */
@@ -4803,25 +4808,28 @@ function finHeart(seg) {
   pop(slot.x, slot.y, seg ? '하트!' : '하트가 생겼어요', '#ff8a9c');
 }
 /* 최종 결전 시작 대화: 태양신이 세 마디 하고 [시험 시작] (2026-11-30 선생님). 대화 동안 싸움은 멈춤, '다시 도전'으로 들어오면 건너뜀 */
-const FIN_TALK = ['"열 가지 기후를 모두 모은 탐험가여, 잘 왔다."', '"나는 해의 빛으로 세상의 기후를 빚었다. 적도의 뜨거운 비, 사막의 모래바람, 극지의 눈보라까지."', '"이제 네가 기후를 정말 이해했는지 시험하겠다. 내 빛 일곱 칸을 모두 꺼 보아라!"'];
-let finTalkSkip = false;
-function finTalk(n) {
-  S.state = 'talk'; stopMoving(); clearInterval(finTalk.iv);
-  const box = $('endSlide'), bar = $('endBar'); box.className = 'end-slide'; box.innerHTML = ''; bar.innerHTML = '';
+const FIN_TALK = ['"열 가지 기후를 모두 모은\n탐험가여, 잘 왔다."', '"나는 해의 빛으로\n세상의 기후를 빚었다.\n적도의 뜨거운 비, 사막의 모래바람,\n극지의 눈보라까지."', '"이제 네가 기후를\n정말 이해했는지 시험하겠다.\n내 빛 일곱 칸을 모두 꺼 보아라!"'];
+/* 시험을 통과한 뒤 태양신의 말 */
+const END_TALK = ['"훌륭하다, 탐험가여.\n너는 내가 빛으로 빚은\n열 가지 기후를 모두 이해했구나."', '"이제 열 수호신이\n너를 맞이할 것이다."'];
+/* 큰 목소리 창 한 장: 낱말이 하나씩 빛나며 떠오른다. end = 마지막 장 뒤에 할 일, skip = 건너뛰기 단추 */
+function voiceRun(lines, who, n, end, skip) {
+  clearInterval(finTalk.iv);
+  const box = $('endSlide'), bar = $('endBar'); box.className = 'end-slide'; box.style.removeProperty('--c'); box.innerHTML = ''; bar.innerHTML = '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
-  const line = el('p', 'voice-line', ''), echo = el('span', 'voice-echo', ''), main = el('span', '', ''); echo.setAttribute('aria-hidden', 'true'); line.append(echo, main);
-  box.append(el('p', 'voice-who', '???'), line);
-  const txt = FIN_TALK[n]; let i = 0;
-  const full = () => { clearInterval(finTalk.iv); i = txt.length; main.textContent = echo.textContent = txt; };
+  const line = el('p', 'voice-line', ''), ws = [];
+  lines[n].split('\n').forEach((row, r) => { if (r) line.appendChild(document.createElement('br')); row.split(' ').forEach((w, k) => { if (k) line.appendChild(document.createTextNode(' ')); const s = el('span', 'vw', w); line.appendChild(s); ws.push(s); }); });
+  box.append(el('p', 'voice-who', who), line);
+  let i = 0; const full = () => { clearInterval(finTalk.iv); ws.forEach(s => s.classList.add('on')); i = ws.length; };
   beep(55, 40, 0.9, 'sine', 0.09); /* 낮게 울리는 소리 */
-  finTalk.iv = setInterval(() => { if ($('endView').hidden) return clearInterval(finTalk.iv); i++; main.textContent = echo.textContent = txt.slice(0, i); if (txt[i - 1] !== ' ' && i % 2) beep(70 + Math.random() * 25, 55, 0.16, 'sawtooth', 0.03); if (i >= txt.length) clearInterval(finTalk.iv); }, 55); /* 한 자씩 */
+  finTalk.iv = setInterval(() => { if ($('endView').hidden || i >= ws.length) return clearInterval(finTalk.iv); ws[i++].classList.add('on'); beep(60 + Math.random() * 18, 46, 0.4, 'sine', 0.05); }, 190);
   const btn = (txt2, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt2); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
-  btn('건너뛰기', '', () => { full(); finReveal(); });
-  btn('다음 ›', 'primary', () => { if (i < txt.length) { full(); return; } if (n < FIN_TALK.length - 1) finTalk(n + 1); else finReveal(); }); /* 글자가 나오는 중이면 먼저 다 보여 준다 */
+  if (skip) btn('건너뛰기', '', () => { full(); end(); });
+  btn('다음 ›', 'primary', () => { if (i < ws.length) { full(); return; } if (n < lines.length - 1) voiceRun(lines, who, n + 1, end, skip); else end(); }); /* 낱말이 나오는 중이면 먼저 다 보여 준다 */
   $('endView').classList.add('talk'); $('endView').hidden = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); /* 스페이스로 넘어가지 않게 초점은 두지 않는다 (Enter 로 넘김) */
 }
-/* 대화·등장 도중에 나가면 깨끗이 정리 */
+let finTalkSkip = false;
+function finTalk(n) { S.state = 'talk'; stopMoving(); voiceRun(FIN_TALK, '???', n, finReveal, true); }
 function finTalkClose() { clearInterval(finTalk.iv); S.sunHide = false; S.talkRun = false; S.finTalk = false; const v = $('endView'); if (v.classList.contains('talk')) { v.hidden = true; v.classList.remove('talk'); } if (S.revealBeam && R) { R.scene.remove(S.revealBeam); S.revealBeam.geometry.dispose(); S.revealBeam.material.dispose(); S.revealBeam = null; } }
 /* 등장: 빛기둥이 내리꽂히고 하얗게 번쩍 → 그 순간 줌인하며 태양신이 나타난다 */
 const REVEAL_TT = 1.7, REVEAL_CUT = REVEAL_TT + 0.6, REVEAL_T = REVEAL_TT + 1.6; /* 제목 1.7초 → 빛이 떨어져 번쩍(줌인) → 싸움 */
@@ -4965,7 +4973,7 @@ function certBtn() { const b = $('btnCert'); if (b) b.hidden = !certGet(); }
 function finalWin(good) {
   S.state = 'ending'; stopMoving(); musicStop(); fanfare();
   const first = lookGain(64); /* 태양의 왕관 */
-  const left = LOOKS.map((L, i) => i).filter(i => LOOKS[i].shop && !lookHave(i)), sp = left.length ? left[Math.floor(Math.random() * left.length)] : -1; /* 2026-11-30 선생님: 태양신을 잡으면 상점 전용 하나 */
+  const sp = S.finLoot ? S.finLoot.sp : -1; S.finLoot = null; /* 바닥에서 주운 상점 전용 하나 (없으면 코인) */
   if (sp >= 0) lookGain(sp); else coinGain(1000);
   const prize = '보상 👑 태양의 왕관' + (first ? ' (새로 받음!)' : '') + ' · ' + (sp >= 0 ? LOOKS[sp].icon + ' ' + LOOKS[sp].name + ' (상점 전용!)' : '🪙 코인 1000');
   const had = certGet(); /* 이미 인증서가 있으면 이번에는 인증서 대신 보상만 */
@@ -4979,8 +4987,7 @@ function endShow() {
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const btn = (txt, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
   if (n === 0) {
-    box.append(el('div', 'end-sun', '☀'), el('h2', '', '태양신의 시험을 통과했어요'), el('p', '', '"너는 내가 빛으로 빚은 열 가지 기후를 모두 이해했구나. 이제 열 수호신이 너를 맞이할 거야."'));
-    btn('다음 ›', 'primary', () => { END.n++; endShow(); }).focus();
+    voiceRun(END_TALK, '☀ 태양신', 0, () => { $('endView').classList.remove('talk'); END.n++; endShow(); }, false); /* 2026-11-30 선생님: 시작 대화처럼 */
   } else if (n <= ks.length) {
     const z = ZK[ks[n - 1]]; box.style.setProperty('--c', z.color);
     box.append(el('div', 'end-code', z.code), el('h2', '', z.name), el('p', 'end-g', '수호신 「' + BOSS[z.key].name + '」'), el('p', '', ZONE_LINE[z.key]), el('p', 'end-step', n + ' / ' + ks.length));
@@ -5086,7 +5093,10 @@ function bossDown(a) {
     a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = []; S.bossBeat = true;
     ['#ffffff', '#fff3b0', '#ffd34d', '#ff9a3c'].forEach(cc => puff(a.x, a.y, 3, cc, 22, 7, 0.8, 1.6, 4, -0.5));
     pop(a.x, a.y, '☀ 시험 통과!', '#ffe14d'); fanfare(); R.shake = 0.6; musicStop();
-    setTimeout(() => { if (FIN && S.state === 'play') finalWin(a.qGood || 0); }, 1600); /* 마지막 태양 칸까지 깎으면 → 엔딩 */
+    /* 마지막 태양 칸까지 깎으면: 태양의 왕관과 상점 전용 하나를 떨어뜨린다 → 다 주우면 엔딩 (2026-11-30 선생님: 다른 대왕처럼 줍기) */
+    const left = LOOKS.map((L, i) => i).filter(i => LOOKS[i].shop && !lookHave(i)), sp = left.length ? left[Math.floor(Math.random() * left.length)] : -1;
+    S.finLoot = { sp: sp, good: a.qGood || 0 };
+    setTimeout(() => { if (!FIN || S.state !== 'play') return; [[64, -45], [sp, 45]].filter(q => q[0] >= 0).forEach(q => { dropLoot(a.x + q[1], a.y + 30, q[0], true); S.drops[S.drops.length - 1].fin = true; }); toast('☀ 태양신의 선물이 떨어졌어요! 모두 주우면 시험 끝'); }, 900);
     return;
   }
   a.mode = 'gone'; a.g.visible = false; a.lane.visible = false; S.haz = [];
@@ -7023,7 +7033,7 @@ function renderDex() {
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 window.addEventListener('keydown', e => {
   if (S.state === 'mini') { if (/^(Space|Enter|Arrow|Key[AD]|Digit|Numpad)/.test(e.code)) { e.preventDefault(); if (!e.repeat) miniKey(e.code); } return; }
-  if (S.state === 'talk') { if (/Enter/.test(e.code)) { e.preventDefault(); const b = $('endBar').querySelector('.primary'); if (b) b.click(); } else if (e.code === 'Space') e.preventDefault(); return; } /* 태양신 대화: Enter 로 넘김 */
+  if (S.state === 'talk' || (S.state === 'ending' && $('endView').classList.contains('talk'))) { if (/Enter/.test(e.code)) { e.preventDefault(); const b = $('endBar').querySelector('.primary'); if (b) b.click(); } else if (e.code === 'Space') e.preventDefault(); return; } /* 태양신 대화: Enter 로 넘김 */
   if ((S.state === 'bossq' || S.state === 'quiz') && (e.code === 'Space' || (S.state === 'bossq' && /Enter/.test(e.code)))) { e.preventDefault(); return; } /* 문제 창에서 스페이스는 아무것도 안 함 (싸우던 손이 눌러도) */
   if (S.state === 'bossq') { const nb = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (nb) { e.preventDefault(); bossQuizPick(+nb[2] - 1); return; } return; } /* 보기는 숫자키로 고른다 — 문제 창·공략 덱·연습 문제 모두 (2026-11-30 선생님) */
   if (S.state === 'quiz' && S.q) {
@@ -7225,7 +7235,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-171';
+const VERSION = '2026-11-30-172';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
