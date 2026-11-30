@@ -1684,7 +1684,7 @@ function sampF(F, x, y) {
 }
 function landD(x, y) { return sampF(LD, x, y); } /* 지형 모양(육계사주가 없는 바닷가) */
 const SHORE = 26; /* 바닷가에서 이만큼 안쪽까지만 걸어갈 수 있다 */
-function walkable(x, y) { if (IN_CAVE) return caveWalk(x, y); return sampF(BAR_OPEN && LDO ? LDO : LD, x, y) > SHORE; }
+function walkable(x, y) { if (FIN) return inIsle(x, y, 0.94); if (IN_CAVE) return caveWalk(x, y); return sampF(BAR_OPEN && LDO ? LDO : LD, x, y) > SHORE; }
 /* 섬 안인가 (k 는 섬 크기에 곱하는 배율) */
 function inIsle(x, y, k) { if (!ISLE) return false; const a = (x - ISLE.x) / ISLE.rx, b = (y - ISLE.y) / ISLE.ry; return a * a + b * b < k * k; }
 
@@ -2356,6 +2356,7 @@ function vn2(x, y, s) {
 }
 /* 물가와 모닥불 둘레는 땅을 평평하게 고른다 */
 function hAt(x, y) {
+  if (FIN) return 0; /* 최종 결전: 우주에 뜬 평평한 단 */
   if (IN_CAVE && inCaveBox(x, y)) return 0; /* 동굴 바닥 */
   let h = rawH(x, y);
   if (BAR_RISE > 0) { const b = barH(x, y); if (b > h && landD(x, y) < 50) h = b; } /* 모래사장은 바다 위에서만 (땅 위로 삐져나오지 않게) */
@@ -3276,22 +3277,36 @@ function init3d() {
   const pivot = (par, x, y, z) => { const p = new T.Group(); p.position.set(x, y, z); par.add(p); return p; };
   const leg = (par, x, y, z, len, r, hex) => { const p = pivot(par, x, y, z); part(p, 'cyl', hex, 0, -len / 2, 0, r, len, r); return p; };
   const BMAKE = {
-    sun() { /* ☀ 태양신: 이글거리는 해 얼굴, 돌아가는 햇살 열두 갈래, 빛 고리 — 단계마다 하양 → 주황 → 빨강, 극지 단계에선 낮게 뜬다 */
-      const g = new T.Group(), I = pivot(g, 0, 0, 0), C = pivot(I, 0, 2.7, 0), RY = pivot(C, 0, 0, 0); C.rotation.x = -0.45; /* 얼굴을 살짝 위로 (내려다보는 카메라 쪽) */ C.scale.setScalar(1.25); /* 최종 보스답게 크게 */
-      const coreM = new T.MeshStandardMaterial({ color: '#ffd84a', emissive: '#ff9a00', emissiveIntensity: 0.5, roughness: 0.5, flatShading: true });
-      const rayM = new T.MeshStandardMaterial({ color: '#ffc23a', emissive: '#ff7a00', emissiveIntensity: 0.45, flatShading: true });
-      const haloM = new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.4, depthWrite: false });
-      part(C, 'ico1', coreM, 0, 0, 0, 1.3);
-      const face = '#6a2a00'; part(C, 'sph', face, -0.42, 0.22, 1.17, 0.17, 0.24, 0.1); part(C, 'sph', face, 0.42, 0.22, 1.17, 0.17, 0.24, 0.1); part(C, 'box', face, 0, -0.4, 1.2, 0.62, 0.1, 0.08);
-      part(C, 'sph', '#ffffff', -0.38, 0.29, 1.25, 0.055); part(C, 'sph', '#ffffff', 0.46, 0.29, 1.25, 0.055);
-      for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, L = k % 2 ? 0.75 : 1.2, r = 1.5 + L / 2; part(RY, 'cone', rayM, Math.cos(a) * r, Math.sin(a) * r, 0, 0.3, L, 0.3, 0, 0, a - Math.PI / 2); }
-      const halo = part(C, 'tor', haloM, 0, 0, 0, 1.8, 1.8, 2); halo.castShadow = false;
-      const glowD = part(I, 'cyl', new T.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.22, depthWrite: false }), 0, 0.06, 0, 2.6, 0.02, 2.6); glowD.castShadow = false;
-      const PH = { 1: ['#ffd84a', '#ff9a00', '#ffc23a'], 2: ['#ffb347', '#ff6a00', '#ff9a3c'], 3: ['#ff7a4a', '#d8300a', '#ff5a2a'] }, cA = new T.Color(), cB = new T.Color();
+    sun() { /* ☀ 태양신: 빛의 갑옷을 입고 떠 있는 거인 — 등 뒤에 햇살 만다라, 가슴에 태양 핵, 들어 올린 두 손에 불덩이, 아래는 타오르는 불꽃, 빛의 날개 */
+      const g = new T.Group(), I = pivot(g, 0, 0, 0), B = pivot(I, 0, 1.2, 0);
+      const em = (hex, k) => new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: k, roughness: 0.35, metalness: 0.2, flatShading: true });
+      const add = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      const GOLD = new T.MeshStandardMaterial({ color: '#e8b440', metalness: 0.75, roughness: 0.3, flatShading: true }), DARK = new T.MeshStandardMaterial({ color: '#3a2410', metalness: 0.5, roughness: 0.5, flatShading: true });
+      const coreM = em('#fff4c0', 1.0), fireM = em('#ff9a1a', 0.7), haloM = em('#ffd34d', 0.55), orbM = em('#ffcf3a', 1.1);
+      const nc = o => { o.castShadow = false; return o; };
+      const fl = [['#ff7a1a', 0.85, 1.25, 2.6], ['#ffb347', 0.7, 0.95, 2.2], ['#fff1a8', 0.6, 0.6, 1.7]].map(p => nc(part(B, 'cone', add(p[0], p[1]), 0, -0.3, 0, p[2], p[3], p[2], Math.PI)));
+      part(B, 'ico1', GOLD, 0, 1.9, 0, 1.15, 1.35, 0.8); part(B, 'box', DARK, 0, 1.15, 0, 1.3, 0.22, 0.85);
+      nc(part(B, 'ico1', coreM, 0, 2.0, 0.62, 0.42)); nc(part(B, 'tor', add('#fff1a8', 0.6), 0, 2.0, 0.66, 0.6, 0.6, 0.8));
+      [-1, 1].forEach(sd => { part(B, 'dod', GOLD, sd * 1.25, 2.75, 0, 0.55, 0.45, 0.55); part(B, 'cone', GOLD, sd * 1.45, 3.15, 0, 0.22, 0.7, 0.22, 0, 0, -sd * 0.6); });
+      const orbs = [-1, 1].map(sd => { const A = pivot(B, sd * 1.35, 2.6, 0); A.rotation.z = sd * 2.1; part(A, 'cyl', GOLD, 0, -0.75, 0, 0.22, 1.5, 0.22); part(A, 'sph', GOLD, 0, -1.55, 0, 0.28); const o = nc(part(A, 'ico1', orbM, 0, -2.05, 0, 0.42)); nc(part(A, 'sph', add('#ffb347', 0.35), 0, -2.05, 0, 0.75)); return o; });
+      const H = pivot(B, 0, 3.55, 0); part(H, 'dod', GOLD, 0, 0, 0, 0.55, 0.68, 0.55); part(H, 'box', DARK, 0, 0.05, 0.42, 0.7, 0.16, 0.12);
+      [-0.18, 0.18].forEach(x => nc(part(H, 'box', em('#fff7d0', 1.8), x, 0.06, 0.5, 0.18, 0.06, 0.04)));
+      for (let k = 0; k < 7; k++) { const a = (k - 3) * 0.32; part(H, 'cone', GOLD, Math.sin(a) * 0.45, 0.75 + (k === 3 ? 0.3 : 0), -0.05, 0.1, k === 3 ? 0.9 : 0.6, 0.1, 0, 0, -a * 0.8); }
+      const HL = pivot(B, 0, 3.3, -0.75), RY = pivot(HL, 0, 0, 0);
+      const ring1 = nc(part(HL, 'tor', haloM, 0, 0, 0, 1.9, 1.9, 1.6)), ring2 = nc(part(HL, 'tor', add('#fff1a8', 0.5), 0, 0, 0, 1.35, 1.35, 1.2));
+      for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, L = k % 2 ? 0.8 : 1.4, r = 2.0 + L / 2; nc(part(RY, 'cone', k % 2 ? fireM : haloM, Math.cos(a) * r, Math.sin(a) * r, 0, 0.2, L, 0.08, 0, 0, a - Math.PI / 2)); }
+      const wings = [-1, 1].map(sd => { const W = pivot(B, sd * 0.9, 2.6, -0.5); [0, 1, 2].forEach(k => nc(part(W, 'cone', add('#ffd34d', 0.42 - k * 0.1), sd * (1.3 + k * 0.45), 0.5 + k * 0.55, 0, 0.16, 3.0 - k * 0.6, 0.04, 0, 0, -sd * (1.05 + k * 0.25)))); return W; });
+      const PH = { 1: ['#ffd34d', '#fff4c0', '#ff9a1a'], 2: ['#ff9a3c', '#ffd27a', '#ff6a00'], 3: ['#ff4a2a', '#ffb0a0', '#d8200a'] }, cA = new T.Color(), FH = [2.6, 2.2, 1.7];
       return { g, legs: [], anim(a, t) {
-        const p = PH[a.phase || 1], low = a.phase === 3 ? 0.5 : 0; C.position.y = 3.1 - low + Math.sin(t * 1.5) * 0.25; RY.rotation.z = t * (a.phase === 3 ? 0.9 : 0.45);
-        cA.set(p[0]); cB.set(p[1]); coreM.color.lerp(cA, 0.08); coreM.emissive.lerp(cB, 0.08); rayM.color.lerp(cA.set(p[2]), 0.08); haloM.color.lerp(cA, 0.08);
-        coreM.emissiveIntensity = 0.5 + Math.sin(t * 3) * 0.12; halo.scale.setScalar(1.8 + Math.sin(t * 2.2) * 0.1); } };
+        const p = PH[a.phase || 1], low = a.phase === 3 ? 0.4 : 0;
+        B.position.y = 1.2 - low + Math.sin(t * 1.3) * 0.22; RY.rotation.z = t * (a.phase === 3 ? 0.8 : 0.35); ring2.rotation.z = -t * 0.6;
+        cA.set(p[0]); haloM.color.lerp(cA, 0.06); haloM.emissive.lerp(cA, 0.06); orbM.emissive.lerp(cA, 0.06);
+        cA.set(p[1]); coreM.color.lerp(cA, 0.06); coreM.emissive.lerp(cA, 0.06); coreM.emissiveIntensity = 1.0 + Math.sin(t * 3) * 0.3;
+        cA.set(p[2]); fireM.color.lerp(cA, 0.06); fireM.emissive.lerp(cA, 0.06);
+        fl.forEach((o, k) => { o.scale.y = FH[k] * (1 + 0.12 * Math.sin(t * 9 + k * 2)); o.material.color.lerp(cA.set(k === 2 ? p[1] : k === 0 ? p[2] : p[0]), 0.06); });
+        orbs.forEach((o, k) => o.scale.setScalar(0.42 * (1 + 0.15 * Math.sin(t * 4 + k * 3))));
+        wings.forEach((w, k) => { w.rotation.z = (k ? -1 : 1) * Math.sin(t * 1.6) * 0.08; });
+      } };
     },
     af() { /* 덩굴 골렘: 덩굴·이끼로 덮인 나무 거인 */
       const g = new T.Group(), I = pivot(g, 0, 0, 0), BR = '#5a3d25', W = '#6b4a2e', MO = '#3f8f4a', LF = '#2c9556';
@@ -3830,20 +3845,22 @@ function render3d(dt) {
   } else {
     R.here.visible = false; /* 발밑 고리는 거슬린다고 하셔서 끔 */
     /* 반 박자 늦게 따라오고, 꽝일 때는 잠깐 흔들린다 */
-    if (Math.hypot(px - R.cx, pz - R.cz) > 12) { R.cx = px; R.cz = pz; }
-    R.cx += (px - R.cx) * Math.min(1, dt * 7); R.cz += (pz - R.cz) * Math.min(1, dt * 7);
+    let fx = px, fz = pz; { const B = FIN && !S.bossBeat ? boss() : null; if (B && B.mode !== 'gone' && B.mode !== 'sleep') { const bx = B.x * K, bz = B.y * K, d = Math.hypot(bx - px, bz - pz), w = 0.38 * Math.min(1, 22 / Math.max(22, d)); fx = px + (bx - px) * w; fz = pz + (bz - pz) * w; } } /* 최종 결전: 캐릭터와 태양신 사이를 본다 */
+    if (Math.hypot(fx - R.cx, fz - R.cz) > 12) { R.cx = fx; R.cz = fz; }
+    R.cx += (fx - R.cx) * Math.min(1, dt * 5); R.cz += (fz - R.cz) * Math.min(1, dt * 5);
     R.shake = Math.max(0, R.shake - dt * 2.2);
     const sx = (Math.random() - 0.5) * R.shake * 0.9, sy = (Math.random() - 0.5) * R.shake * 0.9;
-    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else { const ip = S.introT > 0 ? Math.min(1, S.introT / INTRO_T) : 0, ie = ip * ip * (3 - 2 * ip), ck = R.camK || 1; R.cam.position.set(R.cx + sx + ie * 22, R.camY + 23.5 * ck * (1 + ie * 3.2) + sy, R.cz + 25 * ck * (1 + ie * 1.4)); } /* 시작 연출: 하늘에서 내려온다 */ /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
+    if (IN_CAVE) R.cam.position.set(R.cx + sx, R.camY + 22 + sy, R.cz + 14.5); /* 동굴 안: 벽에 가리지 않게 더 위에서 */ else { const ip = S.introT > 0 ? Math.min(1, S.introT / INTRO_T) : 0, ie = ip * ip * (3 - 2 * ip), ck = (R.camK || 1) * (FIN ? 1.4 : 1); /* 최종 결전은 더 멀리서 */ R.cam.position.set(R.cx + sx + ie * 22, R.camY + 23.5 * ck * (1 + ie * 3.2) + sy, R.cz + 25 * ck * (1 + ie * 1.4)); } /* 시작 연출: 하늘에서 내려온다 */ /* 맵이 커져서 조금 더 멀리서 (예전 18.8, 20) */
     R.cam.lookAt(R.cx + sx, R.camY + 1.2 + sy, R.cz);
   }
   R.sun.position.set(px + 14, R.camY + 26, pz + 9); R.sun.target.position.set(px, R.camY, pz); R.sun.target.updateMatrixWorld();
   /* 하늘빛은 구역에 따라 천천히 바뀐다 */
   const WXE = wxOn();
-  R.skyT.set(IN_CAVE ? '#05060a' : WXE ? WXE.sky : SKY[S.zone]);
+  R.skyT.set(FIN ? '#06061a' : IN_CAVE ? '#05060a' : WXE ? WXE.sky : SKY[S.zone]);
   if (!IN_CAVE) { const fg = R.scene.fog, tn = WXE && WXE.fog ? WXE.fog[0] : 64, tf = WXE && WXE.fog ? WXE.fog[1] : 150, k = Math.min(1, dt * 1.5); fg.near += (tn - fg.near) * k; fg.far += (tf - fg.far) * k; if (S.introT > 0) { const ip = Math.min(1, S.introT / INTRO_T); fg.near = Math.max(fg.near, 64 + ip * 140); fg.far = Math.max(fg.far, 150 + ip * 300); } } /* 안개·모래폭풍·눈보라: 먼 곳이 흐려진다 */
   R.sky.lerp(R.skyT, Math.min(1, dt * 2));
   R.scene.background.copy(R.sky); R.scene.fog.color.copy(R.sky);
+  if (FIN && R.arena) { R.scene.fog.near = 180; R.scene.fog.far = 700; R.finHide.forEach(o => { o.visible = false; }); R.arena.userData.anim(t); } /* 결전장 밖의 세상은 늘 감춘다 */
   R.water.position.y = -0.8;
   R.torch.position.set(px, ph + 6.5, pz + 2.5);
   if (CAVE && R.steles.length) { S.cmarks.forEach((m, i) => { const o = R.steles[i]; if (o) { o.q.visible = !m.solved; o.flag.visible = m.solved; } }); R.caveExit.visible = !!S.caveDone; }
@@ -3951,7 +3968,7 @@ function draw(dt) {
     }
   }
   /* 작은 지도: 꼭 알아야 하는 것만 — 나, 푼 문제, 대왕의 섬과 모래길 (물가·모닥불·화난 동물·찾아야 할 것은 표시하지 않는다) */
-  const mx = VW - MINI_W - 12, my = VH - MINI_H - 12;
+  const mx = FIN ? -9999 : VW - MINI_W - 12, my = VH - MINI_H - 12; /* 결전장(아공간)에선 작은 지도를 그리지 않는다 */
   ctx.fillStyle = 'rgba(7,16,30,.72)'; rr(mx - 6, my - 6, MINI_W + 12, MINI_H + 12, 8);
   ctx.drawImage(miniCv, mx, my);
   if (S.state === 'play' || S.state === 'quiz') { /* 작은 지도 위 탭: 지금 기후와 그 기후 문제를 풀었는지 (2026-11-30 다시 디자인) */
@@ -4052,7 +4069,7 @@ function draw(dt) {
   if (S.introT > 0 && S.state === 'play') { /* 탐험 시작 연출 */
     const p = 1 - Math.min(1, S.introT / INTRO_T), dk = Math.max(0, 1 - p * 3.2);
     ctx.save();
-    if (dk > 0) { ctx.fillStyle = 'rgba(4,10,20,' + dk.toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+    if (dk > 0) { ctx.fillStyle = (FIN ? 'rgba(255,244,214,' : 'rgba(4,10,20,') + dk.toFixed(3) + ')'; /* 결전장으로 넘어갈 땐 하얀 빛 */ ctx.fillRect(0, 0, VW, VH); }
     const a = p < 0.16 ? 0 : p < 0.3 ? (p - 0.16) / 0.14 : p > 0.84 ? Math.max(0, (1 - p) / 0.16) : 1;
     if (a > 0) {
       const k = Math.min(1, (VW - 24) / 440) * (p < 0.3 ? 0.86 + 0.14 * a : 1);
@@ -4092,7 +4109,7 @@ function renderHud() {
   { const el = $('hTools'), s = Object.keys(TOOLS).filter(k => toolN(k) > 0).map(k => TOOLS[k][0] + toolN(k)).join(' '); el.hidden = !s; el.textContent = s; el.title = '대왕 전투 도구(대왕과 싸울 때 저절로 쓰여요)'; }
   { const M = MODS[S.mod], el = $('hMod'); el.hidden = !M; if (M) { const p = M.prog ? M.prog() : null; el.textContent = M.ic + ' ' + (S.modGot ? '도전 성공 ✓' : p ? Math.min(p[0], p[1]) + '/' + p[1] : '도전 중'); el.title = M.name + ' · ' + M.goal; } }
   const z = ZK[S.zone];
-  $('hZone').textContent = IN_CAVE && CAVE ? CAVEZ[CAVE.type].zone + ' · ' + CAVEZ[CAVE.type].name : (z.zone === z.name ? z.name : z.zone + ' · ' + z.short) + (wxOn() ? ' · ' + wxOn().name + '!' : '');
+  $('hZone').textContent = FIN ? '☀ 최종 결전 · ' + (boss() && boss().cfg.ttl || '태양신의 시련') : IN_CAVE && CAVE ? CAVEZ[CAVE.type].zone + ' · ' + CAVEZ[CAVE.type].name : (z.zone === z.name ? z.name : z.zone + ' · ' + z.short) + (wxOn() ? ' · ' + wxOn().name + '!' : '');
 }
 
 const ZONE_LINE = { af: '1년 내내 덥고 비가 많아요 (오후마다 스콜)', aw: '비가 오는 우기와 메마른 건기가 뚜렷해요', bw: '비보다 증발이 많아 1년 내내 메말라요', bs: '짧은 우기에 풀이 자라는 넓은 초원이에요',
@@ -4202,7 +4219,7 @@ function update(dt) {
   else { S.zoneT += dt; if (S.zoneT > 0.5) { S.zonePend = null; enterZone(z); } }
 
   /* 섬에 들어서고 나가기 (육계사주가 열린 뒤에는 대왕 음악) */
-  { const on = !!ISLE && inIsle(S.x, S.y, 1.02); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast(FIN ? '☀ 태양신의 시련! 해가 움직일 때마다 기후 문제가 나와요' : '「' + bossName() + '」(' + stars(ISLE.boss) + ')의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
+  { const on = FIN || (!!ISLE && inIsle(S.x, S.y, 1.02)); if (on !== S.onIsle) { S.onIsle = on; if (on && BAR_OPEN && !S.bossBeat && mountIs('giant') && !S.giantGot) { S.giantGot = 1; S.tools = S.tools || {}; S.tools.shield = Math.min(TOOL_MAX, toolN('shield') + 1); pop(S.x, S.y, '❄ 얼음 갑옷!', '#bfe6fa'); renderHud(); } if (BAR_OPEN && !S.bossBeat) musicStart(on ? 'boss' : S.zone); if (on && BAR_OPEN && !S.bossBeat) toast(FIN ? '☀ 태양신의 시련! 해가 움직일 때마다 기후 문제가 나와요' : '「' + bossName() + '」(' + stars(ISLE.boss) + ')의 섬이에요! 대왕을 물리치면 탐험 성공'); } }
   if ((BAR_OPEN || IN_CAVE) && S.haz && S.haz.length) { hazStep(dt); if (S.state !== 'play') return; }
   if (S.barStarted && BAR_RISE < 1) {
     BAR_RISE = Math.min(1, BAR_RISE + dt / 3.6); setBarMesh();
@@ -4358,16 +4375,16 @@ const GRADE_K = { 1: { hp: 0.85, spd: 1, rest: 1.05 }, 2: { hp: 1, spd: 1.05, re
 function stars(z) { return '★'.repeat(GRADE[z] || 1); }
 /* ☀ 최종 결전 태양신: 해의 높이(위도)가 바뀌는 세 단계. 공격은 섬의 대왕들과 같은 판을 쓰고, 단계가 넘어갈 때마다 그 위도의 기후 문제가 나온다 */
 const SUN_PH = {
-  1: { name: '태양신', hp: 30, spd: 80, body: 150, top: 5.6, atk: ['rain', 'nova', 'hunt'], fx: 'sun', fx2: 'fire', rainN: 8, rainR: 100, stompR: 240, ttl: '적도의 해', line: '해가 머리 위에서 이글거려요! 하늘에서 떨어지는 빛을 피해요' },
-  2: { name: '태양신', hp: 30, spd: 90, body: 150, top: 5.6, atk: ['fan', 'rain', 'spiral'], fx: 'sun', fx2: 'fire', rainN: 7, rainR: 95, stompR: 240, ttl: '중위도의 해', line: '해의 높이가 오르내리며 여름과 겨울이 번갈아 와요' },
-  3: { name: '태양신', hp: 30, spd: 95, body: 150, top: 5.6, atk: ['beam', 'spiral', 'tornado', 'hunt'], fx: 'ice', fx2: 'ice', rainN: 7, rainR: 95, stompR: 240, beam: { len: 760, w: 120, col: '#ff8a5a', word: '쨍!' }, tor: '#ffffff', ttl: '극지의 낮은 해', line: '해가 낮게 비스듬히 비춰요! 길게 깔리는 빛과 눈보라를 피해요' }
+  1: { name: '태양신', hp: 30, spd: 80, body: 150, top: 7.2, atk: ['rain', 'nova', 'hunt'], fx: 'sun', fx2: 'fire', rainN: 8, rainR: 100, stompR: 240, ttl: '적도의 해', line: '해가 머리 위에서 이글거려요! 하늘에서 떨어지는 빛을 피해요' },
+  2: { name: '태양신', hp: 30, spd: 90, body: 150, top: 7.2, atk: ['fan', 'rain', 'spiral'], fx: 'sun', fx2: 'fire', rainN: 7, rainR: 95, stompR: 240, ttl: '중위도의 해', line: '해의 높이가 오르내리며 여름과 겨울이 번갈아 와요' },
+  3: { name: '태양신', hp: 30, spd: 95, body: 150, top: 7.2, atk: ['beam', 'spiral', 'tornado', 'hunt'], fx: 'ice', fx2: 'ice', rainN: 7, rainR: 95, stompR: 240, beam: { len: 760, w: 120, col: '#ff8a5a', word: '쨍!' }, tor: '#ffffff', ttl: '극지의 낮은 해', line: '해가 낮게 비스듬히 비춰요! 길게 깔리는 빛과 눈보라를 피해요' }
 };
 const SUN_Q = { 1: ['af', 'aw', 'bw', 'bs'], 2: ['cs', 'cb', 'cm'], 3: ['d', 'e', 'h'] }; /* 단계를 넘길 때 나오는 문제: 열대·건조 → 온대 → 냉대·한대·고산 (마지막은 태양신을 이긴 뒤) */
 const BOSS = {
   af: { name: '덩굴 골렘', hp: 30, spd: 105, body: 130, top: 7.6, atk: ['stomp', 'rain', 'beam'], ex: ['spiral', 'hunt'], fx2: 'rain', stompR: 240, rainN: 6, rainR: 95, fx: 'rain', beam: { len: 440, w: 130, col: '#3f9a4d', word: '휘익!' } },
   aw: { name: '들불 사자', hp: 30, spd: 150, body: 115, top: 5.2, atk: ['charge', 'fire', 'charge2'], ex: ['fan', 'nova'], fx2: 'fire', len: 560 },
   bw: { name: '모래 전갈', hp: 30, spd: 120, body: 125, top: 5.4, atk: ['ambush', 'tornado', 'beam'], ex: ['fan', 'hunt'], fx2: 'ambush', beam: { len: 380, w: 100, col: '#3a2a14', word: '콕!' }, tor: '#e8cf94' },
-  bs: { name: '바람 말', hp: 30, spd: 165, body: 110, top: 5.6, atk: ['charge2', 'tornado'], ex: ['fan', 'nova'], fx2: 'stomp', len: 580, tor: '#e6f2f6' },
+  bs: { name: '바람 말', hp: 30, spd: 165, body: 110, top: 7.2, atk: ['charge2', 'tornado'], ex: ['fan', 'nova'], fx2: 'stomp', len: 580, tor: '#e6f2f6' },
   cs: { name: '올리브 거북', hp: 32, spd: 80, body: 160, top: 7.4, atk: ['stomp', 'rain', 'roll'], ex: ['spiral', 'fan'], fx2: 'olive', stompR: 235, rainN: 5, rainR: 105, fx: 'sun' },
   cb: { name: '안개 유령', hp: 28, spd: 125, body: 110, top: 7.4, atk: ['ambush', 'rain'], ex: ['hunt', 'spiral'], fx2: 'drizzle', rainN: 10, rainR: 70, fx: 'drizzle' },
   cm: { name: '장마 이무기', hp: 30, spd: 140, body: 115, top: 5.4, atk: ['charge', 'rain'], ex: ['spiral', 'charge2'], fx2: 'rain', len: 640, rainN: 7, rainR: 90, fx: 'rain' },
@@ -4626,7 +4643,7 @@ function bossQuizEnd() {
   $('bq').hidden = true; BQ = null;
   if (S.state !== 'bossq') return;
   if (fin) { S.state = 'play'; finalWin(c); return; } /* 태양신의 마지막 시험 → 엔딩 */
-  if (a.kind === 'sun') note('☀ ' + a.cfg.ttl + ': ' + a.cfg.line);
+  if (a.kind === 'sun') { note('☀ ' + a.cfg.ttl + ': ' + a.cfg.line); renderHud(); }
   S.state = 'play'; S.bqGood = c;
   if (st > 0) { a.mode = 'dazed'; a.t = st; a.mv = false; pop(a.x, a.y, '비틀비틀~', '#ffe14d'); if (c === BQ_N) fanfare(); toast(c + '/3 정답! 지금 때려요'); }
   else { a.mode = 'chase'; a.cool = 0.8; note('공략 실패! 피하면서 빈틈을 노려요'); }
@@ -4701,6 +4718,49 @@ function certSave() {
   const cw = 118, x0 = W / 2 - (ZONES.length * cw - 16) / 2; ZONES.forEach((z, i) => { const x = x0 + i * cw; c.fillStyle = z.color; c.beginPath(); c.roundRect ? c.roundRect(x, 860, cw - 16, 64, 14) : c.rect(x, 860, cw - 16, 64); c.fill(); c.fillStyle = '#07131f'; c.font = '800 28px ' + F; c.fillText(z.code, x + (cw - 16) / 2, 903); });
   const d = END ? END.date : new Date(); c.fillStyle = '#7a5a20'; c.font = '600 32px ' + F; c.fillText(d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신', W / 2, 1010);
   cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '기후박사_인증서.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); });
+}
+/* ☀ 결전장(아공간): 우주에 뜬 둥근 단 — 위에서 본 지구처럼 가운데 극지에서 가장자리 적도까지 기후 띠, 둘레에 열 수호신의 수정, 별과 성운 */
+function finArena() {
+  if (!R || !ISLE) return;
+  const T = R.T, g = new T.Group(), rx = ISLE.rx * K, rz = ISLE.ry * K; g.position.set(ISLE.x * K, 0, ISLE.y * K); R.scene.add(g);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const c = cv.getContext('2d'), M = 512;
+  const BANDS = [['#2f9a4d', 1], ['#3ecf8e', 0.9], ['#d4e157', 0.82], ['#e8cf94', 0.72], ['#f0b455', 0.64], ['#4cb5f5', 0.56], ['#f29fb5', 0.48], ['#8fd3c0', 0.38], ['#bfe6fa', 0.24], ['#f4faff', 0.13]]; /* 가장자리 적도 → 가운데 극 */
+  BANDS.forEach(b => { c.fillStyle = b[0]; c.beginPath(); c.arc(M, M, M * b[1], 0, 7); c.fill(); });
+  c.fillStyle = 'rgba(12,8,32,.55)'; c.fillRect(0, 0, 1024, 1024); { const vg = c.createRadialGradient(M, M, M * 0.2, M, M, M); vg.addColorStop(0, 'rgba(255,220,140,.12)'); vg.addColorStop(1, 'rgba(8,4,24,.35)'); c.fillStyle = vg; c.fillRect(0, 0, 1024, 1024); } /* 띠는 은은하게 (돌판에 새긴 느낌) */
+  c.strokeStyle = 'rgba(255,214,110,.75)'; c.lineWidth = 3; [0.98, 0.72, 0.48, 0.24].forEach(r => { c.beginPath(); c.arc(M, M, M * r, 0, 7); c.stroke(); });
+  c.strokeStyle = 'rgba(255,214,110,.35)'; c.lineWidth = 2; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; c.beginPath(); c.moveTo(M + Math.cos(a) * M * 0.24, M + Math.sin(a) * M * 0.24); c.lineTo(M + Math.cos(a) * M * 0.98, M + Math.sin(a) * M * 0.98); c.stroke(); }
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  const top = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, roughness: 0.85 })); top.scale.set(rx, 1, rz); top.position.y = 0.01; top.receiveShadow = true; g.add(top);
+  const side = new T.Mesh(new T.CylinderGeometry(1, 0.86, 1.6, 96, 1, true), new T.MeshStandardMaterial({ color: '#2a2148', roughness: 0.8, side: T.DoubleSide })); side.scale.set(rx, 1, rz); side.position.y = -0.8; g.add(side);
+  const under = new T.Mesh(new T.ConeGeometry(1, 1, 9), new T.MeshStandardMaterial({ color: '#1c1630', roughness: 0.9, flatShading: true })); under.rotation.x = Math.PI; under.scale.set(rx * 0.86, 14, rz * 0.86); under.position.y = -8.6; g.add(under);
+  const rim = new T.Mesh(new T.TorusGeometry(1, 0.008, 8, 160), new T.MeshStandardMaterial({ color: '#ffcf5a', emissive: '#ff9a00', emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 })); rim.rotation.x = Math.PI / 2; rim.scale.set(rx, rz, rx); rim.position.y = 0.08; g.add(rim);
+  const add = (hex, op) => new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+  const pil = new T.MeshStandardMaterial({ color: '#3a3060', roughness: 0.7, flatShading: true }), oct = new T.OctahedronGeometry(1, 0);
+  const crys = ZONES.map((z, i) => { const a = i / ZONES.length * 6.283 - Math.PI / 2, pg = new T.Group(); pg.position.set(Math.cos(a) * rx * 1.04, 0, Math.sin(a) * rz * 1.04); g.add(pg);
+    const p = new T.Mesh(new T.CylinderGeometry(0.45, 0.6, 2.6, 6), pil); p.position.y = 1.3; p.castShadow = true; pg.add(p);
+    const o = new T.Mesh(oct, new T.MeshStandardMaterial({ color: z.color, emissive: z.color, emissiveIntensity: 0.9, roughness: 0.2, flatShading: true })); o.scale.set(0.7, 1.25, 0.7); o.position.y = 4; pg.add(o);
+    const beam = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 40, 8, 1, true), add(z.color, 0.12)); beam.position.y = 24; pg.add(beam);
+    return { o: o, k: i }; });
+  /* 물가(분수)와 모닥불(화로): 체온을 식히고 녹이는 자리 */
+  const fires = [];
+  RELIEF.filter(r => inIsle(r[1], r[2], 1.05)).forEach(r => { const pg = new T.Group(); pg.position.set(r[1] * K - g.position.x, 0, r[2] * K - g.position.z); g.add(pg);
+    const base = new T.Mesh(new T.CylinderGeometry(1.6, 1.8, 0.5, 12), pil); base.position.y = 0.25; pg.add(base);
+    if (r[0] === 'water') { const w = new T.Mesh(new T.CylinderGeometry(1.35, 1.35, 0.1, 24), new T.MeshStandardMaterial({ color: '#5fc4ff', emissive: '#2a7fd0', emissiveIntensity: 0.6, roughness: 0.1, transparent: true, opacity: 0.9 })); w.position.y = 0.52; pg.add(w); }
+    else { const b = new T.Mesh(new T.CylinderGeometry(1.0, 0.7, 0.8, 8), new T.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.8 })); b.position.y = 0.9; pg.add(b); [['#ff7a1a', 0.8, 1.6], ['#ffd34d', 0.7, 1.1]].forEach(q => { const fo = new T.Mesh(new T.ConeGeometry(q[1], q[2], 8), add(q[0], 0.85)); fo.position.y = 1.3 + q[2] / 2; pg.add(fo); fires.push(fo); }); }
+  });
+  /* 별과 성운 */
+  const N = 1400, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u), r = 260 + Math.random() * 160; pos[i * 3] = Math.cos(th) * s * r; pos[i * 3 + 1] = u * r * 0.8 + 40; pos[i * 3 + 2] = Math.sin(th) * s * r; }
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(pos, 3));
+  const stars = new T.Points(sg, new T.PointsMaterial({ color: '#ffffff', size: 1.8, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.9 })); stars.frustumCulled = false; g.add(stars);
+  const neb = (col, x, y, z, s) => { const nc = document.createElement('canvas'); nc.width = nc.height = 128; const n = nc.getContext('2d'), gr = n.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(0, 0, 128, 128);
+    const nt = new T.CanvasTexture(nc); const sp = new T.Sprite(new T.SpriteMaterial({ map: nt, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending })); sp.position.set(x, y, z); sp.scale.set(s, s, 1); g.add(sp); };
+  neb('rgba(150,80,255,.55)', -180, 60, -260, 340); neb('rgba(60,140,255,.45)', 220, 20, -220, 300); neb('rgba(255,150,60,.4)', 0, 110, -330, 380); neb('rgba(255,90,160,.3)', -260, -30, 120, 260); neb('rgba(80,220,200,.3)', 280, 40, 180, 260);
+  g.userData.anim = tt => { crys.forEach(q => { q.o.position.y = 4 + Math.sin(tt * 1.3 + q.k) * 0.35; q.o.rotation.y = tt * 0.8 + q.k; }); stars.rotation.y = tt * 0.004; fires.forEach((o, k) => { o.scale.y = 1 + 0.18 * Math.sin(tt * 10 + k * 2); }); };
+  R.arena = g;
+  /* 감출 것: 결전장·캐릭터·대왕·공격 표시·효과·아이템·빛을 뺀 세상 전부 */
+  const keep = new Set([g, R.pl, R.slash, R.here]); const B = boss(); if (B) { keep.add(B.g); keep.add(B.lane); keep.add(B.ring); }
+  R.hzC.forEach(h => keep.add(h.d)); R.hzL.forEach(l => keep.add(l)); R.hzT.forEach(o => keep.add(o)); R.fx.forEach(o => keep.add(o.m)); R.items.forEach(o => keep.add(o.g));
+  R.finHide = R.scene.children.filter(o => !keep.has(o) && !o.isLight && o !== R.sun.target);
 }
 function bossDown(a) {
   if (a.kind === 'sun') {
@@ -4818,7 +4878,7 @@ function faintField() {
   S.faint++;
   S.hearts = MAX_HEARTS; S.temp = 50; S.tempGrace = 2;
   const atBoss = BAR_OPEN && ISLE && !S.bossBeat; /* 대왕과 싸우다 쓰러지면 육계사주 들머리에서 다시 (먼 베이스캠프까지 가지 않게) */
-  if (atBoss) { S.x = ISLE.ax; S.y = ISLE.ay; } else { S.x = CAMP[0] - 70; S.y = CAMP[1] + 40; } stopMoving(); S.dashT = 0;
+  if (atBoss && FIN) { S.x = ISLE.x; S.y = ISLE.y + ISLE.ry * 0.62; } else if (atBoss) { S.x = ISLE.ax; S.y = ISLE.ay; } else { S.x = CAMP[0] - 70; S.y = CAMP[1] + 40; } stopMoving(); S.dashT = 0;
   S.items.forEach(it => { if (it.k === 'heart' && it.drop === undefined) { it.got = false; it.told = false; } });
   /* 아이템이 끌려와 있었을 수 있으니 하트는 제자리로 돌려놓는다 */
   S.items.forEach((it, i) => { if (it.k === 'heart' && i < ITEM_POS.length) { it.x = ITEM_POS[i][1]; it.y = ITEM_POS[i][2]; } });
@@ -6536,7 +6596,7 @@ function startGame(run, tut, fin) {
       else if (B && run.bh === 0) { B.hp = 0; B.dropped = 3; B.mode = 'gone'; B.g.visible = false; S.bossBeat = true; bossLoot(B, B.hx, B.hy); } }
   } else if (!tut && !fin) clearRun(); /* 연습·최종 결전은 저장해 둔 탐험을 건드리지 않는다 */
   S.state = 'play';
-  if (FIN) { S.markers.forEach(m => { if (m.quiz) { m.solved = true; m.opened = true; m.seen = true; } }); S.barStarted = true; BAR_RISE = 1; BAR_OPEN = true; S.x = ISLE.ax; S.y = ISLE.ay; } /* 최종 결전: 모래길이 열린 섬 앞에서 바로 */
+  if (FIN) { S.markers.forEach(m => { if (m.quiz) { m.solved = true; m.opened = true; m.seen = true; } }); S.barStarted = true; BAR_RISE = 1; BAR_OPEN = true; S.x = ISLE.x; S.y = ISLE.y + ISLE.ry * 0.62; finArena(); } /* 최종 결전: 우주의 결전장 남쪽 끝에서 */
   S.introHead = fin ? '최종 결전' : '이번 지도'; S.introName = fin ? '태양신의 시련' : MAP.name;
   S.introT = tut ? 0 : INTRO_T; S.introLine = fin ? '태양신이 내려와요! 해가 움직일 때마다 기후 문제가 나와요' : run ? '이어서 탐험! 남은 문제 ' + (ZONES.length - doneCount()) + '개' : '탐험 시작! 숨은 문제 열 개를 찾아요';
   if (S.introT) chime([67, 72, 76, 79]);
@@ -6837,7 +6897,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-139';
+const VERSION = '2026-11-30-140';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
