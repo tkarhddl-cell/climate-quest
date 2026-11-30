@@ -196,6 +196,14 @@ p { margin: 0; }
 .ipop-body .sub { margin: 0; font-size: 12.5px; color: var(--muted); }
 .ipop-body .ab2 { margin: 0; font-size: 14px; color: #ffe17a; font-weight: 700; }
 .ipop-body .btn { width: 100%; }
+/* 베이스캠프 가방 */
+#invView .panel.inv { width: min(720px, 100%); max-height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding: 14px 16px; overflow: hidden; }
+.inv-grid { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+.inv-grid .shop-it .pr { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.inv-grid .empty { grid-column: 1 / -1; margin: 18px 0; text-align: center; color: var(--muted); }
+.inv-now { margin: 0; min-height: 26px; }
+.shop-tabs button .n { margin-left: 4px; font-size: 11.5px; opacity: .8; }
+@media (max-height: 520px) { #invView .panel.inv { gap: 6px; padding: 10px 14px; } .inv-grid .shop-it img { width: 50px; height: 50px; } }
 .gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .gear-now b { color: var(--accent); font-size: 13px; margin-right: 2px; }
 .gear-now span { font-size: 12.5px; color: #ffd86a; background: rgba(255, 216, 106, .1); border: 1px solid rgba(255, 216, 106, .3); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
@@ -975,6 +983,14 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
     <div class="shop-top"><h2 id="shopTitle">🛒 상점</h2><span class="coinbal"><i class="gold" aria-hidden="true"></i> <b id="shopCoin">0</b></span><button id="btnShopClose" class="btn small" type="button">닫기</button></div>
     <div id="shopTabs" class="shop-tabs" role="tablist"></div>
     <div class="shop-body"><div id="shopGrid" class="shop-grid"></div><div id="shopInfo" class="shop-info"></div></div>
+  </section>
+</div>
+<div id="invView" class="overlay" hidden>
+  <section class="panel inv" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+    <div class="shop-top"><h2 id="invTitle">🎒 가방</h2><button id="btnInvClose" class="btn small primary" type="button">다 골랐어요</button></div>
+    <div id="invTabs" class="shop-tabs" role="tablist"></div>
+    <div id="invGrid" class="shop-grid inv-grid"></div>
+    <div id="invNow" class="gear-now inv-now"></div>
   </section>
 </div>
 <div id="itemPop" class="overlay ipop-wrap" hidden>
@@ -4071,7 +4087,7 @@ function update(dt) {
   { /* 베이스캠프: 들르면 하트가 가득 차고, 옷을 갈아입을 수 있다 (2026-11-30 선생님) */
     const atCamp = !IN_CAVE && !tutOn && Math.hypot(S.x - CAMP[0], S.y - CAMP[1]) < 130;
     if (atCamp && !S.atCamp && S.hearts < MAX_HEARTS) { S.hearts = MAX_HEARTS; pop(S.x, S.y - 10, '❤ 베이스캠프에서 쉬었어요', '#ff8fa3'); chime([72, 76, 79]); puff(S.x, S.y, 1, '#ff8fa3', 14, 2.4, 0.2, 0.7, 2, 0); renderHud(); }
-    if (atCamp !== !!S.atCamp) { S.atCamp = atCamp; $('btnDress').hidden = !(atCamp && who); }
+    if (atCamp !== !!S.atCamp) { S.atCamp = atCamp; $('btnDress').hidden = !atCamp; }
   }
   S.clock += dt; if (!tutOn) S.time += dt; /* 튜토리얼을 하는 동안은 시간이 흐르지 않는다 */
   S.saveT = (S.saveT || 0) + dt; if (S.saveT > 2) { S.saveT = 0; saveRun(); }
@@ -6001,7 +6017,6 @@ function itemPop(i) {
   box.append(big, h, sub, ab);
   const b = document.createElement('button'); b.type = 'button';
   if (have) { b.className = 'btn primary'; b.textContent = on ? '벗기' : '입기'; b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); $('itemPop').hidden = true; }); }
-  else if (p > 0 && S.state === 'dress') { b.className = 'btn'; b.disabled = true; b.textContent = '상점은 처음 화면에서 살 수 있어요'; }
   else if (p > 0) { b.className = 'btn primary'; b.innerHTML = '🛒 상점에서 보기 · <i class="gold"></i> '; b.append(String(p)); b.addEventListener('click', () => { $('itemPop').hidden = true; $('meView').hidden = true; shopTab = 'all'; openShop(); shopSel = i; renderShop(); }); }
   else { b.className = 'btn'; b.disabled = true; b.textContent = l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : '동굴 괴물이 가끔 떨어뜨려요') : '대왕을 물리치면 나와요'; }
   box.appendChild(b);
@@ -6573,7 +6588,24 @@ $('btnCharM').addEventListener('click', () => setChar('m'));
 $('recSchool').addEventListener('change', () => charUI());
 $('btnMe').addEventListener('click', () => openMe());
 $('btnMeClose').addEventListener('click', () => { $('meView').hidden = true; });
-$('btnDress').addEventListener('click', () => { if (S.state !== 'play' || !who) return; stopMoving(); S.state = 'dress'; openMe('look'); $('btnMeEdit').hidden = true; const g = $('lookGrid'); if (g) setTimeout(() => { g.scrollIntoView({ block: 'start' }); $('meView').querySelector('.xclose').focus({ preventScroll: true }); }, 30); }); /* 아이템 칸부터 보이게 */ /* 갈아입는 동안은 시간이 멈춘다 */
+$('btnDress').addEventListener('click', () => { if (S.state !== 'play') return; stopMoving(); S.state = 'dress'; $('invView').hidden = false; renderInv(); $('btnInvClose').focus(); }); /* 갈아입는 동안은 시간이 멈춘다 */
+let invSlot = 'mount';
+function renderInv() {
+  const tabs = $('invTabs'); tabs.innerHTML = '';
+  SLOTS.forEach(sl => { const n = LOOKS.filter((l, i) => l.slot === sl && lookHave(i)).length, b = document.createElement('button'); b.type = 'button'; b.className = sl === invSlot ? 'on' : ''; b.textContent = SLOT_ICON[sl] + ' ' + SLOT_NAME[sl]; const c = document.createElement('span'); c.className = 'n'; c.textContent = n; b.appendChild(c); b.addEventListener('click', () => { invSlot = sl; renderInv(); }); tabs.appendChild(b); });
+  const grid = $('invGrid'); grid.innerHTML = '';
+  const mine = LOOKS.map((l, i) => i).filter(i => LOOKS[i].slot === invSlot && lookHave(i));
+  if (!mine.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = '아직 가진 ' + SLOT_NAME[invSlot] + josa(SLOT_NAME[invSlot], '이', '가') + ' 없어요'; grid.appendChild(p); }
+  mine.forEach(i => { const l = LOOKS[i], on = LOOK[l.slot] === i, b = document.createElement('button'); b.type = 'button'; b.className = 'shop-it' + (on ? ' sel' : '') + (l.legend ? ' legend' : '');
+    const im = document.createElement('img'); im.alt = ''; picLater(im, i); const nm = document.createElement('b'); nm.textContent = l.name; const st = document.createElement('span'); st.className = 'pr'; st.textContent = on ? '입는 중' : (GEAR[l.name] ? gearText(i) : ''); b.append(im, nm, st);
+    b.title = gearText(i, true) || l.name;
+    b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderInv(); }); grid.appendChild(b); });
+  const now = $('invNow'), gs = gearSummary(); now.innerHTML = ''; const h = document.createElement('b'); h.textContent = gs.length ? '지금 능력' : '입은 아이템이 없어요 · 누르면 입어요'; now.appendChild(h);
+  gs.forEach(s => { const c = document.createElement('span'); c.textContent = s[0]; c.title = s[1]; now.appendChild(c); });
+}
+$('btnInvClose').addEventListener('click', () => { $('invView').hidden = true; });
+$('invView').addEventListener('click', e => { if (e.target === $('invView')) $('invView').hidden = true; });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('invView').hidden) $('invView').hidden = true; }); /* 갈아입는 동안은 시간이 멈춘다 */
 $('btnTurnL').addEventListener('click', () => stageTurn(-Math.PI / 4));
 $('btnTurnR').addEventListener('click', () => stageTurn(Math.PI / 4));
 $('btnZoomIn').addEventListener('click', () => stageZoom(1.35));
@@ -6644,7 +6676,7 @@ function frame(ts) {
       R.slowSum = 0; R.slowN = 0;
     }
   }
-  if (S.state === 'dress' && $('meView').hidden) { S.state = 'play'; $('btnMeEdit').hidden = false; applyLook(); renderHud(); fit(); } /* 베이스캠프에서 갈아입고 창을 닫으면(어떻게 닫든) 탐험을 이어 간다 */
+  if (S.state === 'dress' && $('invView').hidden) { S.state = 'play'; applyLook(); renderHud(); fit(); } /* 베이스캠프에서 갈아입고 창을 닫으면(어떻게 닫든) 탐험을 이어 간다 */
   if (S.state === 'play') { if (S.hitStop > 0) S.hitStop -= dt; else update(dt); }
   else if (S.state === 'quiz' || S.state === 'win') S.clock += dt;
   else if (S.state === 'mini') { S.clock += dt; if (!tutOn) S.time += dt; miniStep(dt); }
@@ -6667,7 +6699,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-137';
+const VERSION = '2026-11-30-138';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
