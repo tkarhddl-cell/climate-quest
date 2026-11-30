@@ -211,7 +211,8 @@ p { margin: 0; }
 .overlay.end-view.talk .end-slide { min-height: 0; gap: 10px; }
 .overlay.end-view.talk .end-box { position: relative; }
 .overlay.end-view.talk .end-bar { position: absolute; right: clamp(14px, 3vw, 28px); bottom: clamp(12px, 3vh, 24px); flex-wrap: nowrap; gap: 8px; }
-.overlay.end-view.talk .end-bar .btn { width: 112px; min-height: 40px; padding: 6px 0; font-size: 15px; background: rgba(255, 207, 58, .14); border: 1px solid rgba(255, 207, 58, .55); color: #ffe7a0; box-shadow: none; } /* 두 단추 같은 크기·같은 색 (2026-11-30 선생님) */
+.overlay.end-view.talk .end-bar .btn { width: auto; min-width: 0; flex: none; min-height: 40px; padding: 6px 12px; font-size: 16px; background: none; border: 0; color: #ffe7a0; box-shadow: none; text-shadow: 0 0 10px rgba(255, 200, 80, .5); } /* 건너뛰기·다음: 상자 없이 글자만, 같은 크기·같은 색 (2026-11-30 선생님) */
+.overlay.end-view.talk .end-bar .btn:hover, .overlay.end-view.talk .end-bar .btn:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .end-slide .voice-who { margin: 0; color: #ffd34d; font-weight: 800; letter-spacing: .3em; font-size: clamp(18px, 2.6vw, 26px); text-shadow: 0 0 14px rgba(255, 200, 80, .6); }
 .end-slide .voice-line { position: relative; margin: 0; font-size: clamp(21px, 3.6vw, 38px); line-height: 1.5; color: #fff6dc; font-weight: 700; text-shadow: 0 0 18px rgba(255, 200, 90, .55); min-height: 3em; }
 .end-slide .voice-echo { position: absolute; inset: 0; color: rgba(255, 214, 120, .4); filter: blur(3px); animation: voiceEcho 1.6s ease-in-out infinite; pointer-events: none; } /* 공간을 울리는 메아리 */
@@ -7129,7 +7130,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-167';
+const VERSION = '2026-11-30-168';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
