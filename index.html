@@ -396,7 +396,7 @@ p { margin: 0; }
 .me-top { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
 /* ---------- 랭킹 화면: 시상대(1~3위) · 카드(4~10위) · 표(11위부터) · 학교 대항전 ---------- */
 #rankView .panel { width: min(1080px, 100%); min-height: min(840px, 100%); align-content: start; gap: 12px; }
-.rk-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rk-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-right: 44px; } /* 위 닫기 단추는 숨기고 ✕ 자리를 비워 둠 (2026-11-30 둘이 겹침) */
 .rk-head h2 { margin-right: auto; }
 .rk-head .btn { min-height: 40px; padding-block: 6px; }
 .rk-tabs { display: flex; gap: 6px; }
@@ -949,7 +949,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <div class="rk-tabs"><button id="rkTabSolo" class="btn primary" type="button">개인 랭킹</button><button id="rkTabTeam" class="btn" type="button">학교 대항전</button></div>
       <select id="rkSchool" aria-label="학교 고르기" hidden></select>
       <button id="btnRankReload" class="btn" type="button">새로 고침</button>
-      <button id="btnRankClose" class="btn" type="button">닫기</button>
+      <button id="btnRankClose" class="btn" type="button" hidden>닫기</button>
     </div>
     <p id="rankMsg" class="muted" style="font-size:13px"></p>
     <div id="rankBody"></div>
@@ -6077,7 +6077,7 @@ function rkAdmin(e) {
   });
   return b;
 }
-function openRank() { $('rankView').hidden = false; rankDraw(); rankLoad(); adminCheck(); $('btnRankClose').focus(); }
+function openRank() { $('rankView').hidden = false; rankDraw(); rankLoad(); adminCheck(); $('rankView').querySelector('.xclose').focus(); }
 
 /* ---------- 내 기록: 서버에 있는 내 판 전부(최근 순)와 지금 순위 ---------- */
 let mineTry = 0;
@@ -6575,7 +6575,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-128';
+const VERSION = '2026-11-30-129';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
