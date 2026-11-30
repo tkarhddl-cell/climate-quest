@@ -2370,15 +2370,20 @@ TRACKS.sun = { bpm: 78, root: 50, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, -4, -
   leadOct: 12, leadWave: 'triangle', leadVol: 0.12, leadLen: 4.5, pad: 0.06, kick: 'x.......x.....x.', hat: null };
 /* 마지막 태양 칸: 같은 곡이 조금 빨라지고 북이 잦아져 긴장감 */
 TRACKS.sun2 = Object.assign({}, TRACKS.sun, { bpm: 96, kick: 'x...x...x...x.x.', bassVol: 0.28, leadVol: 0.13 });
-function musicKey(key) { if (!FIN || key === 'cave') return key; const B = boss(); if (!B || B.kind !== 'sun' || S.bossBeat || B.mode === 'sleep' || B.mode === 'gone') return key; return (B.seg || 0) >= SUN_N - 1 ? 'sun2' : 'sun'; }
+/* 결전장에 들어와 태양신이 깨어나기 전(입장·대사): 우주를 떠다니는 듯한 우우웅 (2026-11-30 선생님: 섬 곡이 띵띠리딩띵 나옴) */
+TRACKS.space = { bpm: 56, root: 45, scale: [0, 2, 3, 7, 10], prog: [0, -2, -5, -4],
+  bass: 'x...............', bassWave: 'sine', bassVol: 0.2, bassLen: 15, bassAtk: 1.4,
+  lead: [7, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, 9, N, N, N, N, N, N, N, 5, N, N, N, N, N, N, N],
+  leadOct: 24, leadWave: 'sine', leadVol: 0.035, leadLen: 9, leadAtk: 1.2, pad: 0.07, padAtk: 1.8, kick: null, hat: null };
+function musicKey(key) { if (!FIN || key === 'cave') return key; const B = boss(); if (!B || B.kind !== 'sun' || S.bossBeat || B.mode === 'gone') return key; if (B.mode === 'sleep') return 'space'; return (B.seg || 0) >= SUN_N - 1 ? 'sun2' : 'sun'; }
 const M = { timer: null, step: 0, next: 0, tr: null };
 function sc(tr, deg) { const n = tr.scale.length, o = Math.floor(deg / n); return tr.scale[((deg % n) + n) % n] + 12 * o; }
 function musicStep(step, t, sd) {
   const tr = M.tr, s = step % 16, bar = Math.floor(step / 16) % 4;
-  if (tr.bass[s] === 'x') tone(musicBus, t, tr.root - 12 + tr.prog[bar], sd * tr.bassLen, tr.bassWave, tr.bassVol);
+  if (tr.bass[s] === 'x') tone(musicBus, t, tr.root - 12 + tr.prog[bar], sd * tr.bassLen, tr.bassWave, tr.bassVol, tr.bassAtk);
   const d = tr.lead[step % 32];
-  if (d !== null) tone(musicBus, t, tr.root + tr.leadOct + sc(tr, d), sd * tr.leadLen, tr.leadWave, tr.leadVol);
-  if (tr.pad && s === 0) { const r = tr.root + tr.prog[bar]; [0, 7, 12].forEach(iv => tone(musicBus, t, r + iv, sd * 15, 'sine', tr.pad, 0.5)); }
+  if (d !== null) tone(musicBus, t, tr.root + tr.leadOct + sc(tr, d), sd * tr.leadLen, tr.leadWave, tr.leadVol, tr.leadAtk);
+  if (tr.pad && s === 0) { const r = tr.root + tr.prog[bar]; [0, 7, 12].forEach(iv => tone(musicBus, t, r + iv, sd * 15, 'sine', tr.pad, tr.padAtk || 0.5)); }
   if (tr.kick && tr.kick[s] === 'x') kick(t);
   if (tr.hat && tr.hat[s] === 'x') hat(t);
 }
@@ -7235,7 +7240,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-174';
+const VERSION = '2026-11-30-175';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
