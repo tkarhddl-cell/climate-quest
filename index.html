@@ -252,7 +252,10 @@ p { margin: 0; }
 .cert h2 { color: #7a4a00; font-size: clamp(24px, 4vw, 32px); }
 .end-slide .cert .cert-name { font-size: 22px; font-weight: 800; color: #2a1a00; }
 .cert-codes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; width: min(100%, 360px); } /* 위 다섯·아래 다섯, 모두 같은 크기 (2026-11-30 선생님) */
-.cert-codes span { padding: 3px 0; border-radius: 8px; font-weight: 800; font-size: 13px; color: #07131f; text-align: center; white-space: nowrap; }
+.cert-codes span { display: grid; justify-items: center; gap: 0; padding: 4px 3px 0; border-radius: 10px; background: color-mix(in srgb, var(--c) 30%, #fffaf0); border: 1.5px solid var(--c); overflow: hidden; }
+.cert-codes .face { width: 100%; aspect-ratio: 1; border-radius: 7px; object-fit: cover; background: var(--c); display: block; }
+.cert-codes b { display: block; width: calc(100% + 6px); margin-top: 3px; padding: 2px 0; background: var(--c); font-weight: 800; font-size: 13px; color: #07131f; text-align: center; white-space: nowrap; }
+.gold-ic { width: 1.05em; height: 1.05em; vertical-align: -0.16em; display: inline-block; }
 .end-slide .cert .cert-date { font-size: 13px; color: #7a5a20; }
 @media (max-height: 520px) { .end-slide { min-height: 0; gap: 6px; } .end-sun { font-size: 56px; } .end-code { font-size: 34px; padding: 10px 18px; } .cert { padding: 12px 14px; gap: 4px; } .end-slide .cert .cert-name { font-size: 18px; } .end-slide p { font-size: 14px; line-height: 1.5; } }
 .gear-now { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
@@ -1062,7 +1065,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
         <h2 id="meName"></h2>
         <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
           <button id="btnMeEdit" class="btn" type="button">학교·닉네임·캐릭터 바꾸기</button>
-          <button id="btnCert" class="btn primary" type="button" hidden>🛡️ 열 기후의 수호자</button>
+          <button id="btnCert" class="btn primary" type="button" hidden>열 기후의 수호자</button>
         </div>
       </div>
     </div>
@@ -5038,14 +5041,39 @@ function bossSeer() { return !FIN && !!(ISLE && ZK[ISLE.boss] && dexCount(ZK[ISL
 let END = null;
 const CERT_KEY = 'climate-cert';
 function certGet() { try { const o = JSON.parse(localStorage.getItem(CERT_KEY) || 'null'); return o && o.t ? o : null; } catch (e) { return null; } }
+/* 금빛 방패·해 (그림 문자는 파랗게 나와서 직접 그린다) */
+const GOLD_SHIELD = '<svg class="gold-ic" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gShd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8801a"/></linearGradient></defs><path d="M12 1.8 20.4 5v6.2c0 5.4-3.6 9.5-8.4 11-4.8-1.5-8.4-5.6-8.4-11V5z" fill="url(#gShd)" stroke="#8a5a0c" stroke-width="1.1"/><path d="M12 5.2 17.2 7.2v4c0 3.6-2.2 6.4-5.2 7.6z" fill="#fff4c8" opacity=".55"/></svg>';
+const GOLD_SUN = '<svg class="gold-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="#e6a91e"><circle cx="12" cy="12" r="5.2"/><g stroke="#e6a91e" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/></g></g><circle cx="12" cy="12" r="3.4" fill="#ffe27a"/></svg>';
+/* 대왕 증명사진: 대왕 모형을 홀로 그 기후 색 배경 앞에서 찍는다 (한 번 찍으면 기억) */
+const FACE = {};
+function bossFace(k) {
+  if (FACE[k] !== undefined) return FACE[k];
+  if (!R || !R.BOSSMAKE || !R.BOSSMAKE[k]) return '';
+  const T = R.T; let g = null, url = '';
+  try {
+    g = R.BOSSMAKE[k]().g; g.position.set(0, -600, 0); g.rotation.y = 0; R.scene.add(g); g.updateMatrixWorld(true);
+    g.traverse(x => x.layers.enable(3));
+    const box = new T.Box3().setFromObject(g), sz = box.getSize(new T.Vector3()), fa = FACE_AT[k];
+    let c, size, dist;
+    if (fa) { c = new T.Vector3(0, -600 + fa[0], fa[1]); size = fa[2]; dist = size * 0.5 / Math.tan(14 * Math.PI / 180) + 2; }
+    else { c = new T.Vector3((box.min.x + box.max.x) / 2, box.min.y + sz.y * 0.72, (box.min.z + box.max.z) / 2); size = Math.max(sz.x * 0.62, sz.y * 0.62); dist = size * 0.5 / Math.tan(14 * Math.PI / 180) + sz.z * 0.5; }
+    url = shoot({ w: 128, h: 128, fov: 28, sky: ZK[k].color, far: 900, layer: 3, at: [c.x, c.y, c.z], pos: [c.x + dist * 0.18, c.y + dist * 0.1, c.z + dist] });
+  } catch (e) { url = ''; }
+  if (g) R.scene.remove(g);
+  FACE[k] = url; return url;
+}
+/* 얼굴 자리 [높이, 앞뒤, 보이는 크기] (모형 눈금) — 얼굴이 몸 위쪽 가운데가 아닌 대왕들. 나머지(덩굴 골렘·들불 사자·안개 유령)는 위쪽 가운데 */
+const FACE_AT = { bw: [1.3, 4.2, 2.7], bs: [5.0, 2.6, 2.6], cs: [1.7, 3.5, 2.9], cm: [2.7, 3.0, 3.2], d: [5.6, 3.0, 4.2], h: [3.8, 2.2, 2.4], e: [6.0, 0.6, 2.9] };
 /* 인증서 한 장 (엔딩과 내 탐험가에서 같이 씀) */
 function certEl(o) {
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const c = el('div', 'cert'), d = new Date(o.t);
-  const codes = el('div', 'cert-codes'); ZONES.forEach(z => { const s = el('span', '', z.code); s.style.background = z.color; codes.appendChild(s); });
-  c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), el('h2', '', '🛡️ 열 기후의 수호자'), el('p', 'cert-name', o.name || '탐험가'),
+  /* 기후 딱지: 그 기후 대왕의 증명사진 + 기후 기호 (2026-11-30 선생님) */
+  const codes = el('div', 'cert-codes'); ZONES.forEach(z => { const s = el('span', ''), im = el('img', 'face'), b = el('b', '', z.code); im.alt = ''; const u = bossFace(z.key); if (u) im.src = u; s.style.setProperty('--c', z.color); s.append(im, b); codes.appendChild(s); });
+  const h2 = el('h2', ''); h2.innerHTML = GOLD_SHIELD + ' 열 기후의 수호자';
+  c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), h2, el('p', 'cert-name', o.name || '탐험가'),
     el('p', '', '위 탐험가는 열 가지 기후 카드를 모두 완성하고 태양신의 시험을 통과하였기에, 열 수호신과 함께 세계의 기후를 지키는 수호자로 인정합니다.'), codes);
-  c.append(el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신과 열 수호신'));
+  { const p = el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 태양신 '); p.insertAdjacentHTML('beforeend', GOLD_SUN); c.append(p); } /* 주는 이: 태양신 + 금빛 해 */
   return c;
 }
 /* 내 탐험가에서 인증서 다시 보기 */
@@ -5081,8 +5109,8 @@ function endShow() {
     btn(n === ks.length ? (END.again ? '마치기 ›' : '증표 받기 ›') : '다음 ›', 'primary', () => { END.n++; endShow(); }).focus();
     END.tm = setTimeout(() => { if (END && END.n === n && !$('endView').hidden) { END.n++; endShow(); } }, 3200); /* 가만히 있어도 넘어간다 */
   } else {
-    if (END.again) box.append(el('div', 'end-sun', '☀'), el('h2', '', '다시 한번 시험을 통과했어요'), el('p', '', END.prize), el('p', 'end-step', '🛡️ 수호자 증표는 "내 탐험가"에서 볼 수 있어요'));
-    else box.appendChild(certEl(certGet() || { t: END.date.getTime(), name: '탐험가', prize: END.prize })).classList.add('pop'), box.appendChild(el('p', 'end-step', '🛡️ 수호자 증표는 "내 탐험가"에 보관돼요'));
+    if (END.again) box.append(el('div', 'end-sun', '☀'), el('h2', '', '다시 한번 시험을 통과했어요'), el('p', '', END.prize), el('p', 'end-step', '수호자 증표는 "내 탐험가"에서 볼 수 있어요'));
+    else box.appendChild(certEl(certGet() || { t: END.date.getTime(), name: '탐험가', prize: END.prize })).classList.add('pop'), box.appendChild(el('p', 'end-step', '수호자 증표는 "내 탐험가"에 보관돼요'));
     btn('처음 화면으로', 'primary', () => { $('endView').hidden = true; END = null; FIN = false; toMenu(); }).focus();
   }
 }
@@ -7210,7 +7238,7 @@ $('btnCharM').addEventListener('click', () => setChar('m'));
 $('recSchool').addEventListener('change', () => charUI());
 $('btnMe').addEventListener('click', () => openMe());
 $('btnMeClose').addEventListener('click', () => { $('meView').hidden = true; });
-$('btnCert').addEventListener('click', certOpen);
+$('btnCert').addEventListener('click', certOpen); $('btnCert').insertAdjacentHTML('afterbegin', GOLD_SHIELD + ' ');
 $('cereSkip').addEventListener('click', () => { if (S.state === 'ceremony') cereEnd(); });
 $('btnDress').addEventListener('click', () => { if (S.state !== 'play') return; stopMoving(); S.state = 'dress'; $('invView').hidden = false; renderInv(); $('btnInvClose').focus(); }); /* 갈아입는 동안은 시간이 멈춘다 */
 let invSlot = 'mount';
@@ -7330,7 +7358,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-178';
+const VERSION = '2026-11-30-179';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
