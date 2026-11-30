@@ -165,8 +165,10 @@ p { margin: 0; }
 .shop-it .pr { font-size: 12px; font-weight: 800; color: #ffe17a; display: inline-flex; align-items: center; gap: 3px; }
 .shop-it .pr .gold { width: 12px; height: 12px; }
 .shop-it .st { position: absolute; top: 4px; left: 6px; font-size: 10px; color: #ffd86a; letter-spacing: -1px; }
-.shop-it.own { opacity: .75; }
-.shop-it.own .pr { color: #8ff0ae; }
+.shop-it.have .pr { color: #8ff0ae; } /* 가짐: 밝게, 초록 글자 (2026-11-30 선생님: 가진 것·없는 것·입은 것 구별) */
+.shop-it.wear { border-color: #ffd84a; background: linear-gradient(160deg, rgba(255, 216, 74, .2), rgba(255, 216, 74, .06)); box-shadow: 0 0 0 2px rgba(255, 216, 74, .55), 0 0 14px rgba(255, 216, 74, .35); }
+.shop-it.wear .pr { color: #ffd84a; }
+.shop-it.wear::after { content: "✓"; position: absolute; top: 4px; right: 5px; width: 20px; height: 20px; border-radius: 50%; background: #ffd84a; color: #142033; font: 900 13px/20px sans-serif; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .shop-it.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .shop-it.ex { border-color: rgba(77, 255, 176, .55); background: linear-gradient(160deg, rgba(77, 255, 176, .13), rgba(183, 124, 255, .16)); }
 .shop-it.ex.thunder { border-color: rgba(255, 225, 77, .6); background: linear-gradient(160deg, rgba(255, 225, 77, .14), rgba(90, 100, 128, .25)); }
@@ -184,7 +186,8 @@ p { margin: 0; }
 .xclose:hover { border-color: var(--accent); }
 /* 아이템 칸 (상점과 같은 모양) + 누르면 뜨는 작은 창 */
 #lookGrid .look-row { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important; gap: 8px; }
-.shop-it.lock { opacity: .55; }
+.shop-it.lock { opacity: .5; filter: grayscale(.85); }
+.shop-it.lock .pr { color: rgba(220, 232, 244, .6); font-weight: 600; }
 .shop-it .ph.q { display: grid; place-items: center; font: 800 26px/1 var(--font-display, sans-serif); color: rgba(255, 255, 255, .35); border: 2px dashed rgba(255, 255, 255, .18); background: transparent; }
 .shop-it.legend { border-color: rgba(255, 224, 138, .5); }
 #itemPop.ipop-wrap { z-index: 60; background: rgba(4, 10, 20, .55); }
@@ -1911,6 +1914,39 @@ function lookDrop(z) { const pool = setOf(z).filter(i => !lookHave(i)); return p
 /* 아이템을 얻는다 (새로 얻었으면 참). 그 자리가 비어 있으면 바로 입는다 */
 function lookGain(i) { const isNew = dexAdd('it:' + i); if (isNew && LOOK[LOOKS[i].slot] < 0) { LOOK[LOOKS[i].slot] = i; lookSave(); applyLook(); } return isNew; }
 function lookSave() { try { localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK)); } catch (e) { /* 무시 */ } bestTouch(); }
+/* 세트 오오라 색 [바깥, 안쪽(위로 갈수록)] — 대왕마다 그 대왕을 닮은 색, 상점 전용은 천둥 번개(금빛 번쩍)·오로라(초록→보라) */
+const AURA_COL = { af: ['#22e86a', '#d4ffb8'], aw: ['#ff5a1f', '#ffd35a'], bw: ['#ffae1a', '#fff1b8'], bs: ['#e8f4ff', '#9fe3ff'], cs: ['#a6e22e', '#f4ffc0'], cb: ['#b9b0e8', '#ffffff'],
+  cm: ['#2f7bff', '#bfe2ff'], d: ['#14c99a', '#d0fff0'], e: ['#55ccff', '#eefbff'], h: ['#9a3dff', '#efd8ff'], thunder: ['#ffd21a', '#ffffff'], aurora: ['#2dffa8', '#c07cff'] };
+/* 지금 입은 다섯 가지가 한 세트인가: 대왕 키, 'thunder'·'aurora', 아니면 null */
+function auraKey() {
+  const ls = SLOTS.map(k => LOOK[k] >= 0 ? LOOKS[LOOK[k]] : null); if (ls.some(l => !l)) return null;
+  if (ls.every(l => l.shop)) { const ix = shopSetIx(ls[0]); return ls.every(l => shopSetIx(l) === ix) ? (ix ? 'aurora' : 'thunder') : null; }
+  const z = ls[0].from; return BOSS[z] && ls.every(l => l.from === z && !l.legend && !l.legacy && !l.shop) ? z : null;
+}
+let auraLast; /* 처음 불러올 때는 터지지 않게 */
+function auraSet() {
+  if (!R || !R.aura) return; const A = R.aura, k = auraKey();
+  A.key = k; A.g.visible = !!k;
+  if (k) { const c = AURA_COL[k]; [A.outer, A.core].forEach((o, i) => { o.material.uniforms.cA.value.set(i ? c[1] : c[0]); o.material.uniforms.cB.value.set(k === 'aurora' ? c[1] : i ? '#ffffff' : c[1]); }); A.ring.material.uniforms.c.value.set(c[0]); A.pts.material.color.set(c[1]); A.halo.material.color.set(k === 'aurora' ? '#8a6cff' : c[0]); } /* 오로라는 뒤 후광을 보라로: 초록 불꽃과 섞여 보인다 */
+  if (!LOOK_ANY) { if (auraLast !== undefined && k && k !== auraLast) { A.burst = 1; beep(220, 880, 0.5, 'sawtooth', 0.06); setTimeout(() => beep(660, 1320, 0.35, 'triangle', 0.06), 120); } auraLast = k; } /* 다섯 번째를 입는 순간 '파앗' */
+}
+/* 매 장면: 불꽃이 일렁이고 알갱이가 솟는다. big = '내 탐험가' 무대(게임 안에서는 조금 작고 옅게) */
+function auraTick(big) {
+  const A = R && R.aura; if (!A || !A.g.visible) return;
+  const now = performance.now() / 1000, dt = Math.min(0.1, A.last ? now - A.last : 0); A.last = now;
+  A.burst = Math.max(0, A.burst - dt * 1.1);
+  const b = A.burst * A.burst, fl = A.key === 'thunder' ? (Math.sin(now * 7.3) + Math.sin(now * 11.1) > 1.1 ? 1.35 : 0.9) : 1;
+  const base = (big ? 1 : 0.72) * fl;
+  A.body.position.y = R.inner.position.y; /* 탈것을 타면 몸을 따라 올라간다 */
+  const s = (big ? 1 : 0.92) * (1 + b * 0.7); A.body.scale.set(s, 1 + b * 0.5, s); A.ring.scale.setScalar(1 + b * 1.6);
+  A.outer.material.uniforms.uT.value = A.core.material.uniforms.uT.value = now;
+  A.outer.material.uniforms.uA.value = base * (1.5 + b * 1.5); A.core.material.uniforms.uA.value = base * (2 + b * 2.5);
+  A.ring.material.uniforms.uA.value = base * (1 + b);
+  const p = A.pts.geometry.attributes.position;
+  A.seed.forEach((q, k) => { const u = (q[2] + now * 0.45 * q[3]) % 1, r = q[1] * (1 - u * 0.45) * (1 + b); p.setXYZ(k, Math.cos(q[0] + now * 0.6) * r, 0.1 + u * 2.5, Math.sin(q[0] + now * 0.6) * r); });
+  p.needsUpdate = true; A.pts.material.opacity = base;
+  A.halo.material.opacity = Math.min(1, base * (0.95 + 0.05 * Math.sin(now * 5.1) + b * 0.4)); A.halo.scale.set(3.4 * (1 + b * 0.8), 4.2 * (1 + b * 0.6), 1);
+}
 function applyLook() {
   if (!R || !R.look) return;
   if (!LOOK_ANY) SLOTS.forEach(k => { if (LOOK[k] >= 0 && !lookHave(LOOK[k])) LOOK[k] = -1; });
@@ -1931,6 +1967,7 @@ function applyLook() {
   Object.keys(L.mounts).forEach(z => { L.mounts[z].g.visible = z === mz; });
   L.mount = mz ? L.mounts[mz] : null;
   R.inner.position.y = mz ? MOUNT[mz][1] : 0; R.inner.position.z = mz ? MOUNT[mz][2] : 0;
+  auraSet();
 }
 
 /* =====================================================================
@@ -2854,6 +2891,41 @@ function init3d() {
   /* 휘두를 때 앞에 그려지는 하얀 초승달 궤적 */
   const slash = new T.Mesh(new T.RingGeometry(0.95, 1.85, 28, 1, -Math.PI / 2 - 1.15, 2.3).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd84a', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, fog: false }));
   slash.visible = false; slash.renderOrder = 995; scene.add(slash);
+  /* 세트 오오라 (2026-11-30 선생님: 같은 세트 다섯 개를 다 입으면 기(氣) 오오라처럼 확 튀게) — 몸을 감싸는 불꽃 껍데기 둘 + 발밑 빛 고리 + 솟아오르는 빛 알갱이.
+     정면(얼굴 쪽)은 거의 투명하고 몸 가장자리만 진하게 빛나서 얼굴을 가리지 않는다 */
+  const aura = (() => {
+    const g = new T.Group(), body = new T.Group(); g.add(body); g.visible = false;
+    const VS = 'varying vec2 vU; varying vec3 vN; varying vec3 vV; void main() { vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }';
+    const FS = 'uniform float uT; uniform float uA; uniform vec3 cA; uniform vec3 cB; uniform float uH; varying vec2 vU; varying vec3 vN; varying vec3 vV;' +
+      'void main() { float a = vU.x * 6.2832, y = vU.y;' +
+      ' float n = sin(a * 5.0 + uT * 2.3) * 0.5 + sin(a * 9.0 - uT * 3.7) * 0.3 + sin(a * 3.0 + uT * 1.3) * 0.2;' +
+      ' float h = uH + 0.26 * n;' +
+      ' float bodyA = (1.0 - smoothstep(h - 0.3, h, y)) * smoothstep(0.0, 0.1, y);' +
+      ' float streak = 0.62 + 0.38 * sin(a * 13.0 + y * 9.0 - uT * 7.0);' +
+      ' float fr = smoothstep(0.25, 0.95, 1.0 - abs(dot(normalize(vN), normalize(-vV))));' +
+      ' float al = bodyA * streak * fr * uA;' +
+      ' gl_FragColor = vec4(mix(cA, cB, clamp(y * 1.1, 0.0, 1.0)), clamp(al, 0.0, 1.0)); }';
+    const shell = (rb, rt, hgt, y, add) => { const m = new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: T.DoubleSide, blending: add ? T.AdditiveBlending : T.NormalBlending,
+        uniforms: { uT: { value: 0 }, uA: { value: 1 }, uH: { value: add ? 0.66 : 0.78 }, cA: { value: new T.Color() }, cB: { value: new T.Color() } } });
+      const o = new T.Mesh(new T.CylinderGeometry(rt, rb, hgt, 40, 1, true), m); o.position.y = y; o.renderOrder = 990; body.add(o); return o; };
+    const outer = shell(1.05, 0.56, 2.9, 1.3, false), core = shell(0.7, 0.4, 2.3, 1.06, true);
+    /* 발밑 빛 고리: 가만히 빛난다 (맥박 없음) */
+    const ringM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color() }, uA: { value: 1 } },
+      vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 c; uniform float uA; varying vec2 vU; void main() { float r = length(vU - 0.5) * 2.0; float a = smoothstep(1.0, 0.82, r) * (0.25 + 0.75 * smoothstep(0.45, 0.86, r)); gl_FragColor = vec4(c, a * 0.85 * uA); }' });
+    const ring = new T.Mesh(new T.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), ringM); ring.position.y = 0.04; ring.renderOrder = 989; g.add(ring);
+    /* 위로 날아오르는 빛 알갱이 */
+    const dc = document.createElement('canvas'); dc.width = dc.height = 64; { const c = dc.getContext('2d'), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
+    const NP = 30, pos = new Float32Array(NP * 3), seed = []; for (let k = 0; k < NP; k++) seed.push([Math.random() * 6.283, 0.45 + Math.random() * 0.45, Math.random(), 0.6 + Math.random() * 0.7]);
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const pm = new T.PointsMaterial({ map: new T.CanvasTexture(dc), size: 0.2, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: '#ffffff' });
+    const pts = new T.Points(pg, pm); pts.renderOrder = 991; pts.frustumCulled = false; body.add(pts);
+    /* 몸 뒤의 큰 후광: 몸이 앞을 가리므로 얼굴은 덮지 않는다 */
+    const hc = document.createElement('canvas'); hc.width = hc.height = 128; { const c = hc.getContext('2d'), gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.75)'); gr.addColorStop(0.75, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); }
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(hc), transparent: true, depthWrite: false, fog: false })); halo.position.y = 1.2; halo.scale.set(2.7, 3.3, 1); halo.renderOrder = 988; body.add(halo);
+    return { g: g, body: body, outer: outer, core: core, ring: ring, pts: pts, halo: halo, seed: seed, key: null, burst: 0, last: 0 };
+  })();
+  pl.add(aura.g);
   add(sph, PACK, 0, 0.8, -0.37, 0.3, 0.34, 0.2); oline(sph, 0, 0.8, -0.38, 0.325, 0.365, 0.225);
   add(sph, soft('#2a8f86'), 0, 0.7, -0.55, 0.17, 0.14, 0.06);
   [-1, 1].forEach(sd => { const o = add(new T.TorusGeometry(0.385, 0.03, 8, 26), PACK, sd * 0.21, 0.76, -0.03, 1, 0.9, 1); o.rotation.y = Math.PI / 2; }); /* 어깨끈 */
@@ -3694,7 +3766,7 @@ function init3d() {
   const postScene = new T.Scene(), fxQuad = new T.Mesh(new T.PlaneGeometry(2, 2), fxM); fxQuad.frustumCulled = false; postScene.add(fxQuad);
   const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  R = { hemi: hemi, torch: torch, caveGroup: caveGroup, caveGlow: caveGlow, caveExit: caveExit, steles: steles, look: { def: { hat: hat, stick: [stickA, stickB] }, items: lookItems, fx: lookFx, mat: { coat: COAT, scarf: RED, pants: NAVY, skirt: SKIRT, pack: PACK, boot: BOOT }, mounts: {}, mount: null, gen: { f: genF, m: genM } }, BOSSMAKE: BMAKE, BMAKE: Object.assign({ hp() { const m = MAKE_A.hippo(); m.anim = () => {}; return m; } }, BMAKE, MMAKE), /* 탈것은 여기서 꺼낸다 (골렘 둘은 탈것형) */ barMesh: barMesh, hzC: hzC, hzL: hzL, hzT: hzT, T: T, slash: slash, fxM: fxM, rt: rt, postScene: postScene, postCam: postCam, uTime: uTime, waterM: waterM, inner: inner, head: head, eyes: eyes, mv: 0, animals: animals, fx: fxPool, fxI: 0, shake: 0, cx: 0, cz: 0, q: Math.min(window.devicePixelRatio || 1, 1.5), slowSum: 0, slowN: 0, renderer: renderer, scene: scene, cam: cam, sun: sun, water: water, markers: markers, items: items,
+  R = { aura: aura, hemi: hemi, torch: torch, caveGroup: caveGroup, caveGlow: caveGlow, caveExit: caveExit, steles: steles, look: { def: { hat: hat, stick: [stickA, stickB] }, items: lookItems, fx: lookFx, mat: { coat: COAT, scarf: RED, pants: NAVY, skirt: SKIRT, pack: PACK, boot: BOOT }, mounts: {}, mount: null, gen: { f: genF, m: genM } }, BOSSMAKE: BMAKE, BMAKE: Object.assign({ hp() { const m = MAKE_A.hippo(); m.anim = () => {}; return m; } }, BMAKE, MMAKE), /* 탈것은 여기서 꺼낸다 (골렘 둘은 탈것형) */ barMesh: barMesh, hzC: hzC, hzL: hzL, hzT: hzT, T: T, slash: slash, fxM: fxM, rt: rt, postScene: postScene, postCam: postCam, uTime: uTime, waterM: waterM, inner: inner, head: head, eyes: eyes, mv: 0, animals: animals, fx: fxPool, fxI: 0, shake: 0, cx: 0, cz: 0, q: Math.min(window.devicePixelRatio || 1, 1.5), slowSum: 0, slowN: 0, renderer: renderer, scene: scene, cam: cam, sun: sun, water: water, markers: markers, items: items,
     pl: pl, here: here, legL: legL, legR: legR, armL: armL, armR: armR, wx: wx, wm: wm, wp: wp, WN: WN,
     sky: new T.Color(SKY.cs), skyT: new T.Color(SKY.cs), camY: 0, ang: 0, v: new T.Vector3(), mode: null };
   applyLook();
@@ -3941,6 +4013,7 @@ function render3d(dt) {
     const M = R.look.mount;
     if (M && S.state !== 'win') { ridePose(true); /* 탈 때 다리 자세 */ if (!(S.atkT > 0)) { R.armR.rotation.z = -0.62; R.armL.rotation.z = 0.5; } /* 무기 든 팔을 바깥으로 */ RIDE.mv = S.moving; M.anim(RIDE, t); const sw3 = S.moving ? Math.sin(t * 11) * 0.5 : 0; M.legs.forEach((l, k) => { l.rotation.x = k % 3 === 0 ? sw3 : -sw3; }); }
     else ridePose(false); }
+  auraTick(false);
   R.uTime.value = t; R.waterM.uniforms.fogC.value.copy(R.sky);
   /* 날씨 */
   const FWX = finWx(), mode = IN_CAVE ? null : FIN ? (FWX ? FWX.mode : null) : (WXE ? WXE.mode : WEATHER[S.zone]) || null, mkey = mode ? mode + (WXE ? '+' : '') + (FIN ? 'f' : '') : null; /* 최종 결전: 칸마다 그 기후 날씨 */
@@ -6202,21 +6275,22 @@ function stageDraw() {
   const p = R.pl.position, up = R.inner.position.y * 1.25, sc = R.pl.scale.y, rot = R.pl.rotation.y, vis = R.pl.visible;
   const hid = []; R.scene.children.forEach(o => { if (o !== R.pl && !o.isLight && o.visible) { hid.push(o); o.visible = false; } });
   try {
-    R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; }); shotPose();
+    R.pl.visible = true; R.pl.rotation.y = 0; R.eyes.forEach(e => { e.scale.y = e.userData.sy; }); shotPose(); auraTick(true);
     const z = STAGE.zoom, ty = p.y + (1.45 * sc + up * 0.55) * (z > 1.5 ? 1.12 : 1), D = (10.5 + up * 2.4) / z, ct = Math.cos(STAGE.tilt);
     shoot({ w: w, h: h, fov: 28, sky: '#1d3550', far: 500, into: cv, at: [p.x, ty, p.z], pos: [p.x + Math.sin(STAGE.ang) * D * ct, ty + Math.sin(STAGE.tilt) * D, p.z + Math.cos(STAGE.ang) * D * ct] });
   } catch (e) { /* 그림 없이 */ }
   finally { hid.forEach(o => { o.visible = true; }); R.pl.rotation.y = rot; R.pl.visible = vis; }
+  if (R.aura && R.aura.g.visible && !STAGE.tm) STAGE.tm = setTimeout(() => { STAGE.tm = 0; stageLater(); }, 40);
 }
 function stageLater() { if (!STAGE.raf) STAGE.raf = requestAnimationFrame(() => { STAGE.raf = 0; stageDraw(); }); }
 function stageTurn(d) { STAGE.ang += d; stageLater(); }
 function stageZoom(f) { STAGE.zoom = clamp(STAGE.zoom * f, 0.8, 3); stageLater(); }
 function lookBtn(i) {
   const l = LOOKS[i], have = lookHave(i), on = LOOK[l.slot] === i, b = document.createElement('button');
-  b.type = 'button'; b.className = 'shop-it' + (have ? '' : ' lock') + (on ? ' sel' : '') + (l.legend ? ' legend' : ''); b.dataset.i = i;
+  b.type = 'button'; b.className = 'shop-it' + (have ? ' have' : ' lock') + (on ? ' wear' : '') + (l.legend ? ' legend' : ''); b.dataset.i = i;
   let ic; if (have) { ic = document.createElement('img'); ic.alt = ''; picLater(ic, i); } else { ic = document.createElement('span'); ic.className = 'ph q'; ic.textContent = '?'; }
   const nm = document.createElement('b'); nm.textContent = l.name;
-  const st = document.createElement('span'); st.className = 'pr'; st.textContent = have ? (on ? '입는 중' : SLOT_NAME[l.slot]) : '아직 없음';
+  const st = document.createElement('span'); st.className = 'pr'; st.textContent = have ? (on ? '입는 중' : '가짐') : '없음';
   b.append(ic, nm, st);
   b.addEventListener('click', () => itemPop(i));
   return b;
@@ -6397,10 +6471,10 @@ function renderShop() {
   const g = $('shopGrid'), top = g.scrollTop; g.innerHTML = '';
   const ids = shopIds(); if (shopSel < 0 || ids.indexOf(shopSel) < 0) shopSel = ids[0];
   ids.forEach(i => { const l = LOOKS[i], have = lookHave(i), b = document.createElement('button'); b.type = 'button';
-    b.className = 'shop-it' + (have ? ' own' : '') + (i === shopSel ? ' sel' : '') + (l.shop ? ' ex' + (shopSetIx(l) ? '' : ' thunder') : '');
+    b.className = 'shop-it' + (have ? ' have' : '') + (have && LOOK[l.slot] === i ? ' wear' : '') + (i === shopSel ? ' sel' : '') + (l.shop ? ' ex' + (shopSetIx(l) ? '' : ' thunder') : '');
     const im = document.createElement('img'); im.alt = ''; picLater(im, i);
     const nm = document.createElement('b'); nm.textContent = l.name;
-    const pr = document.createElement('span'); pr.className = 'pr'; if (have) pr.textContent = '가짐'; else { pr.innerHTML = '<i class="gold"></i>'; pr.append(String(shopPrice(i))); }
+    const pr = document.createElement('span'); pr.className = 'pr'; if (have) pr.textContent = LOOK[l.slot] === i ? '입는 중' : '가짐'; else { pr.innerHTML = '<i class="gold"></i>'; pr.append(String(shopPrice(i))); }
     b.append(im, nm, pr);
     if (GRADE[l.from]) { const st = document.createElement('span'); st.className = 'st'; st.textContent = stars(l.from); b.appendChild(st); }
     b.addEventListener('click', () => { shopSel = i; renderShop(); });
@@ -6447,8 +6521,8 @@ function renderLook() {
     d.querySelector('small').textContent = '모자·옷·신발은 처음 화면의 🛒 상점에서 · 무기·탈것은 대왕을 물리쳐야 나와요';
     g.appendChild(d); }
   const sec = (title, ids, done) => { const h = document.createElement('h3'); h.className = 'look-h' + (done ? ' done' : ''); h.textContent = title; g.appendChild(h); const row = document.createElement('div'); row.className = 'look-row'; ids.forEach(i => row.appendChild(lookBtn(i))); g.appendChild(row); };
-  ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(stars(z) + ' ' + BOSS[z].name + ' 세트 ' + n + '/5 · ' + ZK[z].short + (n === 5 ? ' ★ 완성' : ''), ids, n === 5); });
-  sec('🛒 상점 전용 — 코인으로만 살 수 있어요', LOOKS.map((l, i) => i).filter(i => LOOKS[i].shop), false);
+  ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(stars(z) + ' ' + BOSS[z].name + ' 세트 ' + n + '/5 · ' + ZK[z].short + (n === 5 ? ' ★ 완성' : '') + (auraKey() === z ? ' · ✨ 오오라 중' : ''), ids, n === 5); });
+  sec('🛒 상점 전용 — 코인으로만 살 수 있어요' + (auraKey() === 'thunder' ? ' · ✨ 천둥 번개 오오라 중' : auraKey() === 'aurora' ? ' · ✨ 오로라 오오라 중' : ''), LOOKS.map((l, i) => i).filter(i => LOOKS[i].shop), false);
   sec('✨ 숨은 보상 — 동굴 괴물과 사바나의 하마 대장이 가끔만 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
   g.scrollTop = top;
   { /* 설명은 짧게: 지금 입은 것의 능력만 칩으로 (2026-11-30 선생님: 구구절절함) */
@@ -7130,7 +7204,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-168';
+const VERSION = '2026-11-30-169';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
