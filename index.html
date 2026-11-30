@@ -3885,7 +3885,7 @@ function render3d(dt) {
   } else {
     R.here.visible = false; /* 발밑 고리는 거슬린다고 하셔서 끔 */
     /* 반 박자 늦게 따라오고, 꽝일 때는 잠깐 흔들린다 */
-    let fx = px, fz = pz; { const B = FIN && !S.bossBeat ? boss() : null; if (B && B.mode !== 'gone' && B.mode !== 'sleep') { const bx = B.x * K, bz = B.y * K, d = Math.hypot(bx - px, bz - pz), w = 0.72 * Math.min(1, 26 / Math.max(26, d)); /* 태양신이 화면 가운데 쪽에 오게 */ fx = px + (bx - px) * w; fz = pz + (bz - pz) * w; } } /* 최종 결전: 캐릭터와 태양신 사이를 본다 */
+    let fx = px, fz = pz; { const B = FIN && !S.bossBeat ? boss() : null; if (B && B.mode !== 'gone' && B.mode !== 'sleep') { const bx = B.x * K, bz = B.y * K, d = Math.hypot(bx - px, bz - pz), w = 1.25 * Math.min(1, 26 / Math.max(26, d)); /* 태양신이 화면 가운데 쪽에 오게 */ fx = px + (bx - px) * w; fz = pz + (bz - pz) * w; } } /* 최종 결전: 캐릭터와 태양신 사이를 본다 */
     if (Math.hypot(fx - R.cx, fz - R.cz) > 12) { R.cx = fx; R.cz = fz; }
     R.cx += (fx - R.cx) * Math.min(1, dt * 5); R.cz += (fz - R.cz) * Math.min(1, dt * 5);
     R.shake = Math.max(0, R.shake - dt * 2.2);
@@ -3988,7 +3988,7 @@ function draw(dt) {
   /* 대왕의 체력 (섬에 있을 때) */
   { const B = boss();
     if (B && BAR_OPEN && S.onIsle && B.mode !== 'gone') {
-      const w = Math.min(320, VW - 60), x0 = (VW - w) / 2, y0 = FIN ? VH - 54 : VH > VW ? 222 : 40, f = B.hp / B.hpMax; /* 최종 결전: 체력 막대는 아래 가운데 (2026-11-30 선생님: 광륜·왕관이 가림) */ /* 세로 화면에서는 칩 세 줄과 알림 글 아래로 */
+      const w = Math.min(320, VW - 60), x0 = (VW - w) / 2, y0 = VH > VW ? 222 : FIN ? 50 : 40, f = B.hp / B.hpMax; /* 최종 결전도 위에 (2026-11-30 선생님: 체력바는 위로) — 대신 카메라가 태양신을 더 아래에 둠 */ /* 세로 화면에서는 칩 세 줄과 알림 글 아래로 */
       ctx.fillStyle = 'rgba(7,16,30,.78)'; rr(x0 - 10, y0 - 6, w + 20, 38, 10);
       ctx.fillStyle = '#ffe27a'; ctx.font = '15px ' + FD; ctx.textAlign = 'center'; ctx.fillText(B.cfg.name + (B.ph2 ? ' (화남!)' : ''), VW / 2, y0 + 11);
       ctx.fillStyle = 'rgba(255,255,255,.15)'; rr(x0, y0 + 17, w, 10, 5);
@@ -6983,7 +6983,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-11-30-156';
+const VERSION = '2026-11-30-157';
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const checkVersion = () => {
