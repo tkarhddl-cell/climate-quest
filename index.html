@@ -542,6 +542,32 @@ p { margin: 0; }
 .rk-team figure { margin: 0; display: grid; justify-items: center; gap: 2px; width: 62px; min-width: 0; }
 .rk-team .rk-pic { width: 54px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .3); }
 .rk-team figcaption { font-size: 11px; color: #d6e6f2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-tap { cursor: pointer; transition: transform .12s, filter .12s; } .rk-tap:hover { filter: brightness(1.15); } .rk-tap:active { transform: scale(.98); }
+.rk-tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+/* 친구 탐험가 카드 (랭킹에서 누르면) */
+#pfView { z-index: 20; background: rgba(4, 10, 20, .6); }
+#pfView .panel { width: min(600px, 100%); gap: 14px; }
+.pf-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding-right: 40px; }
+.pf-top .rk-pic { width: clamp(96px, 26vw, 140px); box-shadow: 0 0 0 4px var(--accent), 0 10px 24px rgba(0, 0, 0, .45); }
+.pf-top .rk-chips { justify-content: flex-start; }
+.pf-info { display: grid; gap: 4px; min-width: 0; }
+.pf-info .rk-name { font-size: clamp(22px, 3vw, 30px); }
+.pf-score { font-size: 14px; font-weight: 700; color: #ffe17a; }
+.pf-sec { display: grid; gap: 8px; }
+.pf-sec h3 { margin: 0; font-size: 15px; color: #d6e6f2; }
+.pf-sec h3 small { color: var(--muted); font-weight: 600; margin-left: 4px; }
+.pf-tts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-tts span { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255, 225, 122, .14); border: 1px solid rgba(255, 225, 122, .5); color: #ffe9a8; }
+.pf-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pf-card { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--zc) 55%, transparent); background: rgba(7, 19, 31, .55); min-width: 0; }
+.pf-card b { font-size: 13px; line-height: 1.2; color: #fff; max-width: 100%; text-align: center; word-break: keep-all; min-height: 2.4em; display: grid; place-items: center; }
+.pf-card small { font-size: 11.5px; color: #b9d3e6; }
+.pf-card.done { background: color-mix(in srgb, var(--zc) 30%, rgba(7, 19, 31, .7)); border-color: var(--zc); }
+.pf-card.done small { color: #fff; font-weight: 700; }
+.pf-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.pf-items img { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #1d3550; object-fit: cover; display: block; }
+.pf-none { margin: 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 420px) { .pf-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .pf-card b { font-size: 11.5px; } .pf-top { gap: 12px; } }
 .rk-sum { font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 40px); color: #fff; text-align: right; line-height: 1; white-space: nowrap; }
 .rk-sum small { font-family: var(--font-body, inherit); font-size: 13px; margin-left: 2px; }
 @media (max-width: 760px) {
@@ -1063,6 +1089,9 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
   </section>
 </div>
 
+<div id="pfView" class="overlay" hidden>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="pfName"><button class="xclose" type="button" aria-label="닫기" data-pf="1">✕</button><div id="pfBody" style="display:grid;gap:14px"></div></section>
+</div>
 <div id="shopView" class="overlay" hidden>
   <section class="panel shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
     <div class="shop-top"><h2 id="shopTitle">🛒 상점</h2><span class="coinbal"><i class="gold" aria-hidden="true"></i> <b id="shopCoin">0</b></span><button id="btnShopClose" class="btn small" type="button">닫기</button></div>
@@ -6863,6 +6892,55 @@ function rankPump() {
 function rkEl(tag, cls, text) { const d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; return d; }
 function rkPic(e) { const im = rkEl('img', 'rk-pic'); im.alt = ''; rankQueue.push([im, e]); return im; }
 function rkChips(e) { const c = rkEl('span', 'rk-chips'); c.append(rkEl('span', '', '📖 도감 ' + (e.cards || 0) + '/' + ZONES.length), rkEl('span', '', '🎒 아이템 ' + (e.items || 0))); return c; }
+/* 랭킹에서 누르면 그 탐험가 카드 */
+function rkTap(el, e) {
+  el.classList.add('rk-tap'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', e.name + ' 탐험가 카드 보기');
+  el.addEventListener('click', () => pfOpen(e));
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pfOpen(e); } });
+}
+let pfAt = 0, pfFrom = null;
+function pfClose() { $('pfView').hidden = true; pfAt++; if (pfFrom && document.body.contains(pfFrom)) pfFrom.focus(); }
+/* 남의 도감은 'dex/{번호표}' 를 읽어 보여 준다 (칭호 tt:, 아이템 it:, 문제 기후:번호 — 이름·글은 없음) */
+function pfOpen(e) {
+  const box = $('pfBody'), at = ++pfAt; pfFrom = document.activeElement; box.innerHTML = '';
+  const top = rkEl('div', 'pf-top'), info = rkEl('div', 'pf-info'), pic = rkEl('img', 'rk-pic'); pic.alt = '';
+  const p = lookParse(e), key = p.kind + ',' + SLOTS.map(k => p.look[k]).join(',');
+  if (shotCache[key]) pic.src = shotCache[key]; else { rankQueue.push([pic, e]); if (!rankQT) rankQT = setTimeout(rankPump, 0); }
+  const no = rankData ? rankData.all.findIndex(x => x.id === e.id) + 1 : 0;
+  const nm = rkEl('h2', 'rk-name', e.name); nm.id = 'pfName';
+  info.append(rkEl('p', 'tag', rkIsMe(e) ? '내 탐험가' : '탐험가 카드'), nm, rkEl('i', 'rk-school', e.school || ''), rkEl('span', 'pf-score', (no ? '🏆 전체 ' + no + '위 · ' : '') + e.score + '점 · ⏱ ' + fmtTime(e.sec)), rkChips(e));
+  top.append(pic, info); box.appendChild(top);
+  const sec = (title, sub) => { const d = rkEl('div', 'pf-sec'), h = rkEl('h3', '', title); if (sub) h.appendChild(rkEl('small', '', sub)); d.appendChild(h); box.appendChild(d); return d; };
+  const sTt = sec('🏅 칭호'), sCd = sec('📖 기후 카드'), sIt = sec('🎒 아이템');
+  [sTt, sCd, sIt].forEach(d => d.appendChild(rkEl('p', 'pf-none', '불러오는 중이에요…')));
+  $('pfView').hidden = false; $('pfView').querySelector('.xclose').focus();
+  fbReq('GET', 'dex/' + encodeURIComponent(e.id)).then(r => {
+    if (at !== pfAt) return;
+    if (!r.ok) throw new Error('bad');
+    const has = (typeof r.v === 'string' ? r.v : '').split(',').filter(Boolean), set = {}; has.forEach(k => { set[k] = 1; });
+    [sTt, sCd, sIt].forEach(d => { while (d.children.length > 1) d.lastChild.remove(); });
+    const tts = MOD_KEYS.filter(k => set[titleKey(k)]);
+    sTt.firstChild.appendChild(rkEl('small', '', tts.length + '/' + MOD_KEYS.length));
+    if (tts.length) { const w = rkEl('div', 'pf-tts'); tts.forEach(k => w.appendChild(rkEl('span', '', MODS[k].ic + ' ' + MODS[k].title))); sTt.appendChild(w); }
+    else sTt.appendChild(rkEl('p', 'pf-none', '아직 얻은 칭호가 없어요.'));
+    const cg = rkEl('div', 'pf-cards'); let done = 0;
+    ZONES.forEach(z => {
+      const n = z.quizzes.filter((q, i) => set[z.key + ':' + i]).length, all = z.quizzes.length, c = rkEl('div', 'pf-card' + (n === all ? ' done' : ''));
+      if (n === all) done++;
+      c.style.setProperty('--zc', z.color || '#7bdff2'); c.title = z.name + ' ' + n + '/' + all;
+      c.append(rkEl('b', '', z.short || z.zone), rkEl('small', '', n === all ? '✓ 완성' : n + '/' + all)); cg.appendChild(c);
+    });
+    sCd.firstChild.appendChild(rkEl('small', '', '완성 ' + done + '/' + ZONES.length)); sCd.appendChild(cg);
+    const its = LOOKS.map((l, i) => i).filter(i => set['it:' + i] && !LOOKS[i].legacy).sort((a, b) => SLOTS.indexOf(LOOKS[a].slot) - SLOTS.indexOf(LOOKS[b].slot));
+    sIt.firstChild.appendChild(rkEl('small', '', its.length + '개'));
+    if (its.length) { const g = rkEl('div', 'pf-items'); its.forEach(i => { const im = rkEl('img'); im.alt = SLOT_NAME[LOOKS[i].slot] + ' ' + LOOKS[i].name; im.title = im.alt; g.appendChild(im); if (R) picLater(im, i); }); sIt.appendChild(g); }
+    else sIt.appendChild(rkEl('p', 'pf-none', '아직 모은 아이템이 없어요.'));
+  }).catch(() => {
+    if (at !== pfAt) return;
+    [sTt, sCd, sIt].forEach(d => { while (d.children.length > 1) d.lastChild.remove(); });
+    sTt.appendChild(rkEl('p', 'pf-none', '자세한 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 보세요.')); sCd.remove(); sIt.remove();
+  });
+}
 function rkIsMe(e) { return !!(who && e && e.id === who.id); }
 function rkSolo(box) {
   const sel = $('rkSchool'), school = sel.hidden ? '' : sel.value;
@@ -6872,7 +6950,7 @@ function rkSolo(box) {
   [1, 0, 2].forEach(i => {
     const e = list[i], col = rkEl('div', 'rk-pod p' + (i + 1) + (rkIsMe(e) ? ' me' : ''));
     if (e) col.append(rkEl('div', 'rk-medal', ['👑', '🥈', '🥉'][i]), rkPic(e), rkEl('b', 'rk-name', e.name), rkEl('i', 'rk-school', e.school || ''), rkEl('strong', 'rk-score', e.score), rkEl('small', 'rk-time', '⏱ ' + fmtTime(e.sec)), rkChips(e));
-    if (e) { if (isAdmin) col.append(rkAdmin(e)); }
+    if (e) { if (isAdmin) col.append(rkAdmin(e)); rkTap(col, e); }
     else col.append(rkEl('div', 'rk-none', i === 0 && !list.length ? '첫 번째 기록의 주인공이 되어 보세요!' : '아직 비어 있어요'));
     col.append(rkEl('div', 'rk-stand', i + 1));
     pod.appendChild(col);
@@ -6883,7 +6961,7 @@ function rkSolo(box) {
     w.append(rkEl('b', 'rk-name', e.name), rkEl('i', 'rk-school', e.school || '')); if (isAdmin) w.append(rkAdmin(e));
     d.appendChild(rkEl('span', 'rk-no', i + 1)); if (!slim) d.appendChild(rkPic(e));
     d.append(w, rkChips(e), rkEl('small', 'rk-time', fmtTime(e.sec)), rkEl('strong', 'rk-score', e.score));
-    return d;
+    rkTap(d, e); return d;
   };
   if (list.length > 3) { const l = rkEl('div', 'rk-list'); list.slice(3, 10).forEach((e, i) => l.appendChild(row(e, i + 3, false))); box.appendChild(l); }
   if (list.length > 10) { const l = rkEl('div', 'rk-list'); list.slice(10, 200).forEach((e, i) => l.appendChild(row(e, i + 10, true))); box.append(rkEl('p', 'rk-sub', '11위부터'), l); }
@@ -6897,7 +6975,7 @@ function rkTeam(box) {
   lg.forEach((g, i) => {
     const b = rkEl('div', 'rk-band' + (i < 3 ? ' b' + (i + 1) : '') + (who && who.school === g.school ? ' me' : '')), info = rkEl('div'), team = rkEl('div', 'rk-team'), sum = rkEl('div', 'rk-sum', g.sum.toLocaleString('ko-KR'));
     info.style.minWidth = '0'; info.append(rkEl('h3', '', g.school), rkEl('small', '', '참가 ' + g.n + '명 · 학교 최고 ' + g.best + '점'));
-    g.top.forEach(e => { const f = rkEl('figure'); f.append(rkPic(e), rkEl('figcaption', '', e.name)); team.appendChild(f); });
+    g.top.forEach(e => { const f = rkEl('figure'); f.append(rkPic(e), rkEl('figcaption', '', e.name)); rkTap(f, e); team.appendChild(f); });
     sum.appendChild(rkEl('small', '', '점'));
     b.append(rkEl('span', 'rk-no', ['🥇', '🥈', '🥉'][i] || (i + 1)), info, team, sum);
     l.appendChild(b);
@@ -7410,7 +7488,9 @@ $('btnZoomOut').addEventListener('click', () => stageZoom(1 / 1.35));
   window.addEventListener('resize', () => { if (!$('meView').hidden) stageLater(); }); }
 $('btnRank').addEventListener('click', openRank);
 $('btnShop').addEventListener('click', openShop);
-document.querySelectorAll('.xclose').forEach(b => b.addEventListener('click', () => { if (b.dataset.pop) $('itemPop').hidden = true; else $(b.dataset.btn).click(); }));
+document.querySelectorAll('.xclose').forEach(b => b.addEventListener('click', () => { if (b.dataset.pop) $('itemPop').hidden = true; else if (b.dataset.pf) pfClose(); else $(b.dataset.btn).click(); }));
+$('pfView').addEventListener('click', e => { if (e.target === $('pfView')) pfClose(); }); /* 바깥을 누르면 닫힘 */
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pfView').hidden) { e.preventDefault(); e.stopImmediatePropagation(); pfClose(); } }, true); /* 랭킹보다 먼저 닫힘 */
 $('itemPop').addEventListener('click', e => { if (e.target === $('itemPop')) $('itemPop').hidden = true; }); /* 바깥을 누르면 닫힘 */
 $('btnShopClose').addEventListener('click', () => { $('shopView').hidden = true; picRefresh(); renderLook(); goalList($('goalLine'), save.best > 0 ? nextGoals() : [], '다음 목표'); });
 $('miniCv').addEventListener('pointerdown', e => { if (S.state === 'mini' && MS && MS.G.ctl === 'press') { e.preventDefault(); miniKey('Space'); } }); /* 누르기 게임은 그림을 눌러도 된다 */
@@ -7498,7 +7578,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-01-193';
+const VERSION = '2026-12-02-194';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
