@@ -566,6 +566,10 @@ p { margin: 0; }
 .pf-card.done small { color: #fff; font-weight: 700; }
 .pf-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
 .pf-items img { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #1d3550; object-fit: cover; display: block; }
+.pf-last { font-size: 13px; font-weight: 700; color: #8ff0ae; }
+.pf-runs { display: grid; gap: 4px; }
+.pf-run { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 10px; background: rgba(7, 19, 31, .55); border: 1px solid rgba(255, 255, 255, .1); font-size: 13px; }
+.pf-run b { color: #fff; font-size: 15px; text-align: right; } .pf-run span { color: #d6e6f2; white-space: nowrap; } .pf-run small { color: #b9d3e6; white-space: nowrap; } .pf-run i { font-style: normal; color: #ffb3a8; white-space: nowrap; }
 .pf-none { margin: 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 420px) { .pf-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .pf-card b { font-size: 11.5px; } .pf-top { gap: 12px; } }
 .rk-sum { font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 40px); color: #fff; text-align: right; line-height: 1; white-space: nowrap; }
@@ -6926,7 +6930,23 @@ function pfOpen(e) {
   info.append(rkEl('p', 'tag', rkIsMe(e) ? '내 탐험가' : '탐험가 카드'), nm, rkEl('i', 'rk-school', e.school || ''), rkEl('span', 'pf-score', (no ? '🏆 전체 ' + no + '위 · ' : '') + e.score + '점 · ⏱ ' + fmtTime(e.sec)), rkChips(e));
   top.append(pic, info); box.appendChild(top);
   const sec = (title, sub) => { const d = rkEl('div', 'pf-sec'), h = rkEl('h3', '', title); if (sub) h.appendChild(rkEl('small', '', sub)); d.appendChild(h); box.appendChild(d); return d; };
-  const sTt = sec('🏅 칭호'), sCd = sec('📖 기후 카드'), sIt = sec('🎒 아이템');
+  const last = rkEl('span', 'pf-last', ''); info.appendChild(last);
+  const sRn = sec('🕘 최근 기록', '5판'), sTt = sec('🏅 칭호'), sCd = sec('📖 기후 카드'), sIt = sec('🎒 아이템');
+  sRn.appendChild(rkEl('p', 'pf-none', '불러오는 중이에요…'));
+  /* 판 기록: 'runs/{번호표}' 의 마지막 5개 (열쇠가 시간 순이라 열쇠로 자름) — 2026-12-02 선생님: 언제 했는지 시각까지 */
+  fetch(FB_DB + '/runs/' + encodeURIComponent(e.id) + '.json?orderBy=%22%24key%22&limitToLast=5').then(r => r.json().then(v => ({ ok: r.ok, v: v }), () => ({ ok: false }))).then(r => {
+    if (at !== pfAt) return;
+    while (sRn.children.length > 1) sRn.lastChild.remove();
+    if (!r.ok) throw new Error('bad');
+    const o = r.v || {}, runs = Object.keys(o).map(k => o[k]).filter(v => v && v.when).sort((a, b) => b.when - a.when).slice(0, 5);
+    if (!runs.length) { sRn.appendChild(rkEl('p', 'pf-none', '아직 끝까지 마친 판이 없어요.')); return; }
+    const now = new Date(), day = t => { const d = new Date(t), a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = Math.round((a - b) / 864e5); return n === 0 ? '오늘' : n === 1 ? '어제' : n < 7 ? n + '일 전' : (d.getMonth() + 1) + '/' + d.getDate(); };
+    const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    last.textContent = '🕘 마지막 탐험: ' + day(runs[0].when) + ' ' + hm(runs[0].when);
+    const l = rkEl('div', 'pf-runs');
+    runs.forEach(v => { const d = new Date(v.when), row = rkEl('div', 'pf-run'); row.append(rkEl('span', '', (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ') ' + hm(v.when)), rkEl('small', '', '⏱ ' + fmtTime(v.sec || 0)), rkEl('i', '', v.wrong ? '틀림 ' + v.wrong : '틀림 0'), rkEl('b', '', (v.score || 0) + '점')); l.appendChild(row); });
+    sRn.appendChild(l);
+  }).catch(() => { if (at !== pfAt) return; while (sRn.children.length > 1) sRn.lastChild.remove(); sRn.appendChild(rkEl('p', 'pf-none', '기록을 불러오지 못했어요.')); });
   [sTt, sCd, sIt].forEach(d => d.appendChild(rkEl('p', 'pf-none', '불러오는 중이에요…')));
   $('pfView').hidden = false; $('pfView').querySelector('.xclose').focus();
   fbReq('GET', 'dex/' + encodeURIComponent(e.id)).then(r => {
@@ -7593,7 +7613,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-02-198';
+const VERSION = '2026-12-02-199';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
