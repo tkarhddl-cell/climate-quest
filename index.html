@@ -3313,8 +3313,8 @@ function init3d() {
       mk(g, new T.CylinderGeometry(0.36, 0.78, 1.0, 16, 1, true, Math.PI * 0.7, Math.PI * 0.6), SRED, 0, 0.58, 0, 1, 1, 0.95); mk(g, tor, SG, 0, 0.08, -0.06, 0.62, 0.55, 0.35, Math.PI / 2);
       mk(g, box, SG, 0, 0.62, 0.38, 0.09, 0.5, 0.03, -0.1); mk(g, tor, SG, 0, 1.03, 0, 0.32, 0.32, 1.1, Math.PI / 2);
       /* 66 태양의 홀: 금 자루 끝에 빛나는 해, 둘레를 도는 햇살 */
-      w = WP(66, 1.2); pole(w, SG, -0.3, 1.0, 0.045); flatRing(w, SY, 0.98, 0.08, 1.2); flatRing(w, SG, 0.5, 0.06, 1); mk(w, sph, SG, 0, -0.32, 0, 0.08);
-      mk(w, sph, SY, 0, 1.26, 0, 0.17); mkA(w, sph, addM('#fff3b0', 0.45), 0, 1.26, 0, 0.3);
+      w = WP(66, 1.42); pole(w, SG, -0.3, 1.0, 0.045); /* 2026-12-02 선생님: 태양신 무기가 가장 멋지게 — 동굴 무기(1.3)보다 크게 */ flatRing(w, SY, 0.98, 0.08, 1.2); flatRing(w, SG, 0.5, 0.06, 1); mk(w, sph, SG, 0, -0.32, 0, 0.08);
+      mk(w, sph, SY, 0, 1.26, 0, 0.19); mkA(w, sph, addM('#fff3b0', 0.5), 0, 1.26, 0, 0.32); mkA(w, sph, addM('#ffb347', 0.22), 0, 1.26, 0, 0.46);
       { const rg = new T.Group(); rg.position.set(0, 1.26, 0); w.add(rg); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; mk(rg, cone4, k % 2 ? SO : SY, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0, 0.05, k % 2 ? 0.16 : 0.26, 0.03, 0, 0, a - Math.PI / 2); } lookFx.push(tt => { rg.rotation.z = tt * 1.2; }); }
       /* 67 햇빛 신발: 금 테와 발목의 작은 불꽃 날개 */
       [legL, legR].forEach((lg, li) => { const out = li === 0 ? 1 : -1, q = G3(67, lg); mk(q, tor, SY, 0, -0.25, 0.02, 0.15, 0.15, 0.9, Math.PI / 2); mk(q, box, SG, 0, -0.47, 0.08, 0.16, 0.05, 0.3);
@@ -7593,7 +7593,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-02-197';
+const VERSION = '2026-12-02-198';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
