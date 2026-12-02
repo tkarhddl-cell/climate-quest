@@ -986,7 +986,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>날씨</b><span>기후마다 가끔 그 기후다운 날씨가 몰려와요(스콜, 모래폭풍, 장맛비, 눈보라 등). 미리 알려 주니, 그 기후를 벗어나거나 물가·모닥불 곁에서 버텨요.</span></li>
       <li><b>미니 게임</b><span>단서 자리 가운데 몇 곳에서는 그 기후다운 짧은 미니 게임이 나와요(모래폭풍 빠져나가기, 이글루 쌓기 등). 통과하면 단서를 줘요. 실패해도 벌점은 없어요.</span></li>
       <li><b>섬의 대왕</b><span>열 문제를 다 풀면 바다에 모래길(육계사주)이 열려요. 섬에는 그 기후의 대왕이 있어요. 빨간 원과 띠를 피하고, 어지러워하거나 숨을 고를 때 때려요. 쓰러지면 모래길 들머리에서 다시 도전하고, 대왕의 체력은 그대로예요.</span></li>
-      <li><b>숨은 동굴</b><span>판에 따라 바위 틈에 동굴 입구가 숨어 있어요(없는 판도 있어요). 횃불로 비추며 비석 문제 하나를 풀고, 맨 안쪽 괴물을 물리치면 가끔 전설 무기를 떨어뜨려요. 동굴 안에서 쓰러지면 동굴 입구에서 다시 시작해요. 점수와는 상관없어요.</span></li>
+      <li><b>숨은 동굴</b><span>판에 따라 바위 틈에 동굴 입구가 숨어 있어요(없는 판도 있어요). 횃불로 비추며 비석 문제 하나를 풀고, 맨 안쪽 괴물을 처음 물리치면 전설 무기를 꼭 떨어뜨려요. 동굴 안에서 쓰러지면 동굴 입구에서 다시 시작해요. 점수와는 상관없어요.</span></li>
       <li><b>하마 대장</b><span>사바나의 물웅덩이 곁에 커다란 하마 대장이 있어요. 건드리지 않으면 가만히 있어요. 물리치면 가끔 탈것 "아기 하마"를 떨어뜨려요(한 판에 한 번). 점수와는 상관없어요.</span></li>
       <li><b>꾸미기</b><span>섬의 대왕을 물리치면 그 대왕 세트(모자·옷·무기·신발·탈것)에서 아직 없는 것이 하나씩 떨어져요(주워요). 대왕 세트의 무기·탈것은 이렇게만 얻고, 모자·옷·신발은 상점에서 코인으로도 살 수 있어요. "내 탐험가"에서 입혀요.</span></li>
       <li><b>아이템은 끝까지</b><span>탐험 중에 주운 아이템은 탐험에 성공해야 내 것이 돼요. 중간에 "새로 시작"을 누르면 주운 것은 사라져요("이어서 하기"에서는 남아 있어요).</span></li>
@@ -1947,7 +1947,7 @@ function placeAll() {
 
 /* =====================================================================
    꾸미기 아이템: 보스마다 다섯 가지 세트(모자·옷·무기·신발·탈것, 모두 50종) + 동굴 전설 무기 둘
-   대왕을 잡으면 그 대왕 세트에서 아직 없는 것 하나가 꼭 나오고, 동굴 준보스는 전설 무기를 가끔(30%) 떨어뜨린다
+   대왕을 잡으면 그 대왕 세트에서 아직 없는 것 하나가 꼭 나오고, 동굴 준보스는 처음 깨면 전설 무기를 꼭 떨어뜨린다(2026-12-02)
    가진 것은 도감과 함께 기록 서버에 'it:번호' 로 저장(여러 기기에서 같이), 입은 것은 이 기기에만
    ===================================================================== */
 /* 자리 다섯: 모자·옷(한 벌)·무기·신발·탈것. 보스마다 다섯 가지 한 세트(모두 50종) + 동굴 전설 무기 둘.
@@ -2252,7 +2252,7 @@ function caveClear(a) {
   a.mode = 'gone'; a.t = 1e9; a.g.visible = false; a.ring.visible = false; a.lane.visible = false; S.haz = [];
   ['#ffffff', '#ffe14d', CAVE.type === 'lc' ? '#cfc8b8' : '#ff7a1a'].forEach(cc => puff(a.x, a.y, 1.2, cc, 14, 5, 0.5, 1.1, 3, -0.5));
   fanfare(); S.caveDone = true;
-  const it = LEGEND[CAVE.type], nm = LOOKS[it].name, had = lookHave(it), got = !had && S.loot.indexOf(it) < 0 && Math.random() < LEGEND_RATE;
+  const it = LEGEND[CAVE.type], nm = LOOKS[it].name, had = lookHave(it), got = !had && S.loot.indexOf(it) < 0; /* 2026-12-02 선생님: 가장 어려운 곳이니 처음 깨면 꼭 */
   if (got) { /* 떨어뜨린다 (판 기록에는 바로 남겨서, 줍기 전에 나가도 사라지지 않게). 내 것이 되는 것은 탐험을 끝냈을 때 */
     S.loot.push(it);
     let x = a.x, y = a.y; const rm = CAVE.room, dr = Math.hypot(x - rm[0], y - rm[1]); /* 방 가운데(나가는 빛)와 겹치지 않게 */
@@ -6820,7 +6820,7 @@ function itemPop(i) {
   const b = document.createElement('button'); b.type = 'button';
   if (have) { b.className = 'btn primary'; b.textContent = on ? '벗기' : '입기'; b.addEventListener('click', () => { LOOK[l.slot] = on ? -1 : i; lookSave(); applyLook(); renderLook(); $('itemPop').hidden = true; }); }
   else if (p > 0) { b.className = 'btn primary'; b.innerHTML = '🛒 상점에서 보기 · <i class="gold"></i> '; b.append(String(p)); b.addEventListener('click', () => { $('itemPop').hidden = true; $('meView').hidden = true; shopTab = 'all'; openShop(); shopSel = i; renderShop(); }); }
-  else { b.className = 'btn'; b.disabled = true; b.textContent = l.from === 'sun' ? '태양신의 시험을 통과할 때마다 하나씩 나와요' : l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : '동굴 괴물이 가끔 떨어뜨려요') : '대왕을 물리치면 나와요'; }
+  else { b.className = 'btn'; b.disabled = true; b.textContent = l.from === 'sun' ? '태양신의 시험을 통과할 때마다 하나씩 나와요' : l.legend ? (l.from === 'hp' ? '하마 대장이 가끔 떨어뜨려요' : '동굴 괴물을 처음 물리치면 꼭 나와요') : '대왕을 물리치면 나와요'; }
   box.appendChild(b);
   $('itemPop').hidden = false; b.focus();
 }
@@ -6835,7 +6835,7 @@ function renderLook() {
   ZKEYS.forEach(z => { const ids = SLOTS.map(sl => setOf(z).filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec(stars(z) + ' ' + BOSS[z].name + ' 세트 ' + n + '/5 · ' + ZK[z].short + (n === 5 ? ' ★ 완성' : '') + (auraKey() === z ? ' · ✨ 오오라 중' : ''), ids, n === 5); });
   sec('🛒 상점 전용 — 코인으로만 살 수 있어요' + (auraKey() === 'thunder' ? ' · ✨ 천둥 번개 오오라 중' : auraKey() === 'aurora' ? ' · ✨ 오로라 오오라 중' : ''), LOOKS.map((l, i) => i).filter(i => LOOKS[i].shop), false);
   { const ids = SLOTS.map(sl => setOf('sun').filter(i => LOOKS[i].slot === sl)[0]), n = ids.filter(lookHave).length; sec('☀ 태양신 세트 ' + n + '/5 — 태양신의 시험을 통과할 때마다 하나' + (n === 5 ? ' ★ 완성' : '') + (auraKey() === 'sun' ? ' · ✨ 오오라 중' : ''), ids, n === 5); }
-  sec('✨ 숨은 보상 — 동굴 괴물과 사바나의 하마 대장이 가끔만 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
+  sec('✨ 숨은 보상 — 동굴 괴물(처음 물리치면 꼭)과 사바나의 하마 대장(가끔)이 떨어뜨려요', [LEGEND.lc, LEGEND.lv, LEGEND.hp].concat(lookHave(11) ? [11] : []), false);
   g.scrollTop = top;
   { /* 설명은 짧게: 지금 입은 것의 능력만 칩으로 (2026-11-30 선생님: 구구절절함) */
     const el = $('lookMsg'); el.innerHTML = ''; el.style.whiteSpace = '';
@@ -7578,7 +7578,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-02-195';
+const VERSION = '2026-12-02-196';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
@@ -7718,7 +7718,7 @@ function tutGo(n) {
   else if (n === 8) { const pic = tutLootPic(), z = ISLE ? ISLE.boss : null, bn = z ? BOSS[z].name : '대왕', zn = z ? ZK[z].name : '';
     tutCard('섬의 대왕과 보상', '<p>열 문제를 다 풀면 바다에 <b>모래길</b>이 열리고, 그 끝 섬에 <b>대왕</b>이 기다려요. 대왕은 기후마다 하나씩 모두 열 가지이고, 판마다 누가 나올지 달라요.</p>'
       + '<div class="tut-loot">' + (pic ? '<img alt="" src="' + pic + '">' : '<span></span>') + '<span><b>대왕을 물리치면</b> 그 대왕의 꾸미기 아이템(모자·옷·무기·신발·탈것) 가운데 하나가 떨어져요. 주우면 탐험 성공! 모두 50가지예요.' + (zn ? '<br><span class="tut-keys">그림: ' + zn + '의 대왕 「' + bn + '」 세트를 다 모은 모습</span>' : '') + '</span></div>'
-      + '<p>대왕은 화난 동물보다 훨씬 세요. <b>빨간 원과 띠를 피하고</b>, 어지러워하거나 숨을 고를 때 때려요.</p><p class="tut-keys">숨은 동굴의 괴물과 사바나의 하마 대장은 가끔 전설의 아이템을 떨어뜨려요. 아이템은 탐험을 끝까지 마쳐야 내 것이 돼요.</p>', '다음'); }
+      + '<p>대왕은 화난 동물보다 훨씬 세요. <b>빨간 원과 띠를 피하고</b>, 어지러워하거나 숨을 고를 때 때려요.</p><p class="tut-keys">숨은 동굴의 괴물은 전설 무기를, 사바나의 하마 대장은 가끔 전설의 탈것을 떨어뜨려요. 아이템은 탐험을 끝까지 마쳐야 내 것이 돼요.</p>', '다음'); }
   else tutCard('도감과 랭킹', '<p><b>기후 도감</b>: 문제를 <b>한 번에</b> 맞히면 그 문제가 기후 카드에 모여요. 기후마다 문제를 다 모으면 카드가 완성돼요.</p><div class="tut-dex"><span class="on">Af</span><span class="on">Aw</span><span>BW</span><span>BS</span><span>Cs</span><span>…</span></div>'
     + '<p><b>랭킹</b>: 탐험에 성공하면 기록이 저절로 올라가요. 문제를 잘 맞히고 빨리 끝낼수록 점수가 높아요. 우리 학교 다섯 명의 점수를 더하는 <b>학교 대항전</b>도 있어요.</p><p>' + (tutThen === 'game' ? '연습 끝! 이제 진짜 탐험을 시작해요.' : '연습 끝! 처음 화면에서 "탐험 시작"을 누르면 진짜 탐험이 시작돼요.') + '</p>', tutThen === 'game' ? '탐험 시작!' : '처음 화면으로');
 }
