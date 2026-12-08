@@ -683,8 +683,8 @@ body:not(.playing) .dress-btn { display: none; }
 /* 내 캐릭터: 상자 없이 크게, 가장자리가 은은하게 사라지는 조명 속에 */
 .home .me-card { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; padding: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: transform .12s ease; }
 .home .me-card:hover { transform: translateY(-3px); border: 0; }
-.home .me-card img { width: min(180px, 46vw); height: auto; aspect-ratio: 1; border-radius: 0; box-shadow: none; background: none;
-  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 52%, transparent 70%); mask-image: radial-gradient(circle at 50% 48%, #000 52%, transparent 70%); margin: -8px 0 -14px; }
+.home .me-card img { width: min(300px, 100%, 46vw); height: auto; aspect-ratio: 1; border-radius: 0; box-shadow: none; background: none; /* 오른쪽 버튼이 늘어 캐릭터가 작아 보여서 180 → 300 (2026-12-08 선생님) */
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 58%, transparent 72%); mask-image: radial-gradient(circle at 50% 48%, #000 58%, transparent 72%); margin: -18px 0 -22px; }
 .home .me-card .go { display: none; }
 .home .me-card .plate { display: grid; gap: 0; padding: 8px 22px 9px; border-radius: 14px; background: rgba(7, 19, 31, .72); border: 2px solid rgba(123, 223, 242, .6); min-width: 180px; }
 .home .me-card .plate b { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.2; color: #fff; }
@@ -692,7 +692,7 @@ body:not(.playing) .dress-btn { display: none; }
 .home .me-card .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .home .me-card .chips span { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(7, 19, 31, .6); color: #eaf6ff; }
 .home .me-card .open { color: var(--accent); font-size: 13px; font-weight: 700; }
-@media (max-width: 640px) { .home { grid-template-columns: 1fr; } .home .me-card img { width: min(160px, 44vw); } }
+@media (max-width: 640px) { .home { grid-template-columns: 1fr; } .home .me-card img { width: min(230px, 60vw); } }
 /* 처음 화면의 내 캐릭터 카드 */
 .me-card { display: grid; grid-template-columns: 76px 1fr auto; gap: 14px; align-items: center; text-align: left; padding: 10px 16px 10px 10px; }
 .me-card[hidden] { display: none; }
@@ -6818,7 +6818,7 @@ function plShot(sky, px) { /* sky·px 는 아이콘 같은 그림을 뽑을 때�
     let at = [p.x, p.y + 1.5 + up * 0.5, p.z], pos = [p.x + 1.4 + up * 0.4, p.y + 2.3 + up * 0.7, p.z + 6.9 + up * 2.4];
     const cy = p.y + top * 0.5, need = (top * 0.5 * 1.12 + 0.15) / Math.tan(14 * Math.PI / 180), d0 = Math.hypot(pos[0] - at[0], pos[1] - at[1], pos[2] - at[2]);
     if (top > 0 && (need > d0 || cy > at[1])) { const k = Math.max(1, need / d0), ay = Math.max(at[1], cy); pos = [at[0] + (pos[0] - at[0]) * k, ay + (pos[1] - at[1]) * k, at[2] + (pos[2] - at[2]) * k]; at = [at[0], ay, at[2]]; }
-    url = shoot({ w: px || 360, h: px || 360, fov: 28, sky: sky || '#21405e', far: 500, at: at, pos: pos }); }
+    url = shoot({ w: px || 520, h: px || 520, fov: 28, sky: sky || '#21405e', far: 500, at: at, pos: pos }); }
   finally { hid.forEach(o => { o.visible = true; }); }
   return url;
 }
@@ -7889,7 +7889,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-205';
+const VERSION = '2026-12-08-206';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
