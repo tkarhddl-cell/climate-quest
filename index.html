@@ -1040,7 +1040,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
       <li><b>등록</b><span>학교와 닉네임을 정하고 들어가요. 탐험에 성공하면 기록이 랭킹에 저절로 올라가요. 비밀번호(숫자 4자리)를 기억해 두면 다른 기기(학교 컴퓨터·새 휴대폰)에서도 같은 닉네임과 비밀번호를 넣으면 두 기기에서 기록·도감·아이템을 같이 써요. 닉네임과 비밀번호는 "내 탐험가"에서 바꿀 수 있어요. 쓸 수 없는 말이 들어간 닉네임은 안 돼요.</span></li>
       <li><b>움직이기</b><span>컴퓨터는 방향키(또는 W A S D), 휴대폰은 화면을 누른 채 가고 싶은 쪽으로 끌어요. 휴대폰은 가로로 돌려서 하면 편해요.</span></li>
       <li><b>맹수 사냥 방식</b><span>멧돼지는 멀리서 길게 돌진해요(피하면 오래 어지러워해요). 늑대·하이에나·자칼은 둘이 다녀요 — 한 마리가 앞을 막는 동안 짝이 뒤로 돌아와요. 재규어·퓨마는 재빨리 덮치고 달아나요 — 달아날 때는 느리니 쫓아가서 때려요.</span></li>
-      <li><b>우두머리 기술</b><span>기후마다 큰 맹수(우두머리)는 기술을 하나씩 써요. 카이만은 물속에서 덥석, 코뿔소는 긴 돌진, 방울뱀은 독, 검독수리는 하늘에서 내리꽂기, 무플론은 연속 박치기, 붉은사슴은 뿔 휘두르기, 호랑이는 숨었다 덮치기, 불곰은 땅 내려치기, 북극곰은 얼음 미끄럼, 안경곰은 열매 던지기. 빨간 곳을 피하면(걸어서도, 피하기로도) 우두머리가 잠깐 어지러워해요. 그때 때리면 두 배로 들어가요.</span></li>
+      <li><b>우두머리 기술</b><span>기후마다 큰 맹수(우두머리)는 기술을 하나씩 써요. 카이만은 물속에서 덥석, 코뿔소는 긴 돌진, 방울뱀은 독, 검독수리는 하늘에서 내리꽂기, 무플론은 연속 박치기, 붉은사슴은 뿔 휘두르기, 호랑이는 숨었다 덮치기, 불곰은 땅 내려치기, 북극곰은 얼음 미끄럼, 안경곰은 열매 던지기. 빨간 곳을 피하면(걸어서도, 피하기로도) 우두머리가 잠깐 어지러워해요. 그때가 때릴 틈이에요.</span></li>
       <li><b>맹수와 문제</b><span>기후마다 맹수가 셋 있어요(그 기후다운 큰 맹수 하나와 맹수 둘). 물리치면 셋 가운데 하나는 문제(금색 ? 상자)를, 둘은 단서(하늘색 상자)를 떨어뜨려요. 어느 맹수가 문제를 가졌는지는 판마다 달라요. 단서 둘을 모두 주우면 그 기후 문제의 틀린 보기 하나가 미리 지워져 있어요. 틀리면 하트를 하나 잃지만 몇 번이든 다시 풀 수 있고, 한 번에 맞히면 보물상자가 나와요.</span></li>
       <li><b>하트</b><span>문제를 틀리거나 화난 동물에게 받히면 하나 잃어요. 다 떨어지면 베이스캠프에서 다시 출발해요(푼 문제는 그대로). 베이스캠프에 들르면 하트가 가득 차고, 옷·무기·탈것을 갈아입을 수 있어요. 화난 동물을 물리치면 나오는 하트를 주우면 하나 회복해요.</span></li>
       <li><b><i class="gold" aria-hidden="true"></i> 코인 · 상점</b><span>보물상자·맹수·대왕에게서 코인이 떨어져요. 주워야 내 것이에요. 처음 화면의 "🛒 상점"에서 모자·옷·신발과 상점 전용 세트(번개·오로라, 무기·탈것까지)를 사요. 대왕 세트의 무기·탈것은 대왕을 물리쳐야 나와요. 돋보기는 문제에서 틀린 보기 하나를 지워 줘요.</span></li>
@@ -4967,9 +4967,10 @@ function update(dt) {
         renderHud();
         if (S.hearts <= 0) { faintField(); return; }
         if (!S.toldDodge) { S.toldDodge = true; if (once('dodge')) toast('받혔어요! 빨간 띠가 보이면 옆으로 피하고, 헛돌진해 어지러워할 때 공격해요'); }
-      } else if (a.t <= 0) { a.mode = 'dazed'; a.t = STY[a.sty] ? STY[a.sty].daze : DAZE_T; a.mv = false; pop(a.x, a.y, '헛돌진!', '#ffe14d'); }
+      } else if (a.t <= 0) { a.mode = 'dazed'; a.skDz = false; a.t = STY[a.sty] ? STY[a.sty].daze : DAZE_T; a.mv = false; pop(a.x, a.y, '헛돌진!', '#ffe14d'); }
     } else if (a.mode === 'dazed') {
       a.t -= dt; a.mv = false;
+      if (a.t <= 0) a.skDz = false;
       if (a.t <= 0) { if (a.sty === 'hit') { a.mode = 'flee'; a.t = 1.4; pop(a.x, a.y, '휙!', '#ffe14d'); } else a.mode = 'chase'; }
     } else if (a.mode === 'flee') {
       /* 치고 빠지기: 캐릭터보다 느리게 달아난다 → 쫓아가서 때리기 */
@@ -5853,14 +5854,15 @@ function tryAttack() {
   if (!hit) puff(S.x + Math.sin(S.ang) * 34, S.y + Math.cos(S.ang) * 34, 1, '#ffffff', 6, 1.6, 0.12, 0.3, 0.6, 0);
 }
 function hitAnimal(a, ux, uy) {
-  let dmg = (a.mode === 'dazed' ? 2 : 1) * gearAtk(a); /* 무기 공격력 */
+  const dz2 = a.mode === 'dazed' && !a.skDz; /* 우두머리 기술 뒤 빈틈은 2배 아님 (2026-12-08 선생님) */
+  let dmg = (dz2 ? 2 : 1) * gearAtk(a); /* 무기 공격력 */
   if (a.boss && a.hp > 0 && toolUse('smash')) { dmg *= 2; pop(a.x, a.y, '💥 강타!', '#ff9a3c'); R.shake = Math.max(R.shake || 0, 0.35); }
   a.hp -= dmg; if (a.hp < 0) a.hp = 0; a.hitT = 0.22; a.stun = a.boss || a.cave ? 0 : 0.55; /* 대왕과 동굴 괴물은 맞아도 멈칫하지 않는다 */
   const kb = a.boss || a.cave ? 0 : 48, nx = a.x + ux * kb, ny = a.y + uy * kb;
   if (walkable(nx, ny)) { a.x = nx; a.y = ny; }
   puff(a.x, a.y, 1.4, '#ffffff', 8, 3.2, 0.16, 0.4, 2, 3); puff(a.x, a.y, 1.4, '#ffe14d', 4, 2.6, 0.13, 0.35, 2.5, 3);
   beep(160, 70, 0.14, 'square', 0.14); beep(900, 300, 0.08, 'triangle', 0.08);
-  pop(a.x, a.y, a.mode === 'dazed' ? '퍽퍽!' : '퍽!', '#ffe14d'); puff(a.x, a.y, 1.6, '#ffc53d', 10, 4.5, 0.18, 0.45, 3, 4);
+  pop(a.x, a.y, dz2 ? '퍽퍽!' : '퍽!', '#ffe14d'); puff(a.x, a.y, 1.6, '#ffc53d', 10, 4.5, 0.18, 0.45, 3, 4);
   S.hitStop = 0.07; /* 맞는 순간 아주 잠깐 멈칫 */
   if (a.boss && a.hp > 0) { bossHit(a); return; }
   if (a.hp <= 0) {
@@ -5869,7 +5871,7 @@ function hitAnimal(a, ux, uy) {
   } else if (a.mode === 'idle' || a.mode === 'back' || a.mode === 'alert' || (!a.cave && (a.mode === 'wind' || a.mode === 'lunge'))) { a.mode = 'chase'; } /* 맞으면 돌진이 끊기고, 가만히 있던 동물은 화가 나서 쫓아온다 */
 }
 /* ---------- 우두머리 기술 (2026-12-08 선생님: 맹수가 모습만 다르고 사냥 방식이 똑같아 지루함 → 우두머리마다 기술 하나)
-   모두 "빨간 예고 → 피하기(걸어서도, 피하기 단추로도) → 빈틈(어지러워함, 이때 때리면 2배)" 순서. 예고는 대왕 것과 같은 빨간 원·빨간 띠(hazAdd, src 로 주인 표시) */
+   모두 "빨간 예고 → 피하기(걸어서도, 피하기 단추로도) → 빈틈(어지러워함 — 2026-12-08 선생님: 너무 쉬워서 기술 뒤 빈틈은 2배 없음, skDz)" 순서. 예고는 대왕 것과 같은 빨간 원·빨간 띠(hazAdd, src 로 주인 표시) */
 const LEAD_SK = { caiman: '물속 매복', rhino: '긴 돌진', rattle: '독 뿌리기', eagle: '하늘에서 내리꽂기', mouflon: '연속 박치기', reddeer: '뿔 휘두르기', tiger: '숨었다 덮치기', bear: '땅 내려치기', polar: '얼음 미끄럼', specbear: '열매 던지기' };
 function skHz(a, o) { hazAdd(Object.assign({ src: a }, o)); return S.haz[S.haz.length - 1]; }
 function skStart(a, dx, dy) {
@@ -5881,7 +5883,7 @@ function skStart(a, dx, dy) {
 function skLane(a, len, w, t, fx, word) { const ang = Math.atan2(S.x - a.x, S.y - a.y); a.tang = ang; a.sk.ang = ang; return skHz(a, { type: 'lane', x: a.x, y: a.y, ang: ang, len: len, w: w, t: t, fx: fx, word: word }); }
 function skSlide(a, len, dt, dur) { /* 띠를 따라 미끄러지듯 달린다 */ const sp = len / dur, nx = a.x + Math.sin(a.sk.ang) * sp * dt, ny = a.y + Math.cos(a.sk.ang) * sp * dt; if (walkable(nx, ny)) { a.x = nx; a.y = ny; } a.mv = true; a.tang = a.sk.ang; }
 function skEnd(a, daze) {
-  a.sk = null; a.skHide = false; a.skAir = false; a.skY = 0; a.mode = 'dazed'; a.t = daze; a.mv = false; a.skCd = 5 + Math.random() * 2.5;
+  a.sk = null; a.skHide = false; a.skAir = false; a.skY = 0; a.mode = 'dazed'; a.skDz = true; a.t = daze; a.mv = false; a.skCd = 5 + Math.random() * 2.5;
   pop(a.x, a.y, '빈틈!', '#ffe14d');
 }
 function skStep(a, dt) {
@@ -8042,7 +8044,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-209';
+const VERSION = '2026-12-08-210';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
