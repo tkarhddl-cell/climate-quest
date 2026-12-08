@@ -6812,7 +6812,13 @@ function plShot(sky, px) { /* sky·px 는 아이콘 같은 그림을 뽑을 때�
   /* 캐릭터(와 탈것)만 남기고 땅·나무·바다를 잠깐 감춘다 */
   const hid = []; R.scene.children.forEach(o => { if (o !== R.pl && !o.isLight && o.visible) { hid.push(o); o.visible = false; } });
   let url;
-  try { url = shoot({ w: px || 360, h: px || 360, fov: 28, sky: sky || '#21405e', far: 500, at: [p.x, p.y + 1.5 + up * 0.5, p.z], pos: [p.x + 1.4 + up * 0.4, p.y + 2.3 + up * 0.7, p.z + 6.9 + up * 2.4] }); }
+  try {
+    /* 키 큰 모자·무기에 탈것까지 더하면 위가 잘려서(2026-12-08 선생님 홈 화면) 보이는 몸 전체 높이를 재고 거기에 맞춰 물러난다 */
+    let top = 0; { R.pl.updateMatrixWorld(true); const b = new R.T.Box3(); R.pl.traverse(o => { if (o.isMesh && o.geometry) { for (let q = o; q; q = q.parent) if (!q.visible) return; b.expandByObject(o); } }); if (!b.isEmpty()) top = b.max.y - p.y; }
+    let at = [p.x, p.y + 1.5 + up * 0.5, p.z], pos = [p.x + 1.4 + up * 0.4, p.y + 2.3 + up * 0.7, p.z + 6.9 + up * 2.4];
+    const cy = p.y + top * 0.5, need = (top * 0.5 * 1.12 + 0.15) / Math.tan(14 * Math.PI / 180), d0 = Math.hypot(pos[0] - at[0], pos[1] - at[1], pos[2] - at[2]);
+    if (top > 0 && (need > d0 || cy > at[1])) { const k = Math.max(1, need / d0), ay = Math.max(at[1], cy); pos = [at[0] + (pos[0] - at[0]) * k, ay + (pos[1] - at[1]) * k, at[2] + (pos[2] - at[2]) * k]; at = [at[0], ay, at[2]]; }
+    url = shoot({ w: px || 360, h: px || 360, fov: 28, sky: sky || '#21405e', far: 500, at: at, pos: pos }); }
   finally { hid.forEach(o => { o.visible = true; }); }
   return url;
 }
@@ -7883,7 +7889,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-204';
+const VERSION = '2026-12-08-205';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
