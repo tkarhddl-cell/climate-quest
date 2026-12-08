@@ -1797,7 +1797,7 @@ function genMap(id) {
   return { id: id, gen: true, south: south, name: nm + ' 대륙' + (south ? ' (남반구)' : ''), w: w, h: h, land: [poly], sea: sea, band: B, dz: Math.round(R(110, 150)), mt: mt, camp: [0.5, lat(0.43)] };
 }
 function nextMapId(id) { return GEN_ID0 + (id - GEN_ID0 + 7177) % 8999000; }
-let MAP_OK = true, MAP_WHY = ""; /* 방금 만든 대륙이 쓸 만한가 */
+let MAP_OK = true, MAP_WHY = "", MAP_GROW = {}; /* 방금 만든 대륙이 쓸 만한가 */
 const MAP_K = 1.45; /* 대륙 크기 배율 (2026-11-29 1.2배 → 2026-11-30 선생님 "맵 더 키우자, 오브젝트는 늘리지 말고" 1.45배) */
 const CELL = 20, SEA_M = 1550; /* 격자 한 칸, 대륙 둘레 바다 여백(보스 섬이 들어갈 자리) */
 /* 보스 섬과 육계사주: ISLE 는 섬, ISL 은 섬 칸 표시, LDO 는 육계사주가 드러난 뒤의 바닷가 거리, BARP 는 육계사주 가운데 줄 */
@@ -1881,10 +1881,13 @@ function setMap(id) {
   const notDry = new Uint8Array(n);
   for (let i = 0; i < n; i++) notDry[i] = zk[i] && zk[i] !== 'dry' ? 1 : 0;
   const dd = distField(notDry);
-  for (let i = 0; i < n; i++) if (zk[i] === 'dry') zk[i] = dd[i] > (MAP.dz || 150) ? 'bw' : 'bs';
+  let dzT = MAP.dz || 150;
+  if (MAP.gen) { const ds = []; for (let i = 0; i < n; i++) if (zk[i] === 'dry') ds.push(dd[i]); ds.sort((a, b) => a - b); if (ds.length) dzT = Math.max(dzT, ds[Math.floor(ds.length * 0.5)]); } /* 스텝이 건조 지역의 반은 되게 (2026-12-08 선생님: 스텝이 왜 반도가 많지 — 둘레 띠가 얇아 모자라면 바다 쪽으로 땅을 덧붙여 반도가 생겼음) */
+  for (let i = 0; i < n; i++) if (zk[i] === 'dry') zk[i] = dd[i] > dzT ? 'bw' : 'bs';
   /* 좁은 기후 넓히기 (2026-12-08 선생님: 다른 기후 땅을 떼지 말고, 비율 말고 좁은 기후의 최소 크기를 올리자)
      걸을 수 있는 칸이 ZMIN 보다 적은 기후는 그 기후 바닷가에 바다 쪽으로 땅을 한 줄씩 붙인다(다른 기후와 맞닿는 바다 칸은 건드리지 않는다) */
-  { const ZMIN = 2700, nb = [-1, 1, -GW, GW, -GW - 1, -GW + 1, GW - 1, GW + 1];
+  MAP_GROW = {}; /* 기후마다 바다 쪽으로 덧붙인 칸 수(점검용) */
+  { const ZMIN = 2700, nb =[-1, 1, -GW, GW, -GW - 1, -GW + 1, GW - 1, GW + 1];
     const okCell = (gx, gy) => { const x = (gx + 0.5) * CELL, y = (gy + 0.5) * CELL; return x > 420 && y > 420 && x < WW - 420 && y < WH - 420 && !(x < CV_X0 + CV_C * CV_TS + 260 && y < CV_Y0 + CV_R * CV_TS + 260) && !seas.some(p => inPoly(x, y, p)); };
     for (let pass = 0; pass < 40; pass++) {
       const ld = distField(land.map(v => 1 - v)), cnt = {}; /* 땅 칸의 바닷가까지 거리만 */
@@ -1900,7 +1903,7 @@ function setMap(id) {
         add.push(i, z);
       }
       if (!add.length) break;
-      for (let k = 0; k < add.length; k += 2) { land[add[k]] = 1; zk[add[k]] = add[k + 1]; }
+      for (let k = 0; k < add.length; k += 2) { land[add[k]] = 1; zk[add[k]] = add[k + 1]; MAP_GROW[add[k + 1]] = (MAP_GROW[add[k + 1]] || 0) + 1; }
     }
     LD = signedLD(land);
     /* 쓸 만한가: 기후마다 걸을 땅이 넉넉하고, 걸을 수 있는 땅이 (거의) 한 덩어리 */
@@ -2732,9 +2735,9 @@ function hAt(x, y) {
 function rawH(x, y) {
   let h = (vn2(x / 170, y / 170, 7) - 0.5) * 1.2 + (vn2(x / 60, y / 60, 9) - 0.5) * 0.3;
   const mt = MAP.mt, dx = ((x - SEA_M) / W0 - mt[0]) / mt[2], dy = ((y - SEA_M) / H0 - mt[1]) / mt[3];
-  const up = sm((1.15 - dx * dx - dy * dy) * 1.6);
-  h += up * (5.2 + (vn2(x / 95, y / 95, 13) - 0.35) * 5.5); /* 고산 지대는 솟아 있고, 봉우리가 울퉁불퉁하다 */
   const ld = landD(x, y);
+  const up = sm((1.15 - dx * dx - dy * dy) * 1.6) * sm(ld / 120); /* 물가로 갈수록 산이 낮아진다 (2026-12-08 선생님: 고산 속 호수가 물 없이 막힌 구덩이로 보임 — 산 높이에 바닥이 물 위로 떠 있었음) */
+  h += up * (5.2 + (vn2(x / 95, y / 95, 13) - 0.35) * 5.5); /* 고산 지대는 솟아 있고, 봉우리가 울퉁불퉁하다 */
   if (ld < 70) h -= 3.6 * sm((70 - ld) / 140);             /* 바닷가는 바다로 내려간다 */
   return h;
 }
@@ -5486,7 +5489,7 @@ function bossQuizShow() {
   $('bqQ').textContent = (BQ.n + 1) + '. ' + qz.q; quizColor($('bq'), it.z.color);
   const box = $('bqChoices'); box.innerHTML = '';
   opts.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = '<span class="cn"></span><span class="ct"></span>'; b.firstChild.textContent = i + 1; b.lastChild.textContent = o.t; b.addEventListener('click', () => bossQuizPick(i)); box.appendChild(b); });
-  $('bqFb').hidden = true; bossQuizDots();
+  { const fb = $('bqFb'); fb.hidden = false; fb.textContent = ' '; fb.style.visibility = 'hidden'; } bossQuizDots(); /* 정답 칸 자리는 처음부터 잡아 둔다 (2026-12-08 선생님: 없다가 갑자기 생겨 창이 늘어남) */
   $('bq').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); BQ.shown = performance.now(); /* 2026-11-30 선생님: 싸우다 누른 스페이스로 보기가 골라지지 않게 — 보기에 초점을 두지 않고, 뜬 뒤 0.4초는 고르지 않는다 */
   beep(300, 900, 0.2, 'square', 0.05);
   BQ.run = true;
@@ -5517,7 +5520,7 @@ function bossQuizPick(i) {
   BQ.res.push(good); if (good) BQ.good++;
   for (let k = 0; k < btns.length; k++) { btns[k].disabled = true; if (k === k0) btns[k].className = 'btn right'; else if (k === i) btns[k].className = 'btn wrong'; }
   if (timeUp) while (BQ.res.length < BQ.list.length) BQ.res.push(false); /* 시간이 다 되면 남은 문제도 실패 */
-  const fb = $('bqFb'); fb.hidden = false;
+  const fb = $('bqFb'); fb.hidden = false; fb.style.visibility = '';
   fb.textContent = good ? '정답!' : (timeUp ? '시간 끝! ' : '땡! ') + '답은 "' + BQ.opts[k0].t + '"';
   if (good) chime([76, 81]); else beep(300, 150, 0.3, 'triangle', 0.06);
   bossQuizDots();
@@ -8044,7 +8047,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-210';
+const VERSION = '2026-12-08-211';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
@@ -8301,7 +8304,7 @@ function iosGate() {
   $('iosGate').hidden = false;
 }
 iosGate();
-if (location.hash === '#test') window.__game = { tut: () => (tutOn ? tutAt : -1), tutStart: then => startGame(null, then || 'menu'), tutTick: tutTick, tutTarget: () => tutTarget, tutObj: () => ({ glow: tutGlow, dummy: tutDummy, home: tutHome }), itemShot: itemShot, itemPic: itemPic, dropLoot: dropLoot, bossDown: bossDown, caveClear: caveClear, defeat: defeat, openMe: openMe, rot: () => rotOn, badName: fbBadName, setAdmin: v => { isAdmin = v; adminAsked = true; }, rankFake: (o, sc) => { $('rankView').hidden = false; rankSet(fbRank(o), sc); }, lookStr: lookStr, openMini: openMini, miniKey: miniKey, ms: () => MS, animals: () => R && R.animals, shoot: shoot, K: K, ww: () => WW, wh: () => WH, map: () => MAP, switchMap: switchMap, seed: () => PSEED, isle: () => ISLE, boss: boss, wx: () => S.wx, wxNow: z => { S.wx = { z: z || S.zone, ph: 'warn', t: 0.1 }; }, cave: () => CAVE, inCave: () => IN_CAVE, enterCave: enterCave, leaveCave: leaveCave, look: () => LOOK, lookGain: lookGain, lookDrop: lookDrop, setOf: setOf, looks: () => LOOKS, applyLook: applyLook, setLook: (k, v) => { LOOK[k] = v; applyLook(); }, setChar: setChar, charKind: charKind, plShot: plShot, openLook: openLook, caveWalk: caveWalk, dexHave: () => dexHave, upd: dt => { if (S.state === 'play') update(dt); }, zc: () => { const c = {}; let land = 0; ZG.forEach((z, i) => { if (z && !ISL[i]) { c[z] = (c[z] || 0) + 1; land++; } }); Object.keys(c).forEach(k => { c[k] = Math.round(c[k] / land * 1000) / 10; }); return c; }, setMapOnly: id => { const t0 = performance.now(); setMap(id); return [MAP_OK, Math.round(performance.now() - t0), MAP.name, MAP_WHY]; }, genMap: genMap, haz: () => S.haz, barE: (x, y) => barE(x, y), mb: () => MB, bossAttack: bossAttack, startBar: startBar, bar: () => [BAR_RISE, BAR_OPEN], tick: (n, dt) => { for (let i = 0; i < n; i++) { if (S.state === 'play') update(dt); } const t0 = performance.now(); draw(dt); return performance.now() - t0; }, attack: () => tryAttack(), keys: keys, setBar: (r, o) => { BAR_RISE = r; BAR_OPEN = o; setBarMesh(); }, inIsle: inIsle, winUp: () => R && R.winUp, useMap: useMap, animalsAt: () => ANIMALS, relief: () => RELIEF, hpond: () => HPOND, walkable: walkable, landD: landD, spots: () => QUIZ_SPOTS, camp: () => CAMP, hAt: hAt, S: S, zoneAt: zoneAt, answer: answer, closeQuiz: closeQuiz, useHint: useHint, setWho: w => { who = w; dexBusy = false; showWho(false); }, getWho: () => who, dexSync: dexSync, recReset: recReset };
+if (location.hash === '#test') window.__game = { grow: () => MAP_GROW, tut: () => (tutOn ? tutAt : -1), tutStart: then => startGame(null, then || 'menu'), tutTick: tutTick, tutTarget: () => tutTarget, tutObj: () => ({ glow: tutGlow, dummy: tutDummy, home: tutHome }), itemShot: itemShot, itemPic: itemPic, dropLoot: dropLoot, bossDown: bossDown, caveClear: caveClear, defeat: defeat, openMe: openMe, rot: () => rotOn, badName: fbBadName, setAdmin: v => { isAdmin = v; adminAsked = true; }, rankFake: (o, sc) => { $('rankView').hidden = false; rankSet(fbRank(o), sc); }, lookStr: lookStr, openMini: openMini, miniKey: miniKey, ms: () => MS, animals: () => R && R.animals, shoot: shoot, K: K, ww: () => WW, wh: () => WH, map: () => MAP, switchMap: switchMap, seed: () => PSEED, isle: () => ISLE, boss: boss, wx: () => S.wx, wxNow: z => { S.wx = { z: z || S.zone, ph: 'warn', t: 0.1 }; }, cave: () => CAVE, inCave: () => IN_CAVE, enterCave: enterCave, leaveCave: leaveCave, look: () => LOOK, lookGain: lookGain, lookDrop: lookDrop, setOf: setOf, looks: () => LOOKS, applyLook: applyLook, setLook: (k, v) => { LOOK[k] = v; applyLook(); }, setChar: setChar, charKind: charKind, plShot: plShot, openLook: openLook, caveWalk: caveWalk, dexHave: () => dexHave, upd: dt => { if (S.state === 'play') update(dt); }, zc: () => { const c = {}; let land = 0; ZG.forEach((z, i) => { if (z && !ISL[i]) { c[z] = (c[z] || 0) + 1; land++; } }); Object.keys(c).forEach(k => { c[k] = Math.round(c[k] / land * 1000) / 10; }); return c; }, setMapOnly: id => { const t0 = performance.now(); setMap(id); return [MAP_OK, Math.round(performance.now() - t0), MAP.name, MAP_WHY]; }, genMap: genMap, haz: () => S.haz, barE: (x, y) => barE(x, y), mb: () => MB, bossAttack: bossAttack, startBar: startBar, bar: () => [BAR_RISE, BAR_OPEN], tick: (n, dt) => { for (let i = 0; i < n; i++) { if (S.state === 'play') update(dt); } const t0 = performance.now(); draw(dt); return performance.now() - t0; }, attack: () => tryAttack(), keys: keys, setBar: (r, o) => { BAR_RISE = r; BAR_OPEN = o; setBarMesh(); }, inIsle: inIsle, winUp: () => R && R.winUp, useMap: useMap, animalsAt: () => ANIMALS, relief: () => RELIEF, hpond: () => HPOND, walkable: walkable, landD: landD, spots: () => QUIZ_SPOTS, camp: () => CAMP, hAt: hAt, S: S, zoneAt: zoneAt, answer: answer, closeQuiz: closeQuiz, useHint: useHint, setWho: w => { who = w; dexBusy = false; showWho(false); }, getWho: () => who, dexSync: dexSync, recReset: recReset };
 })();
 </script>
 </body>
