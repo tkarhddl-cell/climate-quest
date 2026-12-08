@@ -853,6 +853,57 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
 .graph svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; font-family: var(--font-body); }
 @media (pointer: coarse) { .keytip { display: none; } }
 .choices .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* 문제 창 (2026-12-08 네 번째 디자인, 선생님: 색·모양이 게임 화면과 묘하게 안 맞음 → 가운데 창은 그대로, 모양만 새로)
+   게임 위의 칩·작은 지도처럼 반투명한 어두운 판, 맨 위에 그 기후 색 띠(--zc), 아이보리 보기 카드(눌리는 게임 단추), 머리 줄에 잡은 맹수 */
+#quiz, #bq { --zc: var(--accent); --zi: #07131f; }
+#quiz.overlay, #bq.overlay { background: rgba(4, 10, 18, .45); }
+#quiz .panel.quizp, #bq .panel { position: relative; border: 0; border-radius: 20px; background: linear-gradient(180deg, rgba(11, 24, 40, .92), rgba(7, 16, 30, .88)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 16px 44px rgba(0, 0, 0, .45), inset 0 0 0 1.5px rgba(255, 255, 255, .1); padding: 20px 18px 14px; animation: qpop .26s cubic-bezier(.2, 1.4, .4, 1) both; }
+#quiz .panel.quizp::before, #bq .panel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--zc); pointer-events: none; }
+@keyframes qpop { 0% { transform: scale(.93) translateY(12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#quiz .qicon { border: 0; border-radius: 50%; background: var(--zc); box-shadow: 0 3px 0 rgba(0, 0, 0, .35), inset 0 -4px 0 rgba(0, 0, 0, .14); font-size: 27px; }
+#quiz .qtt .tag, #bq .tag { color: var(--zc); letter-spacing: .02em; }
+#quiz .qtt h2, #bq h2 { font-family: var(--font-display); font-weight: 400; font-size: 25px; color: #fff; letter-spacing: .01em; }
+#quiz .qtt .story { color: #ffe7a0; font-size: 13.5px; font-weight: 700; }
+#quiz.done .qtt .story:not([hidden]) { display: block; } /* 다 풀어도 "…가 떨어뜨린 문제"는 남긴다 */
+#quiz .qtools .btn { min-height: 34px; background: rgba(255, 255, 255, .1); border: 0; border-radius: 999px; color: #fff; }
+#quiz .qtools .btn:hover { background: rgba(255, 255, 255, .2); }
+#quiz .qbox, #bq .q { color: #fff7e6; font-size: 20px; font-weight: 700; text-align: center; line-height: 1.45; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(n) { background: #fff7e6; color: #1d2a38; border: 0; border-radius: 16px; box-shadow: 0 5px 0 #c7b089, 0 9px 16px rgba(0, 0, 0, .25); min-height: 92px; font-size: 16.5px; font-weight: 700; text-shadow: none; transition: transform .12s, box-shadow .12s, background .12s; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(n):not([disabled]):hover { transform: translateY(-2px); box-shadow: 0 7px 0 #c7b089, 0 12px 18px rgba(0, 0, 0, .28); background: #fffbf2; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(n):active { transform: translateY(3px); box-shadow: 0 2px 0 #c7b089, 0 4px 8px rgba(0, 0, 0, .2); }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn .cn { width: 32px; height: 32px; background: var(--zc); color: var(--zi); font-size: 16px; box-shadow: 0 2px 0 rgba(0, 0, 0, .22); }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.right:nth-child(n) { background: #e4fbec; color: #0f3d24; outline: 0; box-shadow: 0 0 0 4px #4ad98a, 0 5px 0 #2f9e62, 0 0 26px rgba(74, 217, 138, .55); opacity: 1; filter: none; animation: qok .5s cubic-bezier(.2, 1.6, .4, 1); }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.right .cn { background: #22c06a; color: #fff; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.wrong:nth-child(n) { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .08); filter: none; opacity: 1; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.wrong:not(.clue) { animation: qno .4s; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.wrong .ct { text-decoration: line-through; text-decoration-color: rgba(255, 120, 110, .85); }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.wrong .cn { background: rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .7); }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn.clue::after { color: #9fe8ff; }
+:is(#quiz .choices:not(.gr), #bq .choices) .btn[disabled]:not(.right):not(.wrong) { opacity: .45; }
+#quiz.done .choices:not(.gr) .btn:not(.right) { filter: none; opacity: .4; }
+@keyframes qok { 0% { transform: scale(.94); } 55% { transform: scale(1.05); } 100% { transform: none; } }
+@keyframes qno { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+#quiz .clues { background: rgba(255, 255, 255, .08); border: 0; border-radius: 999px; color: #cfefff; }
+#quiz .clues.on { background: rgba(159, 232, 255, .16); color: #9fe8ff; }
+#quiz .fb, #bq .fb { background: rgba(255, 255, 255, .07); border-radius: 12px; border-left: 4px solid var(--zc); }
+#quiz .card { background: rgba(255, 255, 255, .06); border: 0; border-radius: 12px; }
+#quiz .card summary { color: #ffe7a0; }
+#quiz .bar .btn.primary { border: 0; border-radius: 999px; box-shadow: 0 4px 0 #3a9fb5; }
+#quiz .bar .btn.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a9fb5; }
+#quiz .keytip, #bq .keytip { color: rgba(255, 255, 255, .5); text-align: center; }
+#quiz .choices.gr .btn.gbtn { background: rgba(255, 255, 255, .06); border: 0; border-radius: 14px; }
+#quiz .choices.gr .btn.gbtn.right { box-shadow: 0 0 0 4px #4ad98a; }
+#quiz .choices.gr .btn.gbtn .gnum { background: var(--zc); color: var(--zi); }
+@media (max-height: 560px) { /* 가로 휴대폰 */
+  #quiz .panel.quizp, #bq .panel { padding: 16px 14px 10px; }
+  #quiz .qtt h2, #bq h2 { font-size: 20px; }
+  #quiz .qbox, #bq .q { font-size: 16.5px; }
+  :is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(n) { min-height: 70px; font-size: 14.5px; }
+}
+@media (max-width: 560px) { :is(#quiz .choices:not(.gr), #bq .choices) .btn:nth-child(n) { min-height: 56px; } }
+#quiz.done .choices:not(.gr) .btn:nth-child(n) { min-height: 62px; } /* 다 풀면 보기를 낮게: 풀이·기후 카드가 보이게 */
+@media (max-height: 560px) { #quiz.done .choices:not(.gr) .btn:nth-child(n) { min-height: 48px; padding: 6px 10px; flex-direction: row; gap: 8px; } #quiz.done .keytip { display: none; } }
+
 /* 체온 막대 */
 #hTemp { display: inline-block; position: relative; width: 64px; height: 8px; border-radius: 4px; margin-left: 5px; vertical-align: middle; background: linear-gradient(90deg, #4aa3ff, #4ad98a 38%, #4ad98a 62%, #ff5a4a); }
 #hTempDot { position: absolute; top: -4px; left: 50%; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 3px rgba(0, 0, 0, 0.7); }
@@ -5289,7 +5340,7 @@ function bossQuizShow() {
   const it = BQ.list[BQ.n], qz = it.z.quizzes[it.i];
   const opts = qz.options.map((t, i) => ({ t: t, ok: i === 0 })).sort(() => Math.random() - 0.5);
   BQ.opts = opts; BQ.done = false;
-  $('bqQ').textContent = (BQ.n + 1) + '. ' + qz.q;
+  $('bqQ').textContent = (BQ.n + 1) + '. ' + qz.q; quizColor($('bq'), it.z.color);
   const box = $('bqChoices'); box.innerHTML = '';
   opts.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = '<span class="cn"></span><span class="ct"></span>'; b.firstChild.textContent = i + 1; b.lastChild.textContent = o.t; b.addEventListener('click', () => bossQuizPick(i)); box.appendChild(b); });
   $('bqFb').hidden = true; bossQuizDots();
@@ -6201,6 +6252,9 @@ function openQuiz(m) {
   $('quizTag').textContent = z.zone + ' · ' + z.place;
   $('quizIcon').textContent = F ? F[0] : '❓'; $('quizTitle').textContent = m.cave ? z.name + ' 비석' : z.name; /* 발견물 이름은 연출에서 보여 줬으니 제목은 기후 이름 */
   $('quizLead').hidden = true; /* 이야기 글은 빼고 발견 연출로 (2026-11-30) */
+  quizColor($('quiz'), z.color);
+  { const ha = m.hk && R && R.animals.filter(a => a.hk === m.hk)[0], hn = ha && HUNT_NAME[ha.kind]; /* 머리 줄: "카이만이 떨어뜨린 문제" (2026-12-08 선생님) */
+    if (hn) { $('quizIcon').textContent = hn[0]; $('quizLead').textContent = iGa(hn[1]) + ' 떨어뜨린 문제'; $('quizLead').hidden = false; } }
   const useClue = !m.cave && !m.ev && clueCount(z) >= 2; /* 단서 둘을 모두 찾아야 (밸런스) */
   if (useClue) { const w = opts.filter(o => !o.ok); if (w.length > 1) { const o = w[Math.floor(Math.random() * w.length)]; o.off = true; o.clue = true; } }
   { const cl = $('quizClues'); cl.hidden = !!(m.cave || m.ev); cl.textContent = useClue ? '🔎 단서 2/2 · 보기 하나를 지웠어요' : '🔎 단서 ' + clueCount(z) + '/2'; cl.title = '이 기후의 다른 맹수 둘이 떨어뜨린 단서를 모두 주우면 틀린 보기 하나가 지워져요'; cl.classList.toggle('on', useClue); }
@@ -6227,6 +6281,10 @@ function openQuiz(m) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); /* 스페이스(공격)로 보기가 골라지지 않게 초점을 두지 않는다 */
   beep(700, 1050, 0.12, 'triangle', 0.06);
 }
+/* 문제 창의 기후 색(--zc)과 그 위에 쓸 글자색(--zi): 밝은 색이면 어두운 글자 */
+function quizColor(el, c) { c = c || '#7bdff2'; const n = parseInt(c.slice(1), 16), L = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; el.style.setProperty('--zc', c); el.style.setProperty('--zi', L > 0.55 ? '#07131f' : '#ffffff'); }
+/* 문제·단서를 떨어뜨리는 맹수 이름과 그림 (2026-12-08) */
+const HUNT_NAME = { caiman: ['🐊', '카이만'], jaguar: ['🐆', '재규어'], rhino: ['🦏', '코뿔소'], hyena: ['🐾', '하이에나'], rattle: ['🐍', '방울뱀'], jackal: ['🐺', '자칼'], eagle: ['🦅', '검독수리'], wolf: ['🐺', '늑대'], mouflon: ['🐏', '무플론'], boar: ['🐗', '멧돼지'], reddeer: ['🦌', '붉은사슴'], tiger: ['🐅', '호랑이'], bear: ['🐻', '불곰'], polar: ['🐻‍❄️', '북극곰'], awolf: ['🐺', '북극늑대'], specbear: ['🐻', '안경곰'], puma: ['🐆', '퓨마'] };
 function renderHintBtn() {
   const q = S.q, b = $('btnHint');
   const wrongLeft = q.opts.filter(o => !o.ok && !o.off).length;
@@ -7753,7 +7811,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-200';
+const VERSION = '2026-12-08-201';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
