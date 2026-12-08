@@ -2288,6 +2288,7 @@ function enterCave() {
   const Z = CAVEZ[CAVE.type];
   renderHud();
   if (once('caveIn')) toast(Z.name + '! 비석의 문제를 풀고, 맨 안쪽 「' + CAVE_BOSS[CAVE.type].name + '」' + josa(CAVE_BOSS[CAVE.type].name, '을', '를') + ' 물리쳐요'); else note('🕯️ ' + Z.name);
+  if (once('caveBack')) setTimeout(() => { if (IN_CAVE) note('잘못 들어왔으면 발밑 빛에서 한 걸음 나갔다가 다시 밟으면 나가요'); }, 2600);
   S.caveTold = true;
 }
 function leaveCave(quiet) {
@@ -2316,7 +2317,8 @@ function caveStep(dt) {
   const ex = [CAVE.start].concat(S.caveDone ? [CAVE.room] : []);
   for (let k = 0; k < ex.length; k++) { /* 한 번 벗어났다가 다시 밟아야 나간다 */
     const d = Math.hypot(ex[k][0] - S.x, ex[k][1] - S.y);
-    if (!S.exitArm[k]) { if (d > 85) S.exitArm[k] = true; } else if (d < 34) { leaveCave(); return true; }
+    const er = k ? 50 : 40; /* 바닥 빛의 반지름 (2026-12-08 선생님: 잘못 들어와서 빛을 다시 밟았는데 안 나가짐 — 예전엔 85 넘게 멀어져야 해서 빛 바로 옆을 오가면 안 나가졌음) */
+    if (!S.exitArm[k]) { if (d > er + 12) S.exitArm[k] = true; } else if (d < er) { leaveCave(); return true; }
   }
   return false;
 }
@@ -7470,7 +7472,7 @@ function refreshMenu() {
   finalBtn();
 }
 /* 최종 결전 단추: 기후 카드 열 장을 모두 완성하면 열린다 */
-const FIN_OPEN_ALL = true; /* 2026-11-30 선생님: 난이도를 보려고 잠깐 모두에게 최종 결전을 엶 — 선생님이 닫으라고 하면 false 로 */
+const FIN_OPEN_ALL = false; /* 2026-11-30 선생님: 난이도를 보려고 잠깐 모두에게 최종 결전을 엶 → 2026-12-08 선생님: 이제 닫기 (열 기후 카드를 다 채워야 열림) */
 function finalBtn() { const b = $('btnFinal'); if (!b) return; b.hidden = !FIN_OPEN_ALL && cardsDone() < ZONES.length; b.textContent = lookHave(64) ? '☀ 최종 결전 · 다시 도전' : '☀ 최종 결전 · 태양신의 시험'; }
 
 /* ---------- 화면 전환 ---------- */
@@ -7568,6 +7570,7 @@ function startGame(run, tut, fin) {
   setBarMesh();
   enterZone(zoneAt(S.x, S.y), true);
   if (!tut && !fin) { if (run) { /* 남은 문제 수는 시작 연출에서 보여 준다 */ } else if (once('startTip')) toast('이번 지도는 「' + MAP.name + '」! 기후마다 맹수 셋 가운데 한 마리가 문제를, 나머지는 단서를 떨어뜨려요(문제 모두 ' + ZONES.length + '개)'); else note('🗺️ 이번 지도: 「' + MAP.name + '」'); }
+  if (!tut && !fin && MAP.south) setTimeout(() => note('🧭 남반구 대륙이에요: 적도에서 남쪽(아래)으로 갈수록 추워져요'), (INTRO_T + 0.6) * 1000);
   saveRun();
 }
 /* 점수: 정답 100 + 한 번에 맞히면 50(돋보기를 쓰면 없음) − 동물·체온으로 다칠 때마다 20 − 베이스캠프로 돌아갈 때마다 50
@@ -7874,7 +7877,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-202';
+const VERSION = '2026-12-08-203';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
