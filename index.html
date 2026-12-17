@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0c1a2b">
 <link rel="manifest" href="manifest.json?v=3">
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
-<title>열 개의 기후: 대왕의 섬</title>
+<title>기후별 이야기: 대왕의 섬</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -927,7 +927,7 @@ body.has-bg .dex-wrap h3 { color: #fff; font-family: var(--font-display); font-w
 <body>
 <div class="wrap">
   <header>
-    <h1><img class="h1-ico" src="icon-192.png?v=3" alt="" onerror="this.remove()"><span style="white-space:nowrap">열 개의 기후:</span> <span style="white-space:nowrap">대왕의 섬</span></h1>
+    <h1><img class="h1-ico" src="icon-192.png?v=3" alt="" onerror="this.remove()"><span style="white-space:nowrap">기후별 이야기:</span> <span style="white-space:nowrap">대왕의 섬</span></h1>
     <p class="sub">기후 지도를 돌아다니며 맹수를 사냥해 문제 열 개를 모두 푸는 탐험 게임</p>
     <div class="maker" aria-label="제작 지오민물: 포항고 김민재, 경주여고 김세영, 매전중 이석호, 강북고 김경동, 포은고 강준영">
       <span class="mk-by">MADE BY</span>
@@ -5571,7 +5571,7 @@ function certEl(o) {
   /* 기후 딱지: 그 기후 대왕의 증명사진 + 기후 기호 (2026-11-30 선생님) */
   const codes = el('div', 'cert-codes'); ZONES.forEach(z => { const s = el('span', ''), im = el('img', 'face'), b = el('b', '', z.code); im.alt = ''; const u = bossFace(z.key); if (u) im.src = u; s.style.setProperty('--c', z.color); s.append(im, b); codes.appendChild(s); });
   const h2 = el('h2', ''); h2.innerHTML = GOLD_SHIELD + ' 열 기후의 수호자';
-  c.append(el('p', 'cert-top', '열 개의 기후: 대왕의 섬'), h2, el('p', 'cert-name', o.name || '탐험가'),
+  c.append(el('p', 'cert-top', '기후별 이야기: 대왕의 섬'), h2, el('p', 'cert-name', o.name || '탐험가'),
     el('p', 'cert-text', '위 탐험가는 열\u00a0가지 기후 카드를 모두 완성하고 태양신의\u00a0시험을 통과하였기에, 열\u00a0수호신과 함께 세계의 기후를 지키는 수호자로 인정합니다.'), codes);
   { const by = el('p', 'cert-by', '태양신 '); by.insertAdjacentHTML('beforeend', GOLD_SUN); const sg = el('div', 'cert-sign'); sg.append(el('p', 'cert-date', d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'), by); c.append(sg); } /* 날짜 다음 줄에 주는 이: 태양신 + 금빛 해 */
   return c;
@@ -8050,7 +8050,7 @@ requestAnimationFrame(frame);
 /* ---------- 새 버전 확인 ----------
    브라우저가 옛 파일을 붙들고 있을 때가 있어서, 웹 주소로 열었을 때는 올라와 있는 버전 번호(version.json)를 물어보고
    지금 것과 다르면 새로 받아 온다. 게임을 고쳐 올릴 때는 아래 VERSION 과 version.json 을 같이 바꾼다. */
-const VERSION = '2026-12-08-212';
+const VERSION = '2026-12-17-213';
 $('btnWind').addEventListener('click', windClose);
 $('verLine').textContent = '버전 ' + VERSION;
 if (location.protocol === 'http:' || location.protocol === 'https:') {
@@ -8177,7 +8177,7 @@ function tutLootPic() {
 }
 function tutGo(n) {
   tutAt = n; tutHold = 0; tutPause = false; tutRect = null; $('tut').hidden = true;
-  if (n === 0) tutCard('<span class="nw">「열 개의 기후: 대왕의 섬」에</span> 온 걸 환영해요!', '<p>세계의 <b>기후 열 곳</b>이 한 대륙에 모여 있어요. 기후마다 사는 <b>맹수</b> 가운데 한 마리가 <b>문제</b>를 갖고 있고, 바다 건너 섬에는 이 땅의 <b>대왕</b>이 버티고 있어요.</p>'
+  if (n === 0) tutCard('<span class="nw">「기후별 이야기: 대왕의 섬」에</span> 온 걸 환영해요!', '<p>세계의 <b>기후 열 곳</b>이 한 대륙에 모여 있어요. 기후마다 사는 <b>맹수</b> 가운데 한 마리가 <b>문제</b>를 갖고 있고, 바다 건너 섬에는 이 땅의 <b>대왕</b>이 버티고 있어요.</p>'
     + '<div class="tut-goal"><span><b>🐾</b>맹수를 잡아<br>문제 열 개 풀기</span><i>▶</i><span><b>🏝️</b>바다에<br>모래길이 열림</span><i>▶</i><span><b>👑</b>섬의 대왕<br>물리치기</span></div>'
     + '<p>여기는 <b>연습장</b>이에요. 1분만 직접 해 보며 배워요. 점수나 기록과는 상관없어요.</p>', '해 볼게요!');
   else if (n === 1) { tutMove = 0; tutPx = S.x; tutPy = S.y; tutSay('움직여 보세요', COARSE ? '화면 아무 데나 누른 채, 가고 싶은 쪽으로 끌어요. 손가락을 떼면 멈춰요.' : '방향키 ↑ ↓ ← → (또는 W A S D)를 눌러 걸어 봐요.'); }
